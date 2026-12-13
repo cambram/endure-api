@@ -6,6 +6,7 @@ using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Repositories;
 using Endure.Infrastructure.Authentication;
 using Endure.Infrastructure.Persistence;
+using Endure.Infrastructure.Randomness;
 using Endure.Infrastructure.Repositories.Activities;
 using Endure.Infrastructure.Repositories.Campaigns;
 using Endure.Infrastructure.Repositories.Users;
@@ -27,6 +28,7 @@ public static class DependencyInjection
         AddAuthentication(builder.Services, builder.Configuration);
         AddStrava(builder.Services, builder.Configuration);
         AddDataProtection(builder.Services, builder.Configuration);
+        AddRandomness(builder.Services);
 
         return builder;
     }
@@ -46,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IStravaActivityRepository, StravaActivityRepository>();
         services.AddScoped<IXpConfigRepository, XpConfigRepository>();
         services.AddScoped<IXpAwardRepository, XpAwardRepository>();
+        services.AddScoped<IActivityGameDataRepository, ActivityGameDataRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)
@@ -85,6 +88,11 @@ public static class DependencyInjection
         services.AddDataProtection()
             .SetApplicationName("Endure")
             .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+    }
+
+    private static void AddRandomness(IServiceCollection services)
+    {
+        services.AddSingleton<IDiceRoller, DiceRoller>();
     }
 
     private static void AddStrava(IServiceCollection services, IConfiguration configuration)
