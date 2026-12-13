@@ -51,6 +51,22 @@ public class ApplicationDbContext : DbContext
         }
     }
 
+    public DbSet<XpAward> XpAwards
+    {
+        get
+        {
+            return Set<XpAward>();
+        }
+    }
+
+    public DbSet<ActivityGameData> ActivityGameData
+    {
+        get
+        {
+            return Set<ActivityGameData>();
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly, HasDefaultConstructor);

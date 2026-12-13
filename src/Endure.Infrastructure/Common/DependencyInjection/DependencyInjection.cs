@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<ICampaignRepository, CampaignRepository>();
         services.AddScoped<IStravaActivityRepository, StravaActivityRepository>();
         services.AddScoped<IXpConfigRepository, XpConfigRepository>();
+        services.AddScoped<IXpAwardRepository, XpAwardRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)

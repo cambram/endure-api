@@ -246,6 +246,82 @@ namespace Endure.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Endure.Domain.Modules.Xp.Entities.ActivityGameData", b =>
+                {
+                    b.Property<long>("ActivityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("D20Roll")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("RecoveryOverride")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("RolledWithAdvantage")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ActivityId");
+
+                    b.ToTable("ActivityGameData", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ActivityGameData_D20Roll_Range", "\"D20Roll\" BETWEEN 1 AND 20");
+                        });
+                });
+
+            modelBuilder.Entity("Endure.Domain.Modules.Xp.Entities.XpAward", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("ActivityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly?>("AwardDate")
+                        .HasColumnType("date");
+
+                    b.Property<long>("CampaignId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Stat")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Xp")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.HasIndex("CampaignId", "Stat", "Source", "ActivityId", "AwardDate")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("CampaignId", "Stat", "Source", "ActivityId", "AwardDate"), false);
+
+                    b.ToTable("XpAwards", (string)null);
+                });
+
             modelBuilder.Entity("Endure.Domain.Modules.Xp.Entities.XpConfig", b =>
                 {
                     b.Property<int>("Id")
@@ -409,6 +485,29 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.HasOne("Endure.Domain.Modules.Users.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Endure.Domain.Modules.Xp.Entities.ActivityGameData", b =>
+                {
+                    b.HasOne("Endure.Domain.Modules.Activities.Entities.StravaActivity", null)
+                        .WithOne()
+                        .HasForeignKey("Endure.Domain.Modules.Xp.Entities.ActivityGameData", "ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Endure.Domain.Modules.Xp.Entities.XpAward", b =>
+                {
+                    b.HasOne("Endure.Domain.Modules.Activities.Entities.StravaActivity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Endure.Domain.Modules.Campaigns.Entities.Campaign", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
