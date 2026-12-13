@@ -121,6 +121,11 @@ public sealed class StravaConnectTests
         {
             return Task.FromResult<StravaTokenRefresh?>(null);
         }
+
+        public Task DeauthorizeAsync(string accessToken, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class FakeAppUserRepository : IAppUserRepository

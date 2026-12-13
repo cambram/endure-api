@@ -81,6 +81,22 @@ internal sealed class StravaOAuthClient : IStravaOAuthClient
         return new StravaTokenRefresh(token.AccessToken!, token.RefreshToken!, expiresAtUtc);
     }
 
+    public async Task DeauthorizeAsync(string accessToken, CancellationToken cancellationToken)
+    {
+        var form = new Dictionary<string, string>
+        {
+            ["access_token"] = accessToken
+        };
+
+        try
+        {
+            using var response = await _httpClient.PostAsync("/oauth/deauthorize", new FormUrlEncodedContent(form), cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+        }
+    }
+
     private async Task<TokenResponse?> RequestTokenAsync(Dictionary<string, string> form, CancellationToken cancellationToken)
     {
         using var response = await _httpClient.PostAsync("/oauth/token", new FormUrlEncodedContent(form), cancellationToken);

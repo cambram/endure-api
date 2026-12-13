@@ -37,11 +37,7 @@ internal sealed class StravaTokenProvider : IStravaTokenProvider
 
         if (refreshed is null)
         {
-            appUser.StravaAthleteId = null;
-            appUser.StravaAccessToken = null;
-            appUser.StravaRefreshToken = null;
-            appUser.StravaTokenExpiresAtUtc = null;
-            appUser.StravaScope = null;
+            appUser.ClearStravaConnection();
 
             await _appUserRepository.SaveChangesAsync(cancellationToken);
 

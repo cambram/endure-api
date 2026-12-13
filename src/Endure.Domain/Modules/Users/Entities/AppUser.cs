@@ -15,4 +15,13 @@ public class AppUser : BaseEntity
     public string? StravaRefreshToken { get; set; }
     public DateTime? StravaTokenExpiresAtUtc { get; set; }
     public string? StravaScope { get; set; }
+
+    public void ClearStravaConnection()
+    {
+        StravaAthleteId = null;
+        StravaAccessToken = null;
+        StravaRefreshToken = null;
+        StravaTokenExpiresAtUtc = null;
+        StravaScope = null;
+    }
 }

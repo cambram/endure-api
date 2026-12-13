@@ -9,4 +9,5 @@ public interface IStravaOAuthClient
     string BuildAuthorizeUrl(string state);
     Task<StravaTokenExchange> ExchangeCodeAsync(string code, CancellationToken cancellationToken);
     Task<StravaTokenRefresh?> RefreshAsync(string refreshToken, CancellationToken cancellationToken);
+    Task DeauthorizeAsync(string accessToken, CancellationToken cancellationToken);
 }
