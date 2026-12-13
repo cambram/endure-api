@@ -22,6 +22,11 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(u => u.PasswordHash)
             .IsRequired()
             .HasMaxLength(256);
+
+        builder.Property(u => u.Timezone)
+            .IsRequired()
+            .HasMaxLength(64)
+            .HasDefaultValue("UTC");
     }
 
     private static void ConfigureTable(TableBuilder<AppUser> table)

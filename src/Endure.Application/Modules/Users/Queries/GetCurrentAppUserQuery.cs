@@ -37,6 +37,7 @@ internal sealed class GetCurrentAppUserQueryHandler : IRequestHandler<GetCurrent
         {
             Id = appUser.Id,
             Email = appUser.Email,
+            Timezone = appUser.Timezone,
             CreatedAtUtc = appUser.CreatedAtUtc
         };
 
