@@ -61,6 +61,9 @@ internal sealed class GetActiveCampaignQueryHandler : IRequestHandler<GetActiveC
             ClimbTargetM = raceTargets.ClimbM,
             StartDate = campaign.StartDate,
             EndDate = campaign.EndDate,
+            CurrentWeek = CampaignRules.CurrentWeek(campaign.StartDate, campaign.EndDate, today),
+            TotalWeeks = CampaignRules.CampaignWeek(campaign.StartDate, campaign.EndDate),
+            DaysUntilRace = campaign.EndDate.DayNumber - today.DayNumber,
             CreatedAtUtc = campaign.CreatedAtUtc
         };
 

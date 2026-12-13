@@ -1,6 +1,8 @@
 using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Campaigns.Dtos;
+using Endure.Application.Modules.Users;
 using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Users.Repositories;
 using MediatR;
 
 namespace Endure.Application.Modules.Campaigns.Queries;
@@ -20,10 +22,12 @@ public sealed class GetCampaignQuery : IRequest<CampaignDto>
 internal sealed class GetCampaignQueryHandler : IRequestHandler<GetCampaignQuery, CampaignDto>
 {
     private readonly ICampaignRepository _campaignRepository;
+    private readonly IAppUserRepository _appUserRepository;
 
-    public GetCampaignQueryHandler(ICampaignRepository campaignRepository)
+    public GetCampaignQueryHandler(ICampaignRepository campaignRepository, IAppUserRepository appUserRepository)
     {
         _campaignRepository = campaignRepository;
+        _appUserRepository = appUserRepository;
     }
 
     public async Task<CampaignDto> Handle(GetCampaignQuery query, CancellationToken cancellationToken)
@@ -34,6 +38,15 @@ internal sealed class GetCampaignQueryHandler : IRequestHandler<GetCampaignQuery
         {
             throw new NotFoundException("The campaign does not exist.");
         }
+
+        var appUser = await _appUserRepository.GetByIdAsync(query.AppUserId, cancellationToken);
+
+        if (appUser is null)
+        {
+            throw new NotFoundException("The user does not exist.");
+        }
+
+        var today = UserTimezone.Today(appUser.Timezone);
 
         var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM);
 
@@ -51,6 +64,9 @@ internal sealed class GetCampaignQueryHandler : IRequestHandler<GetCampaignQuery
             ClimbTargetM = raceTargets.ClimbM,
             StartDate = campaign.StartDate,
             EndDate = campaign.EndDate,
+            CurrentWeek = CampaignRules.CurrentWeek(campaign.StartDate, campaign.EndDate, today),
+            TotalWeeks = CampaignRules.CampaignWeek(campaign.StartDate, campaign.EndDate),
+            DaysUntilRace = campaign.EndDate.DayNumber - today.DayNumber,
             CreatedAtUtc = campaign.CreatedAtUtc
         };
 

@@ -39,7 +39,7 @@ public sealed class CampaignAccessTests
     [Fact]
     public async Task GetCampaignOfAnotherUserThrowsNotFound()
     {
-        var handler = new GetCampaignQueryHandler(_campaignRepository);
+        var handler = new GetCampaignQueryHandler(_campaignRepository, _appUserRepository);
 
         Task GetOwnersCampaignAsOtherUser()
         {

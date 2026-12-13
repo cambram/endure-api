@@ -76,7 +76,9 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
             throw new NotFoundException("The user does not exist.");
         }
 
-        if (endDate < UserTimezone.Today(appUser.Timezone))
+        var today = UserTimezone.Today(appUser.Timezone);
+
+        if (endDate < today)
         {
             throw new ValidationException("The race date cannot be in the past.");
         }
@@ -116,6 +118,9 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
             ClimbTargetM = raceTargets.ClimbM,
             StartDate = campaign.StartDate,
             EndDate = campaign.EndDate,
+            CurrentWeek = CampaignRules.CurrentWeek(campaign.StartDate, campaign.EndDate, today),
+            TotalWeeks = CampaignRules.CampaignWeek(campaign.StartDate, campaign.EndDate),
+            DaysUntilRace = campaign.EndDate.DayNumber - today.DayNumber,
             CreatedAtUtc = campaign.CreatedAtUtc
         };
 
