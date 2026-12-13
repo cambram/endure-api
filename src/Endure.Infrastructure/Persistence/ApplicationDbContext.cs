@@ -1,4 +1,5 @@
 using Endure.Domain.Common.Entities;
+using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Users.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,14 @@ public class ApplicationDbContext : DbContext
         get
         {
             return Set<AppUser>();
+        }
+    }
+
+    public DbSet<Campaign> Campaigns
+    {
+        get
+        {
+            return Set<Campaign>();
         }
     }
 

@@ -1,0 +1,136 @@
+using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Campaigns.Commands;
+using Endure.Application.Modules.Campaigns.Dtos;
+using Endure.Application.Modules.Campaigns.Queries;
+using Endure.Domain.Modules.Campaigns.Entities;
+using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Users.Entities;
+using Endure.Domain.Modules.Users.Repositories;
+
+namespace Endure.Tests;
+
+public sealed class CampaignAccessTests
+{
+    private static readonly Guid OwnerId = Guid.NewGuid();
+    private static readonly Guid OtherUserId = Guid.NewGuid();
+    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+    private readonly FakeCampaignRepository _campaignRepository = new();
+    private readonly FakeAppUserRepository _appUserRepository = new();
+
+    public CampaignAccessTests()
+    {
+        _appUserRepository.AppUsers.Add(new AppUser { Id = OwnerId, Timezone = "UTC" });
+        _appUserRepository.AppUsers.Add(new AppUser { Id = OtherUserId, Timezone = "UTC" });
+
+        _campaignRepository.Campaigns.Add(new Campaign
+        {
+            Id = 1,
+            AppUserId = OwnerId,
+            RaceName = "Owner's race",
+            RaceDistanceKm = 50,
+            RaceElevationGainM = 3000,
+            Class = CharacterClass.MountainGoat,
+            StartDate = Today,
+            EndDate = Today.AddDays(90)
+        });
+    }
+
+    [Fact]
+    public async Task GetCampaignOfAnotherUserThrowsNotFound()
+    {
+        var handler = new GetCampaignQueryHandler(_campaignRepository);
+
+        Task GetOwnersCampaignAsOtherUser()
+        {
+            return handler.Handle(new GetCampaignQuery(OtherUserId, 1), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(GetOwnersCampaignAsOtherUser);
+    }
+
+    [Theory]
+    [InlineData(-10, 1)]
+    [InlineData(90, 120)]
+    [InlineData(10, 20)]
+    [InlineData(-10, 120)]
+    public async Task CreateOverlappingCampaignThrowsConflict(int startOffsetDays, int endOffsetDays)
+    {
+        var handler = new CreateCampaignCommandHandler(_campaignRepository, _appUserRepository);
+        var request = new CreateCampaignRequest(
+            "Overlapping race",
+            42.2m,
+            1500,
+            CharacterClass.UltraNomad,
+            Today.AddDays(startOffsetDays),
+            Today.AddDays(endOffsetDays));
+
+        Task CreateOverlappingCampaign()
+        {
+            return handler.Handle(new CreateCampaignCommand(OwnerId, request), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<ConflictException>(CreateOverlappingCampaign);
+        Assert.Single(_campaignRepository.Campaigns);
+    }
+
+    private sealed class FakeCampaignRepository : ICampaignRepository
+    {
+        public List<Campaign> Campaigns { get; } = [];
+
+        public Task<Campaign?> GetByIdAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Campaigns.FirstOrDefault(c => c.Id == id && c.AppUserId == appUserId));
+        }
+
+        public Task<Campaign?> GetActiveAsync(Guid appUserId, DateOnly today, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Campaigns
+                .Where(c => c.AppUserId == appUserId && c.EndDate >= today)
+                .OrderBy(c => c.StartDate)
+                .FirstOrDefault());
+        }
+
+        public Task<bool> HasOverlapAsync(Guid appUserId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Campaigns.Any(c => c.AppUserId == appUserId && c.StartDate <= endDate && c.EndDate >= startDate));
+        }
+
+        public Task AddAsync(Campaign campaign, CancellationToken cancellationToken)
+        {
+            Campaigns.Add(campaign);
+            return Task.CompletedTask;
+        }
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeAppUserRepository : IAppUserRepository
+    {
+        public List<AppUser> AppUsers { get; } = [];
+
+        public Task<AppUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(AppUsers.FirstOrDefault(u => u.Id == id));
+        }
+
+        public Task<AppUser?> GetByEmailAsync(string email, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(AppUsers.FirstOrDefault(u => u.Email == email));
+        }
+
+        public Task AddAsync(AppUser appUser, CancellationToken cancellationToken)
+        {
+            AppUsers.Add(appUser);
+            return Task.CompletedTask;
+        }
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+    }
+}
