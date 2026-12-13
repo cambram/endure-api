@@ -1,0 +1,272 @@
+using Endure.Application.Common.Contracts;
+using Endure.Application.Modules.Xp.Commands;
+using Endure.Domain.Modules.Activities.Entities;
+using Endure.Domain.Modules.Activities.Repositories;
+using Endure.Domain.Modules.Campaigns.Entities;
+using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Users.Entities;
+using Endure.Domain.Modules.Users.Repositories;
+using Endure.Domain.Modules.Xp.Entities;
+using Endure.Domain.Modules.Xp.Repositories;
+using Endure.Infrastructure.Persistence.Configuration.Xp;
+
+namespace Endure.Tests;
+
+public sealed class CampaignProcessorTests
+{
+    private const long CampaignId = 1;
+    private static readonly Guid AppUserId = Guid.NewGuid();
+
+    private readonly FakeCampaignRepository _campaignRepository = new();
+    private readonly FakeAppUserRepository _appUserRepository = new();
+    private readonly FakeStravaActivityRepository _stravaActivityRepository = new();
+    private readonly FakeActivityGameDataRepository _activityGameDataRepository = new();
+    private readonly FakeXpAwardRepository _xpAwardRepository = new();
+
+    public CampaignProcessorTests()
+    {
+        _appUserRepository.AppUser = new AppUser { Id = AppUserId, Timezone = "UTC" };
+
+        _campaignRepository.Campaign = new Campaign
+        {
+            Id = CampaignId,
+            AppUserId = AppUserId,
+            Class = CharacterClass.UltraNomad,
+            StartDate = new DateOnly(2026, 1, 5),
+            EndDate = new DateOnly(2026, 1, 11)
+        };
+
+        _stravaActivityRepository.Activities.AddRange(
+        [
+            Activity(1, "Hill reps", "TrailRun", 3630, 455m, new DateTime(2026, 1, 5, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(2, "Easy run", "Run", 2700, 125m, new DateTime(2026, 1, 6, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(3, "Gym", "WeightTraining", 1800, 0m, new DateTime(2026, 1, 7, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(4, "Sauna", "Run", 1200, 0m, new DateTime(2026, 1, 7, 18, 0, 0, DateTimeKind.Utc)),
+            Activity(5, "Stretch", "Yoga", 1800, 0m, new DateTime(2026, 1, 8, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(6, "After the race", "Run", 3600, 300m, new DateTime(2026, 1, 12, 7, 0, 0, DateTimeKind.Utc))
+        ]);
+    }
+
+    [Fact]
+    public async Task OneRunAwardsHandWorkedXpAndASecondRunInsertsNothing()
+    {
+        var firstRun = await Handler(new QueuedDiceRoller(20, 7, 1)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        (long, Stat, int)[] expectedAwards =
+        [
+            (1, Stat.End, 80),
+            (1, Stat.Vrt, 55),
+            (2, Stat.End, 50),
+            (2, Stat.Vrt, 13),
+            (3, Stat.Str, 48)
+        ];
+
+        Assert.Equal(5, firstRun.AwardsInserted);
+        Assert.Equal(expectedAwards, AwardSummary());
+        Assert.Equal([1L, 2L, 3L], _activityGameDataRepository.Rolls.Keys.Order());
+
+        var secondRun = await Handler(new QueuedDiceRoller()).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        Assert.Equal(0, secondRun.AwardsInserted);
+        Assert.Equal(expectedAwards, AwardSummary());
+    }
+
+    private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
+    {
+        return new ProcessCampaignCommandHandler(
+            _campaignRepository,
+            _appUserRepository,
+            _stravaActivityRepository,
+            new FakeXpConfigRepository(),
+            _activityGameDataRepository,
+            _xpAwardRepository,
+            diceRoller);
+    }
+
+    private (long, Stat, int)[] AwardSummary()
+    {
+        return _xpAwardRepository.Awards
+            .Select(a => (a.ActivityId!.Value, a.Stat, a.Xp))
+            .ToArray();
+    }
+
+    private static StravaActivity Activity(long id, string name, string sportType, int movingTime, decimal elevationGain, DateTime startDate)
+    {
+        var activity = new StravaActivity
+        {
+            Id = id,
+            AppUserId = AppUserId,
+            Name = name,
+            SportType = sportType,
+            MovingTime = movingTime,
+            ElapsedTime = movingTime * 2,
+            TotalElevationGain = elevationGain,
+            StartDate = startDate
+        };
+
+        return activity;
+    }
+
+    private sealed class QueuedDiceRoller : IDiceRoller
+    {
+        private readonly Queue<int> _rolls;
+
+        public QueuedDiceRoller(params int[] rolls)
+        {
+            _rolls = new Queue<int>(rolls);
+        }
+
+        public int RollD20()
+        {
+            return _rolls.Dequeue();
+        }
+    }
+
+    private sealed class FakeXpConfigRepository : IXpConfigRepository
+    {
+        public Task<XpConfig> GetAsync(CancellationToken cancellationToken)
+        {
+            return Task.FromResult(XpConfigConfiguration.CreateDefault());
+        }
+    }
+
+    private sealed class FakeXpAwardRepository : IXpAwardRepository
+    {
+        public List<XpAward> Awards { get; } = [];
+
+        public Task<int> InsertAsync(IReadOnlyCollection<XpAward> awards, CancellationToken cancellationToken)
+        {
+            var inserted = 0;
+
+            foreach (var award in awards)
+            {
+                var exists = Awards.Any(a =>
+                    a.CampaignId == award.CampaignId
+                    && a.Stat == award.Stat
+                    && a.Source == award.Source
+                    && a.ActivityId == award.ActivityId
+                    && a.AwardDate == award.AwardDate);
+
+                if (!exists)
+                {
+                    Awards.Add(award);
+                    inserted++;
+                }
+            }
+
+            return Task.FromResult(inserted);
+        }
+    }
+
+    private sealed class FakeActivityGameDataRepository : IActivityGameDataRepository
+    {
+        public Dictionary<long, int> Rolls { get; } = new();
+
+        public Task<int?> GetRollAsync(long activityId, CancellationToken cancellationToken)
+        {
+            if (Rolls.TryGetValue(activityId, out var roll))
+            {
+                return Task.FromResult<int?>(roll);
+            }
+
+            return Task.FromResult<int?>(null);
+        }
+
+        public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
+        {
+            Rolls[activityId] = d20Roll;
+
+            return Task.FromResult(d20Roll);
+        }
+    }
+
+    private sealed class FakeStravaActivityRepository : IStravaActivityRepository
+    {
+        public List<StravaActivity> Activities { get; } = [];
+
+        public Task<IReadOnlyList<StravaActivity>> ListInWindowAsync(Guid appUserId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<StravaActivity> activities = Activities
+                .Where(a => a.AppUserId == appUserId && a.StartDate >= fromUtc && a.StartDate < toUtc)
+                .OrderByDescending(a => a.StartDate)
+                .ToList();
+
+            return Task.FromResult(activities);
+        }
+
+        public Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeCampaignRepository : ICampaignRepository
+    {
+        public Campaign? Campaign { get; set; }
+
+        public Task<Campaign?> GetByIdAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            if (Campaign is not null && Campaign.Id == id && Campaign.AppUserId == appUserId)
+            {
+                return Task.FromResult<Campaign?>(Campaign);
+            }
+
+            return Task.FromResult<Campaign?>(null);
+        }
+
+        public Task<Campaign?> GetActiveAsync(Guid appUserId, DateOnly today, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Campaign);
+        }
+
+        public Task<bool> HasOverlapAsync(Guid appUserId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(false);
+        }
+
+        public Task AddAsync(Campaign campaign, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeAppUserRepository : IAppUserRepository
+    {
+        public AppUser? AppUser { get; set; }
+
+        public Task<AppUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(AppUser);
+        }
+
+        public Task<AppUser?> GetByEmailAsync(string email, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<AppUser?>(null);
+        }
+
+        public Task<AppUser?> GetByStravaAthleteIdAsync(long stravaAthleteId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<AppUser?>(null);
+        }
+
+        public Task<IReadOnlyList<Guid>> GetStravaSyncCandidateIdsAsync(DateOnly earliestCampaignEndDate, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Guid>>([]);
+        }
+
+        public Task AddAsync(AppUser appUser, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+    }
+}

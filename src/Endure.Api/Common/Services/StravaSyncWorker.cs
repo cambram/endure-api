@@ -56,6 +56,7 @@ internal sealed class StravaSyncWorker : BackgroundService
         var synced = 0;
         var skipped = 0;
         var failed = 0;
+        var awardsInserted = 0;
         var rateLimited = false;
 
         foreach (var appUserId in appUserIds)
@@ -73,6 +74,7 @@ internal sealed class StravaSyncWorker : BackgroundService
                 else
                 {
                     synced++;
+                    awardsInserted += result.AwardsInserted;
                 }
             }
             catch (StravaRateLimitException)
@@ -89,11 +91,12 @@ internal sealed class StravaSyncWorker : BackgroundService
         }
 
         _logger.LogInformation(
-            "Strava sync tick done. Users: {Users}, synced: {Synced}, skipped: {Skipped}, failed: {Failed}, rate limited: {RateLimited}.",
+            "Strava sync tick done. Users: {Users}, synced: {Synced}, skipped: {Skipped}, failed: {Failed}, rate limited: {RateLimited}, XP awards inserted: {AwardsInserted}.",
             appUserIds.Count,
             synced,
             skipped,
             failed,
-            rateLimited);
+            rateLimited,
+            awardsInserted);
     }
 }
