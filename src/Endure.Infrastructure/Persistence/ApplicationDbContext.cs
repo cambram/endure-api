@@ -1,15 +1,21 @@
 using Endure.Domain.Common.Entities;
+using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Users.Entities;
+using Endure.Infrastructure.Persistence.Configuration.Users;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
 namespace Endure.Infrastructure.Persistence;
 
 public class ApplicationDbContext : DbContext
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    private readonly IDataProtectionProvider _dataProtectionProvider;
+
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IDataProtectionProvider dataProtectionProvider)
         : base(options)
     {
+        _dataProtectionProvider = dataProtectionProvider;
     }
 
     public DbSet<AppUser> AppUsers
@@ -28,9 +34,23 @@ public class ApplicationDbContext : DbContext
         }
     }
 
+    public DbSet<StravaActivity> StravaActivities
+    {
+        get
+        {
+            return Set<StravaActivity>();
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly, HasDefaultConstructor);
+        builder.ApplyConfiguration(new AppUserConfiguration(_dataProtectionProvider));
+    }
+
+    private static bool HasDefaultConstructor(Type configurationType)
+    {
+        return configurationType.GetConstructor(Type.EmptyTypes) is not null;
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

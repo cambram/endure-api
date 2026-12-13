@@ -1,7 +1,10 @@
 using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Activities.Queries;
 using Endure.Application.Modules.Campaigns.Commands;
 using Endure.Application.Modules.Campaigns.Dtos;
 using Endure.Application.Modules.Campaigns.Queries;
+using Endure.Domain.Modules.Activities.Entities;
+using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Entities;
@@ -49,6 +52,19 @@ public sealed class CampaignAccessTests
         await Assert.ThrowsAsync<NotFoundException>(GetOwnersCampaignAsOtherUser);
     }
 
+    [Fact]
+    public async Task GetActivitiesOfAnotherUsersCampaignThrowsNotFound()
+    {
+        var handler = new GetCampaignActivitiesQueryHandler(_campaignRepository, _appUserRepository, new FakeStravaActivityRepository());
+
+        Task GetOwnersActivitiesAsOtherUser()
+        {
+            return handler.Handle(new GetCampaignActivitiesQuery(OtherUserId, 1), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(GetOwnersActivitiesAsOtherUser);
+    }
+
     [Theory]
     [InlineData(-10, 1)]
     [InlineData(90, 120)]
@@ -72,6 +88,21 @@ public sealed class CampaignAccessTests
 
         await Assert.ThrowsAsync<ConflictException>(CreateOverlappingCampaign);
         Assert.Single(_campaignRepository.Campaigns);
+    }
+
+    private sealed class FakeStravaActivityRepository : IStravaActivityRepository
+    {
+        public Task<IReadOnlyList<StravaActivity>> ListInWindowAsync(Guid appUserId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<StravaActivity> activities = [];
+
+            return Task.FromResult(activities);
+        }
+
+        public Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class FakeCampaignRepository : ICampaignRepository
@@ -120,6 +151,16 @@ public sealed class CampaignAccessTests
         public Task<AppUser?> GetByEmailAsync(string email, CancellationToken cancellationToken)
         {
             return Task.FromResult(AppUsers.FirstOrDefault(u => u.Email == email));
+        }
+
+        public Task<AppUser?> GetByStravaAthleteIdAsync(long stravaAthleteId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(AppUsers.FirstOrDefault(u => u.StravaAthleteId == stravaAthleteId));
+        }
+
+        public Task<IReadOnlyList<Guid>> GetStravaSyncCandidateIdsAsync(DateOnly earliestCampaignEndDate, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Guid>>([]);
         }
 
         public Task AddAsync(AppUser appUser, CancellationToken cancellationToken)

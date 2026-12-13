@@ -67,6 +67,7 @@ internal sealed class GetCampaignQueryHandler : IRequestHandler<GetCampaignQuery
             CurrentWeek = CampaignRules.CurrentWeek(campaign.StartDate, campaign.EndDate, today),
             TotalWeeks = CampaignRules.CampaignWeek(campaign.StartDate, campaign.EndDate),
             DaysUntilRace = campaign.EndDate.DayNumber - today.DayNumber,
+            LastSyncedAtUtc = campaign.LastSyncedAtUtc,
             CreatedAtUtc = campaign.CreatedAtUtc
         };
 

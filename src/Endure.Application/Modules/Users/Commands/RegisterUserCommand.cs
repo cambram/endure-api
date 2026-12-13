@@ -71,6 +71,7 @@ internal sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserC
             Id = appUser.Id,
             Email = appUser.Email,
             Timezone = appUser.Timezone,
+            StravaConnected = appUser.StravaAthleteId is not null,
             CreatedAtUtc = appUser.CreatedAtUtc
         };
 

@@ -1,11 +1,15 @@
 using Endure.Application.Common.Configuration;
 using Endure.Application.Common.Contracts;
+using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
 using Endure.Infrastructure.Authentication;
 using Endure.Infrastructure.Persistence;
+using Endure.Infrastructure.Repositories.Activities;
 using Endure.Infrastructure.Repositories.Campaigns;
 using Endure.Infrastructure.Repositories.Users;
+using Endure.Infrastructure.Strava;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -19,6 +23,8 @@ public static class DependencyInjection
         AddDatabase(builder.Services, builder.Configuration);
         AddRepositories(builder.Services);
         AddAuthentication(builder.Services, builder.Configuration);
+        AddStrava(builder.Services, builder.Configuration);
+        AddDataProtection(builder.Services, builder.Configuration);
 
         return builder;
     }
@@ -35,6 +41,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IAppUserRepository, AppUserRepository>();
         services.AddScoped<ICampaignRepository, CampaignRepository>();
+        services.AddScoped<IStravaActivityRepository, StravaActivityRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)
@@ -57,5 +64,58 @@ public static class DependencyInjection
     private static bool HasUsableLifetime(JwtOptions options)
     {
         return options.HasUsableLifetime();
+    }
+
+    private static void AddDataProtection(IServiceCollection services, IConfiguration configuration)
+    {
+        var keysPath = configuration["DataProtection:KeysPath"];
+
+        if (string.IsNullOrWhiteSpace(keysPath))
+        {
+            keysPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Endure",
+                "DataProtectionKeys");
+        }
+
+        services.AddDataProtection()
+            .SetApplicationName("Endure")
+            .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+    }
+
+    private static void AddStrava(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<StravaOptions>()
+            .Bind(configuration.GetSection(StravaOptions.SectionName))
+            .Validate(HasClientId, StravaOptions.InvalidClientIdMessage)
+            .Validate(HasClientSecret, StravaOptions.InvalidClientSecretMessage)
+            .Validate(HasUsableRedirectUri, StravaOptions.InvalidRedirectUriMessage)
+            .ValidateOnStart();
+
+        services.AddHttpClient<StravaClient>(ConfigureStravaHttpClient);
+        services.AddScoped<IStravaOAuthClient, StravaOAuthClient>();
+        services.AddScoped<IStravaActivityClient, StravaActivityClient>();
+        services.AddScoped<IStravaTokenProvider, StravaTokenProvider>();
+        services.AddSingleton<IStravaStateProtector, StravaStateProtector>();
+    }
+
+    private static void ConfigureStravaHttpClient(HttpClient httpClient)
+    {
+        httpClient.BaseAddress = new Uri(StravaOptions.BaseUrl);
+    }
+
+    private static bool HasClientId(StravaOptions options)
+    {
+        return options.HasClientId();
+    }
+
+    private static bool HasClientSecret(StravaOptions options)
+    {
+        return options.HasClientSecret();
+    }
+
+    private static bool HasUsableRedirectUri(StravaOptions options)
+    {
+        return options.HasUsableRedirectUri();
     }
 }

@@ -38,6 +38,7 @@ internal sealed class GetCurrentAppUserQueryHandler : IRequestHandler<GetCurrent
             Id = appUser.Id,
             Email = appUser.Email,
             Timezone = appUser.Timezone,
+            StravaConnected = appUser.StravaAthleteId is not null,
             CreatedAtUtc = appUser.CreatedAtUtc
         };
 

@@ -9,4 +9,11 @@ internal static class UserTimezone
 
         return DateOnly.FromDateTime(localNow);
     }
+
+    internal static DateTime LocalMidnightUtc(DateOnly date, TimeZoneInfo timeZone)
+    {
+        var localMidnight = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+
+        return TimeZoneInfo.ConvertTimeToUtc(localMidnight, timeZone);
+    }
 }

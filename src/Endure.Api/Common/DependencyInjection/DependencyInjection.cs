@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Endure.Api.Common.Configuration;
@@ -12,6 +13,7 @@ using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Endure.Api.Common.DependencyInjection;
@@ -27,8 +29,19 @@ internal static class DependencyInjection
         AddRateLimiting(builder.Services);
         AddCors(builder.Services);
         AddJson(builder.Services);
+        AddStravaSyncWorker(builder.Services);
 
         return builder;
+    }
+
+    private static void AddStravaSyncWorker(IServiceCollection services)
+    {
+        services.AddOptions<StravaSyncOptions>()
+            .BindConfiguration(StravaSyncOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHostedService<StravaSyncWorker>();
     }
 
     private static void AddJson(IServiceCollection services)
@@ -70,6 +83,7 @@ internal static class DependencyInjection
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.AddPolicy(RateLimitPolicies.Auth, GetAuthPartition);
+        options.AddPolicy(RateLimitPolicies.Sync, GetSyncPartition);
     }
 
     private static RateLimitPartition<string> GetAuthPartition(HttpContext httpContext)
@@ -77,6 +91,23 @@ internal static class DependencyInjection
         var clientIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
         return RateLimitPartition.GetFixedWindowLimiter(clientIp, CreateAuthLimiterOptions);
+    }
+
+    private static RateLimitPartition<string> GetSyncPartition(HttpContext httpContext)
+    {
+        var appUserId = httpContext.User.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(appUserId, CreateSyncLimiterOptions);
+    }
+
+    private static FixedWindowRateLimiterOptions CreateSyncLimiterOptions(string appUserId)
+    {
+        return new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = RateLimitPolicies.SyncPermitLimit,
+            Window = RateLimitPolicies.SyncWindow,
+            QueueLimit = 0
+        };
     }
 
     private static FixedWindowRateLimiterOptions CreateAuthLimiterOptions(string clientIp)

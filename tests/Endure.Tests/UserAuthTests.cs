@@ -101,6 +101,16 @@ public sealed class UserAuthTests
             return Task.FromResult(AppUsers.FirstOrDefault(u => u.Email == email));
         }
 
+        public Task<AppUser?> GetByStravaAthleteIdAsync(long stravaAthleteId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(AppUsers.FirstOrDefault(u => u.StravaAthleteId == stravaAthleteId));
+        }
+
+        public Task<IReadOnlyList<Guid>> GetStravaSyncCandidateIdsAsync(DateOnly earliestCampaignEndDate, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Guid>>([]);
+        }
+
         public Task AddAsync(AppUser appUser, CancellationToken cancellationToken)
         {
             AppUsers.Add(appUser);
