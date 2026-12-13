@@ -21,6 +21,7 @@ internal static class ApiEndpoints
         public const string GetActive = $"{CampaignBase}/active";
         public const string Get = $"{CampaignBase}/{{id:long}}";
         public const string GetActivities = $"{CampaignBase}/{{id:long}}/activities";
+        public const string GetCharacter = $"{CampaignBase}/{{id:long}}/character";
     }
 
     internal static class Strava

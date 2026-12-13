@@ -3,6 +3,7 @@ using Endure.Application.Modules.Activities.Queries;
 using Endure.Application.Modules.Campaigns.Commands;
 using Endure.Application.Modules.Campaigns.Dtos;
 using Endure.Application.Modules.Campaigns.Queries;
+using Endure.Application.Modules.Xp.Queries;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
@@ -58,7 +59,13 @@ public sealed class CampaignAccessTests
     [Fact]
     public async Task GetActivitiesOfAnotherUsersCampaignThrowsNotFound()
     {
-        var handler = new GetCampaignActivitiesQueryHandler(_campaignRepository, _appUserRepository, new FakeStravaActivityRepository());
+        var handler = new GetCampaignActivitiesQueryHandler(
+            _campaignRepository,
+            _appUserRepository,
+            new FakeStravaActivityRepository(),
+            new FakeXpConfigRepository(),
+            new FakeXpAwardRepository(),
+            new FakeActivityGameDataRepository());
 
         Task GetOwnersActivitiesAsOtherUser()
         {
@@ -66,6 +73,19 @@ public sealed class CampaignAccessTests
         }
 
         await Assert.ThrowsAsync<NotFoundException>(GetOwnersActivitiesAsOtherUser);
+    }
+
+    [Fact]
+    public async Task GetCharacterOfAnotherUsersCampaignThrowsNotFound()
+    {
+        var handler = new GetCharacterQueryHandler(_campaignRepository, new FakeXpConfigRepository(), new FakeXpAwardRepository());
+
+        Task GetOwnersCharacterAsOtherUser()
+        {
+            return handler.Handle(new GetCharacterQuery(OtherUserId, 1), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(GetOwnersCharacterAsOtherUser);
     }
 
     [Theory]
@@ -98,6 +118,41 @@ public sealed class CampaignAccessTests
         public Task<XpConfig> GetAsync(CancellationToken cancellationToken)
         {
             return Task.FromResult(XpConfigConfiguration.CreateDefault());
+        }
+    }
+
+    private sealed class FakeXpAwardRepository : IXpAwardRepository
+    {
+        public Task<IReadOnlyList<XpAward>> ListByCampaignAsync(long campaignId, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<XpAward> awards = [];
+
+            return Task.FromResult(awards);
+        }
+
+        public Task<int> InsertAsync(IReadOnlyCollection<XpAward> awards, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(0);
+        }
+    }
+
+    private sealed class FakeActivityGameDataRepository : IActivityGameDataRepository
+    {
+        public Task<int?> GetRollAsync(long activityId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<int?>(null);
+        }
+
+        public Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        {
+            IReadOnlyDictionary<long, int> rolls = new Dictionary<long, int>();
+
+            return Task.FromResult(rolls);
+        }
+
+        public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(d20Roll);
         }
     }
 

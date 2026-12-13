@@ -1,9 +1,12 @@
 using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Activities.Dtos;
 using Endure.Application.Modules.Users;
+using Endure.Application.Modules.Xp;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
+using Endure.Domain.Modules.Xp.Entities;
+using Endure.Domain.Modules.Xp.Repositories;
 using MediatR;
 
 namespace Endure.Application.Modules.Activities.Queries;
@@ -25,15 +28,24 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
     private readonly ICampaignRepository _campaignRepository;
     private readonly IAppUserRepository _appUserRepository;
     private readonly IStravaActivityRepository _stravaActivityRepository;
+    private readonly IXpConfigRepository _xpConfigRepository;
+    private readonly IXpAwardRepository _xpAwardRepository;
+    private readonly IActivityGameDataRepository _activityGameDataRepository;
 
     public GetCampaignActivitiesQueryHandler(
         ICampaignRepository campaignRepository,
         IAppUserRepository appUserRepository,
-        IStravaActivityRepository stravaActivityRepository)
+        IStravaActivityRepository stravaActivityRepository,
+        IXpConfigRepository xpConfigRepository,
+        IXpAwardRepository xpAwardRepository,
+        IActivityGameDataRepository activityGameDataRepository)
     {
         _campaignRepository = campaignRepository;
         _appUserRepository = appUserRepository;
         _stravaActivityRepository = stravaActivityRepository;
+        _xpConfigRepository = xpConfigRepository;
+        _xpAwardRepository = xpAwardRepository;
+        _activityGameDataRepository = activityGameDataRepository;
     }
 
     public async Task<IReadOnlyList<StravaActivityDto>> Handle(GetCampaignActivitiesQuery query, CancellationToken cancellationToken)
@@ -58,10 +70,39 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
 
         var activities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, windowStartUtc, windowEndUtc, cancellationToken);
 
+        var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
+        var awards = await _xpAwardRepository.ListByCampaignAsync(campaign.Id, cancellationToken);
+        var awardsByActivity = awards
+            .Where(a => a.Source == XpSource.Activity)
+            .ToLookup(a => a.ActivityId);
+        var rolls = await _activityGameDataRepository.GetRollsAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
+
         var activityDtos = new List<StravaActivityDto>();
 
         foreach (var activity in activities)
         {
+            var classification = ActivityClassifier.Classify(activity, xpConfig);
+
+            int? d20Roll = null;
+
+            if (rolls.TryGetValue(activity.Id, out var storedRoll))
+            {
+                d20Roll = storedRoll;
+            }
+
+            var awardDtos = new List<ActivityXpDto>();
+
+            foreach (var award in awardsByActivity[activity.Id])
+            {
+                var awardDto = new ActivityXpDto
+                {
+                    Stat = award.Stat,
+                    Xp = award.Xp
+                };
+
+                awardDtos.Add(awardDto);
+            }
+
             var activityDto = new StravaActivityDto
             {
                 Id = activity.Id,
@@ -70,7 +111,10 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
                 DistanceM = activity.Distance,
                 MovingTimeS = activity.MovingTime,
                 TotalElevationGainM = activity.TotalElevationGain,
-                StartDateLocal = activity.StartDateLocal
+                StartDateLocal = activity.StartDateLocal,
+                IsRecovery = classification.IsRecovery,
+                D20Roll = d20Roll,
+                Awards = awardDtos
             };
 
             activityDtos.Add(activityDto);

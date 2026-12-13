@@ -22,6 +22,14 @@ internal sealed class ActivityGameDataRepository : IActivityGameDataRepository
             .SingleOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+    {
+        return await _context.ActivityGameData
+            .AsNoTracking()
+            .Where(g => activityIds.Contains(g.ActivityId) && g.D20Roll != null)
+            .ToDictionaryAsync(g => g.ActivityId, g => g.D20Roll!.Value, cancellationToken);
+    }
+
     public async Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;

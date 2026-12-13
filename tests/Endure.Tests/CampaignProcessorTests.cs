@@ -134,6 +134,13 @@ public sealed class CampaignProcessorTests
     {
         public List<XpAward> Awards { get; } = [];
 
+        public Task<IReadOnlyList<XpAward>> ListByCampaignAsync(long campaignId, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<XpAward> awards = Awards.Where(a => a.CampaignId == campaignId).ToList();
+
+            return Task.FromResult(awards);
+        }
+
         public Task<int> InsertAsync(IReadOnlyCollection<XpAward> awards, CancellationToken cancellationToken)
         {
             var inserted = 0;
@@ -170,6 +177,15 @@ public sealed class CampaignProcessorTests
             }
 
             return Task.FromResult<int?>(null);
+        }
+
+        public Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        {
+            IReadOnlyDictionary<long, int> rolls = Rolls
+                .Where(r => activityIds.Contains(r.Key))
+                .ToDictionary(r => r.Key, r => r.Value);
+
+            return Task.FromResult(rolls);
         }
 
         public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)

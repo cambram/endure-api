@@ -50,6 +50,15 @@ public sealed class DiceTests
             return Task.FromResult<int?>(null);
         }
 
+        public Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        {
+            IReadOnlyDictionary<long, int> rolls = Rolls
+                .Where(r => activityIds.Contains(r.Key))
+                .ToDictionary(r => r.Key, r => r.Value);
+
+            return Task.FromResult(rolls);
+        }
+
         public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
         {
             Rolls[activityId] = d20Roll;

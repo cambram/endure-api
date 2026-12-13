@@ -14,6 +14,15 @@ internal sealed class XpAwardRepository : IXpAwardRepository
         _context = context;
     }
 
+    public async Task<IReadOnlyList<XpAward>> ListByCampaignAsync(long campaignId, CancellationToken cancellationToken)
+    {
+        return await _context.XpAwards
+            .AsNoTracking()
+            .Where(a => a.CampaignId == campaignId)
+            .OrderBy(a => a.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<int> InsertAsync(IReadOnlyCollection<XpAward> awards, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
