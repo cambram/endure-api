@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Endure.Infrastructure.Persistence.Protection;
 
-public sealed class TokenProtectionConverter : ValueConverter<string, string>
+public sealed class TokenProtectionConverter : ValueConverter<string?, string>
 {
     private const string Purpose = "Endure.StravaTokens.v1";
 
@@ -14,7 +14,7 @@ public sealed class TokenProtectionConverter : ValueConverter<string, string>
 
     private TokenProtectionConverter(IDataProtector protector)
         : base(
-            plain => protector.Protect(plain),
+            plain => protector.Protect(plain ?? string.Empty),
             protectedValue => protector.Unprotect(protectedValue))
     {
     }
