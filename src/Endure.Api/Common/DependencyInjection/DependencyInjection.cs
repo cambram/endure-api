@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Endure.Api.Common.Configuration;
 using Endure.Api.Common.Exceptions;
@@ -6,6 +7,8 @@ using Endure.Api.Common.Services;
 using Endure.Application.Common.Configuration;
 using Endure.Application.Common.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
@@ -22,8 +25,40 @@ internal static class DependencyInjection
         AddSwagger(builder.Services);
         AddExceptionHandling(builder.Services);
         AddRateLimiting(builder.Services);
+        AddCors(builder.Services);
+        AddJson(builder.Services);
 
         return builder;
+    }
+
+    private static void AddJson(IServiceCollection services)
+    {
+        services.ConfigureHttpJsonOptions(ConfigureJson);
+    }
+
+    private static void ConfigureJson(JsonOptions options)
+    {
+        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    }
+
+    private static void AddCors(IServiceCollection services)
+    {
+        services.AddCors();
+
+        services.AddOptions<CorsOptions>()
+            .Configure<IConfiguration>(ConfigureCors);
+    }
+
+    private static void ConfigureCors(CorsOptions options, IConfiguration configuration)
+    {
+        var allowedOrigins = configuration.GetSection(CorsPolicies.AllowedOriginsKey).Get<string[]>() ?? [];
+
+        var frontendPolicy = new CorsPolicyBuilder(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .Build();
+
+        options.AddPolicy(CorsPolicies.Frontend, frontendPolicy);
     }
 
     private static void AddRateLimiting(IServiceCollection services)

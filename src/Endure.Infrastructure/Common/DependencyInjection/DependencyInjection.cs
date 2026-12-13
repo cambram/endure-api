@@ -1,8 +1,10 @@
 using Endure.Application.Common.Configuration;
 using Endure.Application.Common.Contracts;
+using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
 using Endure.Infrastructure.Authentication;
 using Endure.Infrastructure.Persistence;
+using Endure.Infrastructure.Repositories.Campaigns;
 using Endure.Infrastructure.Repositories.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +34,7 @@ public static class DependencyInjection
     private static void AddRepositories(IServiceCollection services)
     {
         services.AddScoped<IAppUserRepository, AppUserRepository>();
+        services.AddScoped<ICampaignRepository, CampaignRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)

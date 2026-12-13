@@ -46,6 +46,11 @@ internal sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserC
             throw new ValidationException($"The password must be between {MinPasswordLength} and {MaxPasswordLength} characters.");
         }
 
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById(command.Request.Timezone ?? string.Empty, out var timeZone) || !timeZone.HasIanaId)
+        {
+            throw new ValidationException("The time zone must be a valid IANA time zone, for example Europe/London.");
+        }
+
         if (await _appUserRepository.GetByEmailAsync(email, cancellationToken) is not null)
         {
             throw new ConflictException("An account with this email already exists.");
@@ -54,7 +59,8 @@ internal sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserC
         var appUser = new AppUser
         {
             Email = email,
-            PasswordHash = _passwordHasher.Hash(password)
+            PasswordHash = _passwordHasher.Hash(password),
+            Timezone = timeZone.Id
         };
 
         await _appUserRepository.AddAsync(appUser, cancellationToken);
@@ -64,6 +70,7 @@ internal sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserC
         {
             Id = appUser.Id,
             Email = appUser.Email,
+            Timezone = appUser.Timezone,
             CreatedAtUtc = appUser.CreatedAtUtc
         };
 

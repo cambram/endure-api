@@ -4,7 +4,15 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 ## Overview
 
-.NET 10 API on a Clean Architecture template. The project's purpose is not defined yet. The only feature is the `Users` module (register, log in, get current user). New features copy its shape.
+Endure is the backend for a gamified training platform that prepares athletes for an A-priority trail running race. It is styled like a Dungeons & Dragons campaign. A cron job pulls the athlete's Strava activities during a campaign that ends on race day. Training earns XP in five ability scores: Endurance, Strength, Vertical, Constitution and Wisdom. Each session gets a d20 roll that can nudge its XP. The race is the final boss, with a readiness score. The game rewards good preparation over raw volume: sudden load spikes build corruption, and rest days and the taper are rewarded.
+
+The full spec is `../docs/SPEC.md` and the data model is `../docs/erd.html`. Read them before building a feature.
+
+## Goal
+
+Ship the platform in the six milestones of `../docs/SPEC.md` section 15. Each milestone ends with a product the athlete can use through the React frontend (`../endure-web`) and this API. Each milestone file in `../docs/milestones/` splits it into batches. Build one batch at a time, in order, and finish each batch with the check it names before starting the next.
+
+The API is a .NET 10 Clean Architecture template. The only feature so far is the `Users` module (register, log in, get current user). New features copy its shape.
 
 ## Stack
 
@@ -35,6 +43,8 @@ dotnet ef database update --project src/Endure.Infrastructure --startup-project 
 ```
 
 The API does not start without `Jwt:Key` (32+ bytes) in user-secrets.
+
+The frontend (`../endure-web`) calls the API from the browser. `Cors:AllowedOrigins` lists the origins it may call from. Development allows `http://localhost:5173`.
 
 ## Conventions
 
@@ -104,9 +114,14 @@ The API does not start without `Jwt:Key` (32+ bytes) in user-secrets.
 - Only write tests for behavior where a silent break is a security hole or locks users out: password hashing, login, registration validation, and later anything that guards another user's data.
 - Do not add tests for plumbing, mapping, endpoints or anything a manual run would catch at once. Fewer, meaningful tests beat coverage.
 
+## Git
+
+- Never commit to `main`. Work on one branch per milestone, named after its file, for example `m1-accounts-and-campaign`. Use the same branch name in `../endure-web`.
+- Commit each batch once its check passes. One batch is one or more commits, each of which builds.
+- Never push, force-push, rebase shared history or merge into `main`. The user pushes and merges.
+
 ## Guardrails
 
-- Do not run `git commit`, `git push`, or anything that writes git history. The user commits.
 - Do not write comments in code.
 - Do not add any reference to `Endure.Domain`.
 - Do not reference `Endure.Infrastructure` from anywhere except `Endure.Api`.

@@ -49,17 +49,20 @@ public sealed class UserAuthTests
     }
 
     [Theory]
-    [InlineData(null, Password)]
-    [InlineData("", Password)]
-    [InlineData("not-an-email", Password)]
-    [InlineData("new@example.com", null)]
-    [InlineData("new@example.com", "short")]
-    public async Task RegisterRejectsInvalidEmailOrPassword(string? email, string? password)
+    [InlineData(null, Password, "Europe/London")]
+    [InlineData("", Password, "Europe/London")]
+    [InlineData("not-an-email", Password, "Europe/London")]
+    [InlineData("new@example.com", null, "Europe/London")]
+    [InlineData("new@example.com", "short", "Europe/London")]
+    [InlineData("new@example.com", Password, "Mars/Olympus")]
+    [InlineData("new@example.com", Password, null)]
+    [InlineData("new@example.com", Password, "GMT Standard Time")]
+    public async Task RegisterRejectsInvalidInput(string? email, string? password, string? timezone)
     {
         Task Register()
         {
             return _registerHandler.Handle(
-                new RegisterUserCommand(new RegisterUserRequest(email, password)),
+                new RegisterUserCommand(new RegisterUserRequest(email, password, timezone)),
                 CancellationToken.None);
         }
 

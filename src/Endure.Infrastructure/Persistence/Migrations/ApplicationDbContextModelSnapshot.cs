@@ -22,6 +22,63 @@ namespace Endure.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Endure.Domain.Modules.Campaigns.Entities.Campaign", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("AppUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Class")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("LastSyncedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("RaceDistanceKm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<int>("RaceElevationGainM")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RaceName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.ToTable("Campaigns", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Campaigns_EndDate_AfterStartDate", "\"EndDate\" > \"StartDate\"");
+
+                            t.HasCheckConstraint("CK_Campaigns_RaceDistanceKm_Positive", "\"RaceDistanceKm\" > 0");
+
+                            t.HasCheckConstraint("CK_Campaigns_RaceElevationGainM_NonNegative", "\"RaceElevationGainM\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Endure.Domain.Modules.Users.Entities.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -41,6 +98,13 @@ namespace Endure.Infrastructure.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<string>("Timezone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasDefaultValue("UTC");
+
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -53,6 +117,15 @@ namespace Endure.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_AppUsers_Email_Lowercase", "\"Email\" = lower(\"Email\")");
                         });
+                });
+
+            modelBuilder.Entity("Endure.Domain.Modules.Campaigns.Entities.Campaign", b =>
+                {
+                    b.HasOne("Endure.Domain.Modules.Users.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

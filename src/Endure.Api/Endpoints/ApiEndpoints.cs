@@ -12,4 +12,13 @@ internal static class ApiEndpoints
         public const string Login = $"{UserBase}/login";
         public const string GetMyUser = $"{UserBase}/me";
     }
+
+    internal static class Campaigns
+    {
+        public const string Tag = "Campaigns";
+        private const string CampaignBase = $"{ApiBase}/campaigns";
+        public const string Create = CampaignBase;
+        public const string GetActive = $"{CampaignBase}/active";
+        public const string Get = $"{CampaignBase}/{{id:long}}";
+    }
 }
