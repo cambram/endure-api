@@ -29,8 +29,19 @@ internal static class DependencyInjection
         AddRateLimiting(builder.Services);
         AddCors(builder.Services);
         AddJson(builder.Services);
+        AddStravaSyncWorker(builder.Services);
 
         return builder;
+    }
+
+    private static void AddStravaSyncWorker(IServiceCollection services)
+    {
+        services.AddOptions<StravaSyncOptions>()
+            .BindConfiguration(StravaSyncOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHostedService<StravaSyncWorker>();
     }
 
     private static void AddJson(IServiceCollection services)

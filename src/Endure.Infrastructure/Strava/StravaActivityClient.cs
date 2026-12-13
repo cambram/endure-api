@@ -1,7 +1,10 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Endure.Application.Common.Contracts;
+using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Strava;
 using Endure.Domain.Modules.Activities.Entities;
 
 namespace Endure.Infrastructure.Strava;
@@ -29,6 +32,12 @@ internal sealed class StravaActivityClient : IStravaActivityClient
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
         using var response = await _httpClient.SendAsync(request, cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            throw new StravaRateLimitException(StravaMessages.RateLimited);
+        }
+
         response.EnsureSuccessStatusCode();
 
         var summaries = await response.Content.ReadFromJsonAsync<List<ActivityResponse>>(cancellationToken);

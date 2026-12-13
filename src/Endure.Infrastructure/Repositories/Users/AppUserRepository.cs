@@ -34,6 +34,16 @@ internal sealed class AppUserRepository : IAppUserRepository
         return _context.AppUsers.FirstOrDefaultAsync(u => u.StravaAthleteId == stravaAthleteId, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Guid>> GetStravaSyncCandidateIdsAsync(DateOnly earliestCampaignEndDate, CancellationToken cancellationToken)
+    {
+        return await _context.AppUsers
+            .Where(u => u.StravaAthleteId != null)
+            .Where(u => _context.Campaigns.Any(c => c.AppUserId == u.Id && c.EndDate >= earliestCampaignEndDate))
+            .OrderBy(u => u.Id)
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(AppUser appUser, CancellationToken cancellationToken)
     {
         await _context.AppUsers.AddAsync(appUser, cancellationToken);

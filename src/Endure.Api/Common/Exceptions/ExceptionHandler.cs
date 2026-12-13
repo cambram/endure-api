@@ -64,6 +64,11 @@ internal sealed class ExceptionHandler : IExceptionHandler
             return StatusCodes.Status401Unauthorized;
         }
 
+        if (exception is StravaRateLimitException)
+        {
+            return StatusCodes.Status429TooManyRequests;
+        }
+
         if (exception is BadHttpRequestException badHttpRequestException)
         {
             return badHttpRequestException.StatusCode;
@@ -74,7 +79,7 @@ internal sealed class ExceptionHandler : IExceptionHandler
 
     private static string? GetDetail(Exception exception)
     {
-        if (exception is ValidationException or NotFoundException or ConflictException or UnauthorizedException)
+        if (exception is ValidationException or NotFoundException or ConflictException or UnauthorizedException or StravaRateLimitException)
         {
             return exception.Message;
         }

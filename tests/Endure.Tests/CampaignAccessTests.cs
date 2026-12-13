@@ -127,6 +127,11 @@ public sealed class CampaignAccessTests
             return Task.FromResult(AppUsers.FirstOrDefault(u => u.StravaAthleteId == stravaAthleteId));
         }
 
+        public Task<IReadOnlyList<Guid>> GetStravaSyncCandidateIdsAsync(DateOnly earliestCampaignEndDate, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Guid>>([]);
+        }
+
         public Task AddAsync(AppUser appUser, CancellationToken cancellationToken)
         {
             AppUsers.Add(appUser);
