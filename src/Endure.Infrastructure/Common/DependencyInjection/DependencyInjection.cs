@@ -6,6 +6,7 @@ using Endure.Infrastructure.Authentication;
 using Endure.Infrastructure.Persistence;
 using Endure.Infrastructure.Repositories.Campaigns;
 using Endure.Infrastructure.Repositories.Users;
+using Endure.Infrastructure.Strava;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -19,6 +20,7 @@ public static class DependencyInjection
         AddDatabase(builder.Services, builder.Configuration);
         AddRepositories(builder.Services);
         AddAuthentication(builder.Services, builder.Configuration);
+        AddStrava(builder.Services, builder.Configuration);
 
         return builder;
     }
@@ -57,5 +59,37 @@ public static class DependencyInjection
     private static bool HasUsableLifetime(JwtOptions options)
     {
         return options.HasUsableLifetime();
+    }
+
+    private static void AddStrava(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<StravaOptions>()
+            .Bind(configuration.GetSection(StravaOptions.SectionName))
+            .Validate(HasClientId, StravaOptions.InvalidClientIdMessage)
+            .Validate(HasClientSecret, StravaOptions.InvalidClientSecretMessage)
+            .Validate(HasUsableRedirectUri, StravaOptions.InvalidRedirectUriMessage)
+            .ValidateOnStart();
+
+        services.AddHttpClient<StravaClient>(ConfigureStravaHttpClient);
+    }
+
+    private static void ConfigureStravaHttpClient(HttpClient httpClient)
+    {
+        httpClient.BaseAddress = new Uri(StravaOptions.BaseUrl);
+    }
+
+    private static bool HasClientId(StravaOptions options)
+    {
+        return options.HasClientId();
+    }
+
+    private static bool HasClientSecret(StravaOptions options)
+    {
+        return options.HasClientSecret();
+    }
+
+    private static bool HasUsableRedirectUri(StravaOptions options)
+    {
+        return options.HasUsableRedirectUri();
     }
 }
