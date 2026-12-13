@@ -2,6 +2,7 @@ using Endure.Domain.Common.Entities;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Users.Entities;
+using Endure.Domain.Modules.Xp.Entities;
 using Endure.Infrastructure.Persistence.Configuration.Users;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,14 @@ public class ApplicationDbContext : DbContext
         get
         {
             return Set<StravaActivity>();
+        }
+    }
+
+    public DbSet<XpConfig> XpConfigs
+    {
+        get
+        {
+            return Set<XpConfig>();
         }
     }
 

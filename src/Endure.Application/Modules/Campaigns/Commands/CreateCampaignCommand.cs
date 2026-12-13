@@ -4,6 +4,7 @@ using Endure.Application.Modules.Users;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
+using Endure.Domain.Modules.Xp.Repositories;
 using MediatR;
 
 namespace Endure.Application.Modules.Campaigns.Commands;
@@ -27,11 +28,13 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
 
     private readonly ICampaignRepository _campaignRepository;
     private readonly IAppUserRepository _appUserRepository;
+    private readonly IXpConfigRepository _xpConfigRepository;
 
-    public CreateCampaignCommandHandler(ICampaignRepository campaignRepository, IAppUserRepository appUserRepository)
+    public CreateCampaignCommandHandler(ICampaignRepository campaignRepository, IAppUserRepository appUserRepository, IXpConfigRepository xpConfigRepository)
     {
         _campaignRepository = campaignRepository;
         _appUserRepository = appUserRepository;
+        _xpConfigRepository = xpConfigRepository;
     }
 
     public async Task<CampaignDto> Handle(CreateCampaignCommand command, CancellationToken cancellationToken)
@@ -102,7 +105,9 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
         await _campaignRepository.AddAsync(campaign, cancellationToken);
         await _campaignRepository.SaveChangesAsync(cancellationToken);
 
-        var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM);
+        var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
+
+        var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM, xpConfig);
 
         var campaignDto = new CampaignDto
         {
@@ -111,7 +116,7 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
             RaceDistanceKm = campaign.RaceDistanceKm,
             RaceElevationGainM = campaign.RaceElevationGainM,
             Class = campaign.Class,
-            SuggestedClass = CampaignRules.SuggestClass(campaign.RaceDistanceKm, campaign.RaceElevationGainM),
+            SuggestedClass = CampaignRules.SuggestClass(campaign.RaceDistanceKm, campaign.RaceElevationGainM, xpConfig),
             BossHp = campaign.RaceDistanceKm,
             BossHeight = campaign.RaceElevationGainM,
             LongRunTargetKm = raceTargets.LongRunKm,

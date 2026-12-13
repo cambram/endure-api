@@ -9,6 +9,9 @@ using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Entities;
 using Endure.Domain.Modules.Users.Repositories;
+using Endure.Domain.Modules.Xp.Entities;
+using Endure.Domain.Modules.Xp.Repositories;
+using Endure.Infrastructure.Persistence.Configuration.Xp;
 
 namespace Endure.Tests;
 
@@ -42,7 +45,7 @@ public sealed class CampaignAccessTests
     [Fact]
     public async Task GetCampaignOfAnotherUserThrowsNotFound()
     {
-        var handler = new GetCampaignQueryHandler(_campaignRepository, _appUserRepository);
+        var handler = new GetCampaignQueryHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
 
         Task GetOwnersCampaignAsOtherUser()
         {
@@ -72,7 +75,7 @@ public sealed class CampaignAccessTests
     [InlineData(-10, 120)]
     public async Task CreateOverlappingCampaignThrowsConflict(int startOffsetDays, int endOffsetDays)
     {
-        var handler = new CreateCampaignCommandHandler(_campaignRepository, _appUserRepository);
+        var handler = new CreateCampaignCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
         var request = new CreateCampaignRequest(
             "Overlapping race",
             42.2m,
@@ -88,6 +91,14 @@ public sealed class CampaignAccessTests
 
         await Assert.ThrowsAsync<ConflictException>(CreateOverlappingCampaign);
         Assert.Single(_campaignRepository.Campaigns);
+    }
+
+    private sealed class FakeXpConfigRepository : IXpConfigRepository
+    {
+        public Task<XpConfig> GetAsync(CancellationToken cancellationToken)
+        {
+            return Task.FromResult(XpConfigConfiguration.CreateDefault());
+        }
     }
 
     private sealed class FakeStravaActivityRepository : IStravaActivityRepository

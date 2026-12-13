@@ -1,14 +1,13 @@
 using Endure.Domain.Modules.Campaigns.Entities;
+using Endure.Domain.Modules.Xp.Entities;
 
 namespace Endure.Application.Modules.Campaigns;
 
 internal static class CampaignRules
 {
-    private const decimal MountainGoatThresholdMPerKm = 30m;
-
-    internal static CharacterClass SuggestClass(decimal distanceKm, int elevationGainM)
+    internal static CharacterClass SuggestClass(decimal distanceKm, int elevationGainM, XpConfig xpConfig)
     {
-        if (elevationGainM >= MountainGoatThresholdMPerKm * distanceKm)
+        if (elevationGainM >= xpConfig.MountainGoatThresholdMPerKm * distanceKm)
         {
             return CharacterClass.MountainGoat;
         }
@@ -16,9 +15,12 @@ internal static class CampaignRules
         return CharacterClass.UltraNomad;
     }
 
-    internal static RaceTargets TrainingTargets(decimal distanceKm, int elevationGainM)
+    internal static RaceTargets TrainingTargets(decimal distanceKm, int elevationGainM, XpConfig xpConfig)
     {
-        var targetShare = GetTargetShare(distanceKm);
+        var targetShare = xpConfig.ReadinessBrackets
+            .Where(b => distanceKm > b.OverKm)
+            .MaxBy(b => b.OverKm)!
+            .TargetShare;
 
         var raceTargets = new RaceTargets
         {
@@ -42,30 +44,5 @@ internal static class CampaignRules
         }
 
         return CampaignWeek(startDate, today);
-    }
-
-    private static decimal GetTargetShare(decimal distanceKm)
-    {
-        if (distanceKm <= 21m)
-        {
-            return 1.00m;
-        }
-
-        if (distanceKm <= 42.2m)
-        {
-            return 0.75m;
-        }
-
-        if (distanceKm <= 60m)
-        {
-            return 0.60m;
-        }
-
-        if (distanceKm <= 100m)
-        {
-            return 0.45m;
-        }
-
-        return 0.35m;
     }
 }

@@ -246,6 +246,155 @@ namespace Endure.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Endure.Domain.Modules.Xp.Entities.XpConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("BaseMultiplier")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("BattleReadyBuff")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ClassBonus")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("ConStreakCap")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ConXpPerWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CorruptedThreshold")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("CorruptedXpMultiplier")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("CorruptionFreeLoadRatio")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("CorruptionMinAverageMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("CorruptionPerRatio")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("CorruptionRemovedPerRecovery")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CorruptionRemovedPerRestDay")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CritFailMultiplier")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("CritHitMultiplier")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("EndXpPerMinute")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("GrowthExponent")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("MountainGoatThresholdMPerKm")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ReadinessBrackets")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.PrimitiveCollection<string[]>("RecoveryKeywords")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<int>("RecoverySessionsPerDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SessionsPerQualifyingWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("StrXpPerMinute")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("TaperMaxLoadRatio")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("TaperMinRestDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TaperWeeks")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("VrtXpPerMetre")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("WisRestDaysPerWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WisXpPerRecoveryDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WisXpPerRestDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WisXpPerTaperWeek")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("XpConfigs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_XpConfigs_SingleRow", "\"Id\" = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BaseMultiplier = 100m,
+                            BattleReadyBuff = 5,
+                            ClassBonus = 0.10m,
+                            ConStreakCap = 4,
+                            ConXpPerWeek = 50,
+                            CorruptedThreshold = 100,
+                            CorruptedXpMultiplier = 0.50m,
+                            CorruptionFreeLoadRatio = 1.1m,
+                            CorruptionMinAverageMinutes = 60,
+                            CorruptionPerRatio = 100m,
+                            CorruptionRemovedPerRecovery = 15,
+                            CorruptionRemovedPerRestDay = 30,
+                            CreatedAtUtc = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CritFailMultiplier = 0.80m,
+                            CritHitMultiplier = 1.20m,
+                            EndXpPerMinute = 1m,
+                            GrowthExponent = 1.5m,
+                            MountainGoatThresholdMPerKm = 30m,
+                            ReadinessBrackets = "[{\"overKm\":0,\"targetShare\":1.00},{\"overKm\":21,\"targetShare\":0.75},{\"overKm\":42.2,\"targetShare\":0.60},{\"overKm\":60,\"targetShare\":0.45},{\"overKm\":100,\"targetShare\":0.35}]",
+                            RecoveryKeywords = new[] { "sauna", "ice bath", "cold plunge" },
+                            RecoverySessionsPerDay = 1,
+                            SessionsPerQualifyingWeek = 3,
+                            StrXpPerMinute = 2m,
+                            TaperMaxLoadRatio = 0.70m,
+                            TaperMinRestDays = 2,
+                            TaperWeeks = 2,
+                            UpdatedAtUtc = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
+                            VrtXpPerMetre = 0.1m,
+                            WisRestDaysPerWeek = 2,
+                            WisXpPerRecoveryDay = 10,
+                            WisXpPerRestDay = 25,
+                            WisXpPerTaperWeek = 100
+                        });
+                });
+
             modelBuilder.Entity("Endure.Domain.Modules.Activities.Entities.StravaActivity", b =>
                 {
                     b.HasOne("Endure.Domain.Modules.Users.Entities.AppUser", null)

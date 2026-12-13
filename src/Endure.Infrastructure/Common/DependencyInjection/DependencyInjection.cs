@@ -3,11 +3,13 @@ using Endure.Application.Common.Contracts;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
+using Endure.Domain.Modules.Xp.Repositories;
 using Endure.Infrastructure.Authentication;
 using Endure.Infrastructure.Persistence;
 using Endure.Infrastructure.Repositories.Activities;
 using Endure.Infrastructure.Repositories.Campaigns;
 using Endure.Infrastructure.Repositories.Users;
+using Endure.Infrastructure.Repositories.Xp;
 using Endure.Infrastructure.Strava;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
@@ -42,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IAppUserRepository, AppUserRepository>();
         services.AddScoped<ICampaignRepository, CampaignRepository>();
         services.AddScoped<IStravaActivityRepository, StravaActivityRepository>();
+        services.AddScoped<IXpConfigRepository, XpConfigRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)
