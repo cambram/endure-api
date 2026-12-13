@@ -72,8 +72,8 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
         }
 
         var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
-        var windowStartUtc = LocalMidnightUtc(campaign.StartDate, timeZone);
-        var windowEndUtc = LocalMidnightUtc(campaign.EndDate.AddDays(1), timeZone);
+        var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
+        var windowEndUtc = UserTimezone.LocalMidnightUtc(campaign.EndDate.AddDays(1), timeZone);
 
         if (campaign.LastSyncedAtUtc is { } lastSyncedAtUtc && lastSyncedAtUtc - Overlap > windowStartUtc)
         {
@@ -115,12 +115,5 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
         };
 
         return stravaSyncDto;
-    }
-
-    private static DateTime LocalMidnightUtc(DateOnly date, TimeZoneInfo timeZone)
-    {
-        var localMidnight = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
-
-        return TimeZoneInfo.ConvertTimeToUtc(localMidnight, timeZone);
     }
 }

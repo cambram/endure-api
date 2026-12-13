@@ -14,6 +14,14 @@ internal sealed class StravaActivityRepository : IStravaActivityRepository
         _context = context;
     }
 
+    public async Task<IReadOnlyList<StravaActivity>> ListInWindowAsync(Guid appUserId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+    {
+        return await _context.StravaActivities
+            .Where(a => a.AppUserId == appUserId && a.StartDate >= fromUtc && a.StartDate < toUtc)
+            .OrderByDescending(a => a.StartDate)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)
     {
         var ids = activities.Select(a => a.Id).Distinct().ToList();

@@ -19,5 +19,6 @@ public sealed record CampaignDto
     public required int? CurrentWeek { get; init; }
     public required int TotalWeeks { get; init; }
     public required int DaysUntilRace { get; init; }
+    public required DateTime? LastSyncedAtUtc { get; init; }
     public required DateTime CreatedAtUtc { get; init; }
 }
