@@ -42,25 +42,64 @@ internal sealed class StravaOAuthClient : IStravaOAuthClient
             ["grant_type"] = "authorization_code"
         };
 
-        using var response = await _httpClient.PostAsync("/oauth/token", new FormUrlEncodedContent(form), cancellationToken);
+        var token = await RequestTokenAsync(form, cancellationToken);
 
-        if (response.StatusCode == HttpStatusCode.BadRequest || response.StatusCode == HttpStatusCode.Unauthorized)
+        if (token is null)
         {
             throw new ValidationException("Strava rejected the authorization code. Start the connection again.");
         }
 
-        response.EnsureSuccessStatusCode();
-
-        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(cancellationToken);
-
-        if (token?.Athlete is null || string.IsNullOrEmpty(token.AccessToken) || string.IsNullOrEmpty(token.RefreshToken))
+        if (token.Athlete is null)
         {
             throw new InvalidOperationException("Strava returned an incomplete token response.");
         }
 
         var expiresAtUtc = DateTimeOffset.FromUnixTimeSeconds(token.ExpiresAt).UtcDateTime;
 
-        return new StravaTokenExchange(token.Athlete.Id, token.AccessToken, token.RefreshToken, expiresAtUtc);
+        return new StravaTokenExchange(token.Athlete.Id, token.AccessToken!, token.RefreshToken!, expiresAtUtc);
+    }
+
+    public async Task<StravaTokenRefresh?> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
+    {
+        var form = new Dictionary<string, string>
+        {
+            ["client_id"] = _options.ClientId,
+            ["client_secret"] = _options.ClientSecret,
+            ["refresh_token"] = refreshToken,
+            ["grant_type"] = "refresh_token"
+        };
+
+        var token = await RequestTokenAsync(form, cancellationToken);
+
+        if (token is null)
+        {
+            return null;
+        }
+
+        var expiresAtUtc = DateTimeOffset.FromUnixTimeSeconds(token.ExpiresAt).UtcDateTime;
+
+        return new StravaTokenRefresh(token.AccessToken!, token.RefreshToken!, expiresAtUtc);
+    }
+
+    private async Task<TokenResponse?> RequestTokenAsync(Dictionary<string, string> form, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.PostAsync("/oauth/token", new FormUrlEncodedContent(form), cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.BadRequest || response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(cancellationToken);
+
+        if (token is null || string.IsNullOrEmpty(token.AccessToken) || string.IsNullOrEmpty(token.RefreshToken))
+        {
+            throw new InvalidOperationException("Strava returned an incomplete token response.");
+        }
+
+        return token;
     }
 
     private sealed record TokenResponse(

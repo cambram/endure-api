@@ -116,6 +116,11 @@ public sealed class StravaConnectTests
 
             return Task.FromResult(new StravaTokenExchange(AthleteId, "access", "refresh", DateTime.UtcNow.AddHours(6)));
         }
+
+        public Task<StravaTokenRefresh?> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<StravaTokenRefresh?>(null);
+        }
     }
 
     private sealed class FakeAppUserRepository : IAppUserRepository
