@@ -1,3 +1,4 @@
+using Endure.Api.Common.Configuration;
 using Endure.Api.Common.Configuration.Extensions;
 using Endure.Api.Common.DependencyInjection;
 using Endure.Application.Common.DependencyInjection;
@@ -21,6 +22,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(ConfigureSwaggerUI);
 }
 
+app.UseCors(CorsPolicies.Frontend);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
