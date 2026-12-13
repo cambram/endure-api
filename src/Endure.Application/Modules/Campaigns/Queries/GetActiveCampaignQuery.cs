@@ -45,6 +45,8 @@ internal sealed class GetActiveCampaignQueryHandler : IRequestHandler<GetActiveC
             throw new NotFoundException("You have no active or upcoming campaign.");
         }
 
+        var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM);
+
         var campaignDto = new CampaignDto
         {
             Id = campaign.Id,
@@ -52,6 +54,11 @@ internal sealed class GetActiveCampaignQueryHandler : IRequestHandler<GetActiveC
             RaceDistanceKm = campaign.RaceDistanceKm,
             RaceElevationGainM = campaign.RaceElevationGainM,
             Class = campaign.Class,
+            SuggestedClass = CampaignRules.SuggestClass(campaign.RaceDistanceKm, campaign.RaceElevationGainM),
+            BossHp = campaign.RaceDistanceKm,
+            BossHeight = campaign.RaceElevationGainM,
+            LongRunTargetKm = raceTargets.LongRunKm,
+            ClimbTargetM = raceTargets.ClimbM,
             StartDate = campaign.StartDate,
             EndDate = campaign.EndDate,
             CreatedAtUtc = campaign.CreatedAtUtc

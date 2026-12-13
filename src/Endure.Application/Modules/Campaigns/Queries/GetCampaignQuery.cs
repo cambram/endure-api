@@ -35,6 +35,8 @@ internal sealed class GetCampaignQueryHandler : IRequestHandler<GetCampaignQuery
             throw new NotFoundException("The campaign does not exist.");
         }
 
+        var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM);
+
         var campaignDto = new CampaignDto
         {
             Id = campaign.Id,
@@ -42,6 +44,11 @@ internal sealed class GetCampaignQueryHandler : IRequestHandler<GetCampaignQuery
             RaceDistanceKm = campaign.RaceDistanceKm,
             RaceElevationGainM = campaign.RaceElevationGainM,
             Class = campaign.Class,
+            SuggestedClass = CampaignRules.SuggestClass(campaign.RaceDistanceKm, campaign.RaceElevationGainM),
+            BossHp = campaign.RaceDistanceKm,
+            BossHeight = campaign.RaceElevationGainM,
+            LongRunTargetKm = raceTargets.LongRunKm,
+            ClimbTargetM = raceTargets.ClimbM,
             StartDate = campaign.StartDate,
             EndDate = campaign.EndDate,
             CreatedAtUtc = campaign.CreatedAtUtc
