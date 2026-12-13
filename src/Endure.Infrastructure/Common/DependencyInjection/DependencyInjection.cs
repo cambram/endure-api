@@ -7,6 +7,7 @@ using Endure.Infrastructure.Persistence;
 using Endure.Infrastructure.Repositories.Campaigns;
 using Endure.Infrastructure.Repositories.Users;
 using Endure.Infrastructure.Strava;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,6 +22,7 @@ public static class DependencyInjection
         AddRepositories(builder.Services);
         AddAuthentication(builder.Services, builder.Configuration);
         AddStrava(builder.Services, builder.Configuration);
+        AddDataProtection(builder.Services, builder.Configuration);
 
         return builder;
     }
@@ -59,6 +61,23 @@ public static class DependencyInjection
     private static bool HasUsableLifetime(JwtOptions options)
     {
         return options.HasUsableLifetime();
+    }
+
+    private static void AddDataProtection(IServiceCollection services, IConfiguration configuration)
+    {
+        var keysPath = configuration["DataProtection:KeysPath"];
+
+        if (string.IsNullOrWhiteSpace(keysPath))
+        {
+            keysPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Endure",
+                "DataProtectionKeys");
+        }
+
+        services.AddDataProtection()
+            .SetApplicationName("Endure")
+            .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
     }
 
     private static void AddStrava(IServiceCollection services, IConfiguration configuration)
