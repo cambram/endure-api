@@ -28,5 +28,6 @@ internal static class ApiEndpoints
         private const string StravaBase = $"{ApiBase}/strava";
         public const string AuthorizeUrl = $"{StravaBase}/authorize-url";
         public const string Connect = $"{StravaBase}/connect";
+        public const string Sync = $"{StravaBase}/sync";
     }
 }
