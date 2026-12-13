@@ -90,6 +90,8 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddHttpClient<StravaClient>(ConfigureStravaHttpClient);
+        services.AddScoped<IStravaOAuthClient, StravaOAuthClient>();
+        services.AddSingleton<IStravaStateProtector, StravaStateProtector>();
     }
 
     private static void ConfigureStravaHttpClient(HttpClient httpClient)

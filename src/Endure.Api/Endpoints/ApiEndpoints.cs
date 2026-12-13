@@ -21,4 +21,12 @@ internal static class ApiEndpoints
         public const string GetActive = $"{CampaignBase}/active";
         public const string Get = $"{CampaignBase}/{{id:long}}";
     }
+
+    internal static class Strava
+    {
+        public const string Tag = "Strava";
+        private const string StravaBase = $"{ApiBase}/strava";
+        public const string AuthorizeUrl = $"{StravaBase}/authorize-url";
+        public const string Connect = $"{StravaBase}/connect";
+    }
 }
