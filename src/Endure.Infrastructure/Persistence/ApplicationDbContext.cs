@@ -1,4 +1,5 @@
 using Endure.Domain.Common.Entities;
+using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Users.Entities;
 using Endure.Infrastructure.Persistence.Configuration.Users;
@@ -30,6 +31,14 @@ public class ApplicationDbContext : DbContext
         get
         {
             return Set<Campaign>();
+        }
+    }
+
+    public DbSet<StravaActivity> StravaActivities
+    {
+        get
+        {
+            return Set<StravaActivity>();
         }
     }
 
