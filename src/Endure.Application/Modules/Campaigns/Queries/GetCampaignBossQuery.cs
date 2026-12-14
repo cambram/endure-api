@@ -17,8 +17,6 @@ public sealed class GetCampaignBossQuery : IRequest<BossDto>
 
 internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignBossQuery, BossDto>
 {
-    private const int BattleReadyBuff = 0;
-
     private readonly CorruptionInputsLoader _corruptionInputsLoader;
 
     public GetCampaignBossQueryHandler(CorruptionInputsLoader corruptionInputsLoader)
@@ -40,7 +38,8 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
         }
 
         var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM, inputs.XpConfig);
-        var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, BattleReadyBuff, raceTargets);
+        var battleReadyBuff = TaperAdherence.Buff(completedWeekSummaries, inputs.Weeks.Count, inputs.XpConfig);
+        var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, battleReadyBuff, raceTargets);
 
         var runs = Readiness.Runs(inputs.Activities);
 
