@@ -84,6 +84,13 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
         {
             var classification = ActivityClassifier.Classify(activity, xpConfig, recoveryOverrides);
 
+            bool? recoveryOverride = null;
+
+            if (recoveryOverrides.TryGetValue(activity.Id, out var storedOverride))
+            {
+                recoveryOverride = storedOverride;
+            }
+
             int? d20Roll = null;
             int? d20DroppedRoll = null;
 
@@ -116,6 +123,7 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
                 TotalElevationGainM = activity.TotalElevationGain,
                 StartDateLocal = activity.StartDateLocal,
                 IsRecovery = classification.IsRecovery,
+                RecoveryOverride = recoveryOverride,
                 D20Roll = d20Roll,
                 D20DroppedRoll = d20DroppedRoll,
                 Awards = awardDtos
