@@ -6,9 +6,14 @@ internal static class TaperAdherence
 {
     private const int PreTaperWeeks = 4;
 
+    internal static int StartWeek(int totalWeeks, XpConfig xpConfig)
+    {
+        return totalWeeks - xpConfig.TaperWeeks + 1;
+    }
+
     internal static TaperWeekResult? Judge(WeekSummary weekSummary, IReadOnlyList<WeekSummary> completedWeekSummaries, int totalWeeks, XpConfig xpConfig)
     {
-        var taperStart = totalWeeks - xpConfig.TaperWeeks + 1;
+        var taperStart = StartWeek(totalWeeks, xpConfig);
 
         if (weekSummary.Week.Number < taperStart)
         {

@@ -127,6 +127,7 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
             EndDate = campaign.EndDate,
             CurrentWeek = CampaignCalendar.WeekOf(weeks, today)?.Number,
             TotalWeeks = weeks.Count,
+            TaperStartWeek = TaperAdherence.StartWeek(weeks.Count, xpConfig),
             DaysUntilRace = campaign.EndDate.DayNumber - today.DayNumber,
             LastSyncedAtUtc = campaign.LastSyncedAtUtc,
             CreatedAtUtc = campaign.CreatedAtUtc
