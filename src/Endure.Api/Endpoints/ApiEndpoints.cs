@@ -24,6 +24,7 @@ internal static class ApiEndpoints
         public const string GetCharacter = $"{CampaignBase}/{{id:long}}/character";
         public const string GetWeeks = $"{CampaignBase}/{{id:long}}/weeks";
         public const string GetCorruption = $"{CampaignBase}/{{id:long}}/corruption";
+        public const string GetBoss = $"{CampaignBase}/{{id:long}}/boss";
     }
 
     internal static class Activities

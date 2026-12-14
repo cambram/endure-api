@@ -11,9 +11,7 @@ internal static class Readiness
 
     internal static ReadinessScore Calculate(IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, int buff, RaceTargets raceTargets)
     {
-        var runs = activities
-            .Where(a => RunningSportTypes.Contains(a.SportType))
-            .ToList();
+        var runs = Runs(activities);
 
         var longestRunKm = 0m;
         if (runs.Count > 0)
@@ -55,6 +53,13 @@ internal static class Readiness
         };
 
         return readinessScore;
+    }
+
+    internal static IReadOnlyList<StravaActivity> Runs(IReadOnlyList<StravaActivity> activities)
+    {
+        return activities
+            .Where(a => RunningSportTypes.Contains(a.SportType))
+            .ToList();
     }
 
     private static decimal Ratio(decimal value, decimal target)
