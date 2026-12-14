@@ -288,6 +288,14 @@ public sealed class CampaignAccessTests
             return Task.FromResult(owned);
         }
 
+        public Task<IReadOnlyList<RecoveryLog>> ListInRangeAsync(Guid appUserId, DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<RecoveryLog> inRange = RecoveryLogs
+                .Where(r => r.AppUserId == appUserId && r.RecoveryDate >= fromDate && r.RecoveryDate <= toDate)
+                .ToList();
+            return Task.FromResult(inRange);
+        }
+
         public Task AddAsync(RecoveryLog recoveryLog, CancellationToken cancellationToken)
         {
             RecoveryLogs.Add(recoveryLog);

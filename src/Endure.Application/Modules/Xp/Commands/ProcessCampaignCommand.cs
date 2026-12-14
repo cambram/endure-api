@@ -7,6 +7,7 @@ using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Recovery.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
 using Endure.Domain.Modules.Xp.Repositories;
@@ -36,6 +37,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
     private readonly IXpConfigRepository _xpConfigRepository;
     private readonly IActivityGameDataRepository _activityGameDataRepository;
     private readonly IXpAwardRepository _xpAwardRepository;
+    private readonly IRecoveryLogRepository _recoveryLogRepository;
     private readonly IDiceRoller _diceRoller;
 
     public ProcessCampaignCommandHandler(
@@ -45,6 +47,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         IXpConfigRepository xpConfigRepository,
         IActivityGameDataRepository activityGameDataRepository,
         IXpAwardRepository xpAwardRepository,
+        IRecoveryLogRepository recoveryLogRepository,
         IDiceRoller diceRoller)
     {
         _campaignRepository = campaignRepository;
@@ -53,6 +56,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         _xpConfigRepository = xpConfigRepository;
         _activityGameDataRepository = activityGameDataRepository;
         _xpAwardRepository = xpAwardRepository;
+        _recoveryLogRepository = recoveryLogRepository;
         _diceRoller = diceRoller;
     }
 
@@ -92,6 +96,9 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
         var recoveryOverrides = await _activityGameDataRepository.GetRecoveryOverridesAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
 
+        var recoveryLogs = await _recoveryLogRepository.ListInRangeAsync(appUser.Id, campaign.StartDate, lastDay, cancellationToken);
+        var loggedRecoveryDays = recoveryLogs.Select(r => r.RecoveryDate).ToHashSet();
+
         var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
         var weekSummaries = new List<WeekSummary>();
         var awards = new List<XpAward>();
@@ -128,6 +135,14 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                 {
                     awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, xpConfig));
                 }
+            }
+
+            var hasRecovery = loggedRecoveryDays.Contains(day)
+                || activitiesByDay[day].Any(a => ActivityClassifier.Classify(a, xpConfig, recoveryOverrides).IsRecovery);
+
+            if (hasRecovery)
+            {
+                awards.Add(RecoveryDayAward(campaign, day, xpConfig));
             }
 
             if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
@@ -206,6 +221,21 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             Source = XpSource.RestDay,
             AwardDate = restDay,
             Xp = xpConfig.WisXpPerRestDay
+        };
+
+        return xpAward;
+    }
+
+    private static XpAward RecoveryDayAward(Campaign campaign, DateOnly recoveryDay, XpConfig xpConfig)
+    {
+        var xpAward = new XpAward
+        {
+            CampaignId = campaign.Id,
+            ActivityId = null,
+            Stat = Stat.Wis,
+            Source = XpSource.RecoveryDay,
+            AwardDate = recoveryDay,
+            Xp = xpConfig.WisXpPerRecoveryDay
         };
 
         return xpAward;

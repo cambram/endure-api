@@ -24,6 +24,14 @@ internal sealed class RecoveryLogRepository : IRecoveryLogRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<RecoveryLog>> ListInRangeAsync(Guid appUserId, DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)
+    {
+        return await _context.RecoveryLogs
+            .AsNoTracking()
+            .Where(r => r.AppUserId == appUserId && r.RecoveryDate >= fromDate && r.RecoveryDate <= toDate)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(RecoveryLog recoveryLog, CancellationToken cancellationToken)
     {
         await _context.RecoveryLogs.AddAsync(recoveryLog, cancellationToken);
