@@ -2,6 +2,7 @@ using Endure.Application.Common.Contracts;
 using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Strava.Dtos;
 using Endure.Application.Modules.Users;
+using Endure.Application.Modules.Xp.Commands;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Repositories;
@@ -30,19 +31,22 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
     private readonly IStravaActivityRepository _stravaActivityRepository;
     private readonly IStravaActivityClient _stravaActivityClient;
     private readonly IStravaTokenProvider _stravaTokenProvider;
+    private readonly ISender _sender;
 
     public SyncUserActivitiesCommandHandler(
         IAppUserRepository appUserRepository,
         ICampaignRepository campaignRepository,
         IStravaActivityRepository stravaActivityRepository,
         IStravaActivityClient stravaActivityClient,
-        IStravaTokenProvider stravaTokenProvider)
+        IStravaTokenProvider stravaTokenProvider,
+        ISender sender)
     {
         _appUserRepository = appUserRepository;
         _campaignRepository = campaignRepository;
         _stravaActivityRepository = stravaActivityRepository;
         _stravaActivityClient = stravaActivityClient;
         _stravaTokenProvider = stravaTokenProvider;
+        _sender = sender;
     }
 
     public async Task<StravaSyncDto> Handle(SyncUserActivitiesCommand command, CancellationToken cancellationToken)
@@ -65,6 +69,7 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
             {
                 Skipped = true,
                 ActivityCount = 0,
+                AwardsInserted = 0,
                 LastSyncedAtUtc = campaign?.LastSyncedAtUtc
             };
 
@@ -107,10 +112,13 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
         campaign.LastSyncedAtUtc = startedAtUtc;
         await _campaignRepository.SaveChangesAsync(cancellationToken);
 
+        var processCampaign = await _sender.Send(new ProcessCampaignCommand(appUser.Id, campaign.Id), cancellationToken);
+
         var stravaSyncDto = new StravaSyncDto
         {
             Skipped = false,
             ActivityCount = activities.Count,
+            AwardsInserted = processCampaign.AwardsInserted,
             LastSyncedAtUtc = startedAtUtc
         };
 

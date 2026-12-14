@@ -1,11 +1,15 @@
 using System.Globalization;
 using Endure.Application.Modules.Campaigns;
 using Endure.Domain.Modules.Campaigns.Entities;
+using Endure.Domain.Modules.Xp.Entities;
+using Endure.Infrastructure.Persistence.Configuration.Xp;
 
 namespace Endure.Tests;
 
 public sealed class CampaignRulesTests
 {
+    private readonly XpConfig _xpConfig = XpConfigConfiguration.CreateDefault();
+
     [Theory]
     [InlineData("21", 1000, "21", 1000)]
     [InlineData("21.01", 1000, "15.76", 750)]
@@ -17,7 +21,7 @@ public sealed class CampaignRulesTests
     [InlineData("100.01", 6000, "35", 2100)]
     public void TrainingTargetsUseTheBracketOfTheRaceDistance(string distanceKm, int elevationGainM, string expectedLongRunKm, int expectedClimbM)
     {
-        var raceTargets = CampaignRules.TrainingTargets(ParseKm(distanceKm), elevationGainM);
+        var raceTargets = CampaignRules.TrainingTargets(ParseKm(distanceKm), elevationGainM, _xpConfig);
 
         Assert.Equal(ParseKm(expectedLongRunKm), raceTargets.LongRunKm);
         Assert.Equal(expectedClimbM, raceTargets.ClimbM);
@@ -31,7 +35,7 @@ public sealed class CampaignRulesTests
     [InlineData("10", 0, CharacterClass.UltraNomad)]
     public void SuggestClassPicksMountainGoatFromThirtyMetresPerKm(string distanceKm, int elevationGainM, CharacterClass expectedClass)
     {
-        var suggestedClass = CampaignRules.SuggestClass(ParseKm(distanceKm), elevationGainM);
+        var suggestedClass = CampaignRules.SuggestClass(ParseKm(distanceKm), elevationGainM, _xpConfig);
 
         Assert.Equal(expectedClass, suggestedClass);
     }

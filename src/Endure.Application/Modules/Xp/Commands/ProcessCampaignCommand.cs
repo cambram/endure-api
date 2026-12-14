@@ -1,0 +1,171 @@
+using Endure.Application.Common.Contracts;
+using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Users;
+using Endure.Application.Modules.Xp.Dtos;
+using Endure.Domain.Modules.Activities.Entities;
+using Endure.Domain.Modules.Activities.Repositories;
+using Endure.Domain.Modules.Campaigns.Entities;
+using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Users.Repositories;
+using Endure.Domain.Modules.Xp.Entities;
+using Endure.Domain.Modules.Xp.Repositories;
+using MediatR;
+
+namespace Endure.Application.Modules.Xp.Commands;
+
+public sealed class ProcessCampaignCommand : IRequest<ProcessCampaignDto>
+{
+    public ProcessCampaignCommand(Guid appUserId, long campaignId)
+    {
+        AppUserId = appUserId;
+        CampaignId = campaignId;
+    }
+
+    public Guid AppUserId { get; }
+    public long CampaignId { get; }
+}
+
+internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCampaignCommand, ProcessCampaignDto>
+{
+    private const decimal CorruptionMultiplier = 1.00m;
+
+    private readonly ICampaignRepository _campaignRepository;
+    private readonly IAppUserRepository _appUserRepository;
+    private readonly IStravaActivityRepository _stravaActivityRepository;
+    private readonly IXpConfigRepository _xpConfigRepository;
+    private readonly IActivityGameDataRepository _activityGameDataRepository;
+    private readonly IXpAwardRepository _xpAwardRepository;
+    private readonly IDiceRoller _diceRoller;
+
+    public ProcessCampaignCommandHandler(
+        ICampaignRepository campaignRepository,
+        IAppUserRepository appUserRepository,
+        IStravaActivityRepository stravaActivityRepository,
+        IXpConfigRepository xpConfigRepository,
+        IActivityGameDataRepository activityGameDataRepository,
+        IXpAwardRepository xpAwardRepository,
+        IDiceRoller diceRoller)
+    {
+        _campaignRepository = campaignRepository;
+        _appUserRepository = appUserRepository;
+        _stravaActivityRepository = stravaActivityRepository;
+        _xpConfigRepository = xpConfigRepository;
+        _activityGameDataRepository = activityGameDataRepository;
+        _xpAwardRepository = xpAwardRepository;
+        _diceRoller = diceRoller;
+    }
+
+    public async Task<ProcessCampaignDto> Handle(ProcessCampaignCommand command, CancellationToken cancellationToken)
+    {
+        var campaign = await _campaignRepository.GetByIdAsync(command.CampaignId, command.AppUserId, cancellationToken);
+
+        if (campaign is null)
+        {
+            throw new NotFoundException("The campaign does not exist.");
+        }
+
+        var appUser = await _appUserRepository.GetByIdAsync(command.AppUserId, cancellationToken);
+
+        if (appUser is null)
+        {
+            throw new NotFoundException("The user does not exist.");
+        }
+
+        var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
+
+        var lastDay = UserTimezone.Today(appUser.Timezone);
+
+        if (campaign.EndDate < lastDay)
+        {
+            lastDay = campaign.EndDate;
+        }
+
+        var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
+        var windowEndUtc = UserTimezone.LocalMidnightUtc(lastDay.AddDays(1), timeZone);
+        var activities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, windowStartUtc, windowEndUtc, cancellationToken);
+        var activitiesByDay = activities
+            .OrderBy(a => a.StartDate)
+            .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
+
+        var awards = new List<XpAward>();
+
+        for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
+        {
+            foreach (var activity in activitiesByDay[day])
+            {
+                var classification = ActivityClassifier.Classify(activity, xpConfig);
+
+                if (!classification.IsSession)
+                {
+                    continue;
+                }
+
+                var d20Roll = await Dice.EnsureRollAsync(activity.Id, _activityGameDataRepository, _diceRoller, cancellationToken);
+                var diceMultiplier = Dice.MultiplierFor(d20Roll, xpConfig);
+                var movingMinutes = activity.MovingTime / 60m;
+
+                if (classification.FeedsEnd)
+                {
+                    awards.Add(ActivityAward(campaign, activity, Stat.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, xpConfig));
+                }
+
+                if (classification.FeedsVrt)
+                {
+                    awards.Add(ActivityAward(campaign, activity, Stat.Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, xpConfig));
+                }
+
+                if (classification.FeedsStr)
+                {
+                    awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, xpConfig));
+                }
+            }
+        }
+
+        var awardsInserted = await _xpAwardRepository.InsertAsync(awards, cancellationToken);
+
+        var processCampaignDto = new ProcessCampaignDto
+        {
+            AwardsInserted = awardsInserted
+        };
+
+        return processCampaignDto;
+    }
+
+    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, Stat stat, decimal baseXp, decimal diceMultiplier, XpConfig xpConfig)
+    {
+        var classMultiplier = 1.00m;
+
+        if (BonusStat(campaign.Class) == stat)
+        {
+            classMultiplier += xpConfig.ClassBonus;
+        }
+
+        var xp = Math.Round(baseXp * classMultiplier * CorruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
+
+        var xpAward = new XpAward
+        {
+            CampaignId = campaign.Id,
+            ActivityId = activity.Id,
+            Stat = stat,
+            Source = XpSource.Activity,
+            AwardDate = null,
+            Xp = (int)xp
+        };
+
+        return xpAward;
+    }
+
+    private static Stat BonusStat(CharacterClass characterClass)
+    {
+        switch (characterClass)
+        {
+            case CharacterClass.MountainGoat:
+                return Stat.Vrt;
+            case CharacterClass.IronWarden:
+                return Stat.Str;
+            default:
+                return Stat.End;
+        }
+    }
+}

@@ -33,7 +33,7 @@ internal sealed class GetCampaignActivitiesEndpoint : IEndpoint
                 })
             .WithName(Name)
             .WithTags(ApiEndpoints.Campaigns.Tag)
-            .WithSummary("Returns the logged-in user's activities inside one campaign's window, newest first.")
+            .WithSummary("Returns the logged-in user's activities inside one campaign's window, newest first, each with its XP awards, d20 roll and recovery status.")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequireAuthorization();
