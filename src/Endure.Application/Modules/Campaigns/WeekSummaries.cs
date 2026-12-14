@@ -10,7 +10,7 @@ internal static class WeekSummaries
     {
         var sessions = 0;
         var trainingLoadSeconds = 0;
-        var restDays = 0;
+        var restDays = new List<DateOnly>();
 
         for (var day = week.StartDate; day <= week.EndDate; day = day.AddDays(1))
         {
@@ -20,7 +20,7 @@ internal static class WeekSummaries
 
             if (sessionsToday.Count == 0)
             {
-                restDays++;
+                restDays.Add(day);
             }
 
             sessions += sessionsToday.Count;

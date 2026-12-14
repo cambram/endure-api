@@ -59,10 +59,12 @@ public sealed class CampaignProcessorTests
             (2, Stat.End, 50),
             (2, Stat.Vrt, 13),
             (3, Stat.Str, 48),
-            (null, Stat.Con, 50)
+            (null, Stat.Con, 50),
+            (null, Stat.Wis, 25),
+            (null, Stat.Wis, 25)
         ];
 
-        Assert.Equal(6, firstRun.AwardsInserted);
+        Assert.Equal(8, firstRun.AwardsInserted);
         Assert.Equal(expectedAwards, AwardSummary());
         Assert.Equal([1L, 2L, 3L], _activityGameDataRepository.Rolls.Keys.Order());
 
@@ -111,6 +113,32 @@ public sealed class CampaignProcessorTests
         ];
 
         Assert.Equal(expectedConAwards, conAwards);
+    }
+
+    [Fact]
+    public async Task AWeekWithFiveRestDaysEarnsWisForTheFirstTwo()
+    {
+        _stravaActivityRepository.Activities.Clear();
+        _stravaActivityRepository.Activities.AddRange(
+        [
+            Activity(1, "Easy run", "Run", 2700, 0m, new DateTime(2026, 1, 6, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(2, "Long run", "TrailRun", 5400, 0m, new DateTime(2026, 1, 9, 7, 0, 0, DateTimeKind.Utc))
+        ]);
+
+        await Handler(new QueuedDiceRoller(10, 10)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var wisAwards = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.RestDay && a.Stat == Stat.Wis)
+            .Select(a => (a.AwardDate, a.Xp))
+            .ToArray();
+
+        (DateOnly?, int)[] expectedWisAwards =
+        [
+            (new DateOnly(2026, 1, 5), 25),
+            (new DateOnly(2026, 1, 7), 25)
+        ];
+
+        Assert.Equal(expectedWisAwards, wisAwards);
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)

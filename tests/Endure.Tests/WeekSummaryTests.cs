@@ -24,7 +24,7 @@ public sealed class WeekSummaryTests
 
         Assert.Equal(3, weekSummary.Sessions);
         Assert.Equal(1800 + 2400 + 5400, weekSummary.TrainingLoadSeconds);
-        Assert.Equal(4, weekSummary.RestDays);
+        Assert.Equal([new DateOnly(2026, 1, 6), new DateOnly(2026, 1, 8), new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 11)], weekSummary.RestDays);
         Assert.True(weekSummary.Qualifies);
     }
 }
