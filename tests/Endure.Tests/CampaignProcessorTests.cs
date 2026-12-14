@@ -1,4 +1,5 @@
 using Endure.Application.Common.Contracts;
+using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Xp.Commands;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
@@ -195,15 +196,15 @@ public sealed class CampaignProcessorTests
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
     {
-        return new ProcessCampaignCommandHandler(
+        var corruptionInputsLoader = new CorruptionInputsLoader(
             _campaignRepository,
             _appUserRepository,
             _stravaActivityRepository,
             new FakeXpConfigRepository(),
             _activityGameDataRepository,
-            _xpAwardRepository,
-            _recoveryLogRepository,
-            diceRoller);
+            _recoveryLogRepository);
+
+        return new ProcessCampaignCommandHandler(corruptionInputsLoader, _activityGameDataRepository, _xpAwardRepository, diceRoller);
     }
 
     private (long?, Stat, int)[] AwardSummary()

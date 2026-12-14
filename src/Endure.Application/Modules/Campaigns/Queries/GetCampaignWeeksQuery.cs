@@ -1,9 +1,4 @@
-using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Campaigns.Dtos;
-using Endure.Application.Modules.Users;
-using Endure.Domain.Modules.Activities.Repositories;
-using Endure.Domain.Modules.Campaigns.Repositories;
-using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
 using Endure.Domain.Modules.Xp.Repositories;
 using MediatR;
@@ -24,63 +19,31 @@ public sealed class GetCampaignWeeksQuery : IRequest<IReadOnlyList<CampaignWeekD
 
 internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaignWeeksQuery, IReadOnlyList<CampaignWeekDto>>
 {
-    private readonly ICampaignRepository _campaignRepository;
-    private readonly IAppUserRepository _appUserRepository;
-    private readonly IStravaActivityRepository _stravaActivityRepository;
-    private readonly IXpConfigRepository _xpConfigRepository;
+    private readonly CorruptionInputsLoader _corruptionInputsLoader;
     private readonly IXpAwardRepository _xpAwardRepository;
-    private readonly IActivityGameDataRepository _activityGameDataRepository;
 
-    public GetCampaignWeeksQueryHandler(
-        ICampaignRepository campaignRepository,
-        IAppUserRepository appUserRepository,
-        IStravaActivityRepository stravaActivityRepository,
-        IXpConfigRepository xpConfigRepository,
-        IXpAwardRepository xpAwardRepository,
-        IActivityGameDataRepository activityGameDataRepository)
+    public GetCampaignWeeksQueryHandler(CorruptionInputsLoader corruptionInputsLoader, IXpAwardRepository xpAwardRepository)
     {
-        _campaignRepository = campaignRepository;
-        _appUserRepository = appUserRepository;
-        _stravaActivityRepository = stravaActivityRepository;
-        _xpConfigRepository = xpConfigRepository;
+        _corruptionInputsLoader = corruptionInputsLoader;
         _xpAwardRepository = xpAwardRepository;
-        _activityGameDataRepository = activityGameDataRepository;
     }
 
     public async Task<IReadOnlyList<CampaignWeekDto>> Handle(GetCampaignWeeksQuery query, CancellationToken cancellationToken)
     {
-        var campaign = await _campaignRepository.GetByIdAsync(query.CampaignId, query.AppUserId, cancellationToken);
-
-        if (campaign is null)
-        {
-            throw new NotFoundException("The campaign does not exist.");
-        }
-
-        var appUser = await _appUserRepository.GetByIdAsync(query.AppUserId, cancellationToken);
-
-        if (appUser is null)
-        {
-            throw new NotFoundException("The user does not exist.");
-        }
-
-        var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
-        var today = UserTimezone.Today(appUser.Timezone);
-
-        var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
-        var windowEndUtc = UserTimezone.LocalMidnightUtc(campaign.EndDate.AddDays(1), timeZone);
-        var activities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, windowStartUtc, windowEndUtc, cancellationToken);
-        var activitiesByDay = activities
-            .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
-
-        var recoveryOverrides = await _activityGameDataRepository.GetRecoveryOverridesAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
+        var inputs = await _corruptionInputsLoader.LoadAsync(query.AppUserId, query.CampaignId, cancellationToken);
+        var campaign = inputs.Campaign;
+        var xpConfig = inputs.XpConfig;
+        var today = inputs.Today;
+        var activitiesByDay = inputs.ActivitiesByDay;
+        var recoveryOverrides = inputs.RecoveryOverrides;
+        var corruptionWalk = inputs.Walk();
 
         var awards = await _xpAwardRepository.ListByCampaignAsync(campaign.Id, cancellationToken);
         var datedAwards = awards
             .Where(a => a.AwardDate != null)
             .ToList();
 
-        var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
+        var weeks = inputs.Weeks;
         var weekSummaries = new List<WeekSummary>();
         var weekDtos = new List<CampaignWeekDto>();
 
@@ -110,6 +73,16 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 .Where(a => week.StartDate <= a.AwardDate && a.AwardDate <= week.EndDate)
                 .ToList();
 
+            var corruptionWeek = corruptionWalk.Weeks.FirstOrDefault(w => w.Summary.Week.Number == week.Number);
+            decimal? loadRatio = null;
+            var corruptionGained = 0;
+
+            if (corruptionWeek is not null)
+            {
+                loadRatio = corruptionWeek.LoadRatio;
+                corruptionGained = corruptionWeek.CorruptionGained;
+            }
+
             var weekDto = new CampaignWeekDto
             {
                 Number = week.Number,
@@ -123,7 +96,9 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 Qualifies = weekSummary.Qualifies,
                 Streak = streak,
                 ConXp = weekAwards.Where(a => a.Stat == Stat.Con).Sum(a => a.Xp),
-                WisXp = weekAwards.Where(a => a.Stat == Stat.Wis).Sum(a => a.Xp)
+                WisXp = weekAwards.Where(a => a.Stat == Stat.Wis).Sum(a => a.Xp),
+                LoadRatio = loadRatio,
+                CorruptionGained = corruptionGained
             };
 
             weekDtos.Add(weekDto);

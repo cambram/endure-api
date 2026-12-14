@@ -1,6 +1,7 @@
 using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Activities.Commands;
 using Endure.Application.Modules.Activities.Queries;
+using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Campaigns.Commands;
 using Endure.Application.Modules.Campaigns.Dtos;
 using Endure.Application.Modules.Campaigns.Queries;
@@ -126,13 +127,7 @@ public sealed class CampaignAccessTests
     [Fact]
     public async Task GetWeeksOfAnotherUsersCampaignThrowsNotFound()
     {
-        var handler = new GetCampaignWeeksQueryHandler(
-            _campaignRepository,
-            _appUserRepository,
-            new FakeStravaActivityRepository(),
-            new FakeXpConfigRepository(),
-            new FakeXpAwardRepository(),
-            new FakeActivityGameDataRepository());
+        var handler = new GetCampaignWeeksQueryHandler(CorruptionInputsLoader(), new FakeXpAwardRepository());
 
         Task GetOwnersWeeksAsOtherUser()
         {
@@ -140,6 +135,19 @@ public sealed class CampaignAccessTests
         }
 
         await Assert.ThrowsAsync<NotFoundException>(GetOwnersWeeksAsOtherUser);
+    }
+
+    [Fact]
+    public async Task GetCorruptionOfAnotherUsersCampaignThrowsNotFound()
+    {
+        var handler = new GetCampaignCorruptionQueryHandler(CorruptionInputsLoader());
+
+        Task GetOwnersCorruptionAsOtherUser()
+        {
+            return handler.Handle(new GetCampaignCorruptionQuery(OtherUserId, 1), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(GetOwnersCorruptionAsOtherUser);
     }
 
     [Theory]
@@ -165,6 +173,17 @@ public sealed class CampaignAccessTests
 
         await Assert.ThrowsAsync<ConflictException>(CreateOverlappingCampaign);
         Assert.Single(_campaignRepository.Campaigns);
+    }
+
+    private CorruptionInputsLoader CorruptionInputsLoader()
+    {
+        return new CorruptionInputsLoader(
+            _campaignRepository,
+            _appUserRepository,
+            new FakeStravaActivityRepository(),
+            new FakeXpConfigRepository(),
+            new FakeActivityGameDataRepository(),
+            new FakeRecoveryLogRepository());
     }
 
     private sealed class FakeXpConfigRepository : IXpConfigRepository

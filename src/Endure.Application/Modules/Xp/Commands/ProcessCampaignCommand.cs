@@ -1,14 +1,9 @@
 using Endure.Application.Common.Contracts;
-using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Campaigns;
-using Endure.Application.Modules.Users;
 using Endure.Application.Modules.Xp.Dtos;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
-using Endure.Domain.Modules.Campaigns.Repositories;
-using Endure.Domain.Modules.Recovery.Repositories;
-using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
 using Endure.Domain.Modules.Xp.Repositories;
 using MediatR;
@@ -29,77 +24,36 @@ public sealed class ProcessCampaignCommand : IRequest<ProcessCampaignDto>
 
 internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCampaignCommand, ProcessCampaignDto>
 {
-    private readonly ICampaignRepository _campaignRepository;
-    private readonly IAppUserRepository _appUserRepository;
-    private readonly IStravaActivityRepository _stravaActivityRepository;
-    private readonly IXpConfigRepository _xpConfigRepository;
+    private readonly CorruptionInputsLoader _corruptionInputsLoader;
     private readonly IActivityGameDataRepository _activityGameDataRepository;
     private readonly IXpAwardRepository _xpAwardRepository;
-    private readonly IRecoveryLogRepository _recoveryLogRepository;
     private readonly IDiceRoller _diceRoller;
 
     public ProcessCampaignCommandHandler(
-        ICampaignRepository campaignRepository,
-        IAppUserRepository appUserRepository,
-        IStravaActivityRepository stravaActivityRepository,
-        IXpConfigRepository xpConfigRepository,
+        CorruptionInputsLoader corruptionInputsLoader,
         IActivityGameDataRepository activityGameDataRepository,
         IXpAwardRepository xpAwardRepository,
-        IRecoveryLogRepository recoveryLogRepository,
         IDiceRoller diceRoller)
     {
-        _campaignRepository = campaignRepository;
-        _appUserRepository = appUserRepository;
-        _stravaActivityRepository = stravaActivityRepository;
-        _xpConfigRepository = xpConfigRepository;
+        _corruptionInputsLoader = corruptionInputsLoader;
         _activityGameDataRepository = activityGameDataRepository;
         _xpAwardRepository = xpAwardRepository;
-        _recoveryLogRepository = recoveryLogRepository;
         _diceRoller = diceRoller;
     }
 
     public async Task<ProcessCampaignDto> Handle(ProcessCampaignCommand command, CancellationToken cancellationToken)
     {
-        var campaign = await _campaignRepository.GetByIdAsync(command.CampaignId, command.AppUserId, cancellationToken);
+        var inputs = await _corruptionInputsLoader.LoadAsync(command.AppUserId, command.CampaignId, cancellationToken);
+        var campaign = inputs.Campaign;
+        var xpConfig = inputs.XpConfig;
+        var today = inputs.Today;
+        var lastDay = inputs.LastDay;
+        var weeks = inputs.Weeks;
+        var activitiesByDay = inputs.ActivitiesByDay;
+        var recoveryOverrides = inputs.RecoveryOverrides;
 
-        if (campaign is null)
-        {
-            throw new NotFoundException("The campaign does not exist.");
-        }
-
-        var appUser = await _appUserRepository.GetByIdAsync(command.AppUserId, cancellationToken);
-
-        if (appUser is null)
-        {
-            throw new NotFoundException("The user does not exist.");
-        }
-
-        var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
-
-        var today = UserTimezone.Today(appUser.Timezone);
-        var lastDay = today;
-
-        if (campaign.EndDate < lastDay)
-        {
-            lastDay = campaign.EndDate;
-        }
-
-        var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
-        var windowEndUtc = UserTimezone.LocalMidnightUtc(lastDay.AddDays(1), timeZone);
-        var activities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, windowStartUtc, windowEndUtc, cancellationToken);
-        var activitiesByDay = activities
-            .OrderBy(a => a.StartDate)
-            .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
-
-        var recoveryOverrides = await _activityGameDataRepository.GetRecoveryOverridesAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
-
-        var recoveryLogs = await _recoveryLogRepository.ListInRangeAsync(appUser.Id, campaign.StartDate, lastDay, cancellationToken);
-        var loggedRecoveryDays = recoveryLogs.Select(r => r.RecoveryDate).ToHashSet();
-
-        var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
         var weekSummaries = new List<WeekSummary>();
-        var corruptionWalk = CorruptionMeter.Walk(weeks, campaign.StartDate, lastDay, today, activitiesByDay, loggedRecoveryDays, xpConfig, recoveryOverrides);
+        var corruptionWalk = inputs.Walk();
         var awards = new List<XpAward>();
 
         for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
