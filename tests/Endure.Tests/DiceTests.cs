@@ -71,6 +71,18 @@ public sealed class DiceTests
             return Task.FromResult(rolls);
         }
 
+        public Task<IReadOnlyDictionary<long, bool>> GetRecoveryOverridesAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        {
+            IReadOnlyDictionary<long, bool> recoveryOverrides = new Dictionary<long, bool>();
+
+            return Task.FromResult(recoveryOverrides);
+        }
+
+        public Task SetRecoveryOverrideAsync(long activityId, bool? recoveryOverride, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         public Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
         {
             Rolls[activityId] = d20Roll;

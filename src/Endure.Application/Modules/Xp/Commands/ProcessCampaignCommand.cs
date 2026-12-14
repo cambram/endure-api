@@ -90,6 +90,8 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             .OrderBy(a => a.StartDate)
             .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
 
+        var recoveryOverrides = await _activityGameDataRepository.GetRecoveryOverridesAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
+
         var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
         var weekSummaries = new List<WeekSummary>();
         var awards = new List<XpAward>();
@@ -101,7 +103,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
             foreach (var activity in activitiesByDay[day])
             {
-                var classification = ActivityClassifier.Classify(activity, xpConfig);
+                var classification = ActivityClassifier.Classify(activity, xpConfig, recoveryOverrides);
 
                 if (!classification.IsSession)
                 {
@@ -130,7 +132,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
             if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
             {
-                var weekSummary = WeekSummaries.Build(week, activitiesByDay, xpConfig);
+                var weekSummary = WeekSummaries.Build(week, activitiesByDay, xpConfig, recoveryOverrides);
                 weekSummaries.Add(weekSummary);
 
                 if (weekSummary.Qualifies)

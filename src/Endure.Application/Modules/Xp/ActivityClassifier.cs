@@ -75,10 +75,15 @@ internal static class ActivityClassifier
         ["Volleyball"] = SportCategory.None
     };
 
-    internal static ActivityClassification Classify(StravaActivity activity, XpConfig xpConfig)
+    internal static ActivityClassification Classify(StravaActivity activity, XpConfig xpConfig, IReadOnlyDictionary<long, bool> recoveryOverrides)
     {
         var isRecovery = xpConfig.RecoveryKeywords
             .Any(k => activity.Name.Contains(k, StringComparison.OrdinalIgnoreCase));
+
+        if (recoveryOverrides.TryGetValue(activity.Id, out var recoveryOverride))
+        {
+            isRecovery = recoveryOverride;
+        }
 
         var sportCategory = SportCategories.GetValueOrDefault(activity.SportType, SportCategory.None);
 

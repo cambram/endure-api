@@ -25,6 +25,13 @@ internal static class ApiEndpoints
         public const string GetWeeks = $"{CampaignBase}/{{id:long}}/weeks";
     }
 
+    internal static class Activities
+    {
+        public const string Tag = "Activities";
+        private const string ActivityBase = $"{ApiBase}/activities";
+        public const string SetRecovery = $"{ActivityBase}/{{id:long}}/recovery";
+    }
+
     internal static class Strava
     {
         public const string Tag = "Strava";

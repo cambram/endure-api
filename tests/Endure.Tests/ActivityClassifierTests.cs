@@ -57,14 +57,40 @@ public sealed class ActivityClassifierTests
         Assert.False(classification.IsSession);
     }
 
-    private ActivityClassification Classify(string name, string sportType)
+    [Fact]
+    public void OverrideFalseOnATitleMatchMakesItASession()
+    {
+        var classification = Classify("Run to the sauna", "Run", false);
+
+        Assert.False(classification.IsRecovery);
+        Assert.True(classification.FeedsEnd);
+        Assert.True(classification.IsSession);
+    }
+
+    [Fact]
+    public void OverrideTrueOnARunMakesItARecoverySession()
+    {
+        var classification = Classify("Easy run", "Run", true);
+
+        Assert.True(classification.IsRecovery);
+        Assert.False(classification.IsSession);
+    }
+
+    private ActivityClassification Classify(string name, string sportType, bool? recoveryOverride = null)
     {
         var activity = new StravaActivity
         {
+            Id = 1,
             Name = name,
             SportType = sportType
         };
+        var recoveryOverrides = new Dictionary<long, bool>();
 
-        return ActivityClassifier.Classify(activity, _xpConfig);
+        if (recoveryOverride is { } isRecovery)
+        {
+            recoveryOverrides[activity.Id] = isRecovery;
+        }
+
+        return ActivityClassifier.Classify(activity, _xpConfig, recoveryOverrides);
     }
 }

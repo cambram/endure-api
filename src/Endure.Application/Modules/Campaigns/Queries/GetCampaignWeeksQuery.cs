@@ -29,19 +29,22 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
     private readonly IStravaActivityRepository _stravaActivityRepository;
     private readonly IXpConfigRepository _xpConfigRepository;
     private readonly IXpAwardRepository _xpAwardRepository;
+    private readonly IActivityGameDataRepository _activityGameDataRepository;
 
     public GetCampaignWeeksQueryHandler(
         ICampaignRepository campaignRepository,
         IAppUserRepository appUserRepository,
         IStravaActivityRepository stravaActivityRepository,
         IXpConfigRepository xpConfigRepository,
-        IXpAwardRepository xpAwardRepository)
+        IXpAwardRepository xpAwardRepository,
+        IActivityGameDataRepository activityGameDataRepository)
     {
         _campaignRepository = campaignRepository;
         _appUserRepository = appUserRepository;
         _stravaActivityRepository = stravaActivityRepository;
         _xpConfigRepository = xpConfigRepository;
         _xpAwardRepository = xpAwardRepository;
+        _activityGameDataRepository = activityGameDataRepository;
     }
 
     public async Task<IReadOnlyList<CampaignWeekDto>> Handle(GetCampaignWeeksQuery query, CancellationToken cancellationToken)
@@ -70,6 +73,8 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
         var activitiesByDay = activities
             .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
 
+        var recoveryOverrides = await _activityGameDataRepository.GetRecoveryOverridesAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
+
         var awards = await _xpAwardRepository.ListByCampaignAsync(campaign.Id, cancellationToken);
         var datedAwards = awards
             .Where(a => a.AwardDate != null)
@@ -89,7 +94,7 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 summarisedWeek = week with { EndDate = today };
             }
 
-            var weekSummary = WeekSummaries.Build(summarisedWeek, activitiesByDay, xpConfig);
+            var weekSummary = WeekSummaries.Build(summarisedWeek, activitiesByDay, xpConfig, recoveryOverrides);
             var restDays = weekSummary.RestDays
                 .Where(d => d < today)
                 .ToList();

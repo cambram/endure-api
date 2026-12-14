@@ -258,6 +258,18 @@ public sealed class CampaignProcessorTests
             return Task.FromResult(rolls);
         }
 
+        public Task<IReadOnlyDictionary<long, bool>> GetRecoveryOverridesAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        {
+            IReadOnlyDictionary<long, bool> recoveryOverrides = new Dictionary<long, bool>();
+
+            return Task.FromResult(recoveryOverrides);
+        }
+
+        public Task SetRecoveryOverrideAsync(long activityId, bool? recoveryOverride, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         public Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
         {
             Rolls[activityId] = d20Roll;
@@ -278,6 +290,11 @@ public sealed class CampaignProcessorTests
                 .ToList();
 
             return Task.FromResult(activities);
+        }
+
+        public Task<StravaActivity?> GetByIdAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Activities.FirstOrDefault(a => a.Id == id && a.AppUserId == appUserId));
         }
 
         public Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)

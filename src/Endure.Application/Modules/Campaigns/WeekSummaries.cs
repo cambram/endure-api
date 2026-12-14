@@ -6,7 +6,7 @@ namespace Endure.Application.Modules.Campaigns;
 
 internal static class WeekSummaries
 {
-    internal static WeekSummary Build(CampaignWeek week, ILookup<DateOnly, StravaActivity> activitiesByDay, XpConfig xpConfig)
+    internal static WeekSummary Build(CampaignWeek week, ILookup<DateOnly, StravaActivity> activitiesByDay, XpConfig xpConfig, IReadOnlyDictionary<long, bool> recoveryOverrides)
     {
         var sessions = 0;
         var trainingLoadSeconds = 0;
@@ -15,7 +15,7 @@ internal static class WeekSummaries
         for (var day = week.StartDate; day <= week.EndDate; day = day.AddDays(1))
         {
             var sessionsToday = activitiesByDay[day]
-                .Where(a => ActivityClassifier.Classify(a, xpConfig).IsSession)
+                .Where(a => ActivityClassifier.Classify(a, xpConfig, recoveryOverrides).IsSession)
                 .ToList();
 
             if (sessionsToday.Count == 0)

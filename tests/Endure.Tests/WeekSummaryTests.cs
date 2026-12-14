@@ -20,7 +20,7 @@ public sealed class WeekSummaryTests
         };
         var activitiesByDay = activities.ToLookup(a => a.Day, a => a.Activity);
 
-        var weekSummary = WeekSummaries.Build(week, activitiesByDay, XpConfigConfiguration.CreateDefault());
+        var weekSummary = WeekSummaries.Build(week, activitiesByDay, XpConfigConfiguration.CreateDefault(), new Dictionary<long, bool>());
 
         Assert.Equal(3, weekSummary.Sessions);
         Assert.Equal(1800 + 2400 + 5400, weekSummary.TrainingLoadSeconds);
