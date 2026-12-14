@@ -1,3 +1,4 @@
+using Endure.Domain.Modules.Xp.Entities;
 using Endure.Domain.Modules.Xp.Repositories;
 using Endure.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -22,24 +23,26 @@ internal sealed class ActivityGameDataRepository : IActivityGameDataRepository
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<long, ActivityGameData>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
     {
         return await _context.ActivityGameData
             .AsNoTracking()
             .Where(g => activityIds.Contains(g.ActivityId) && g.D20Roll != null)
-            .ToDictionaryAsync(g => g.ActivityId, g => g.D20Roll!.Value, cancellationToken);
+            .ToDictionaryAsync(g => g.ActivityId, cancellationToken);
     }
 
-    public async Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
+    public async Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
+        var rolledWithAdvantage = d20DroppedRoll is not null;
 
         var storedRolls = await _context.Database.SqlQuery<int>(
             $"""
-            INSERT INTO "ActivityGameData" ("ActivityId", "D20Roll", "RolledWithAdvantage", "CreatedAtUtc", "UpdatedAtUtc")
-            VALUES ({activityId}, {d20Roll}, {rolledWithAdvantage}, {now}, {now})
+            INSERT INTO "ActivityGameData" ("ActivityId", "D20Roll", "D20DroppedRoll", "RolledWithAdvantage", "CreatedAtUtc", "UpdatedAtUtc")
+            VALUES ({activityId}, {d20Roll}, {d20DroppedRoll}, {rolledWithAdvantage}, {now}, {now})
             ON CONFLICT ("ActivityId") DO UPDATE SET
                 "D20Roll" = COALESCE("ActivityGameData"."D20Roll", EXCLUDED."D20Roll"),
+                "D20DroppedRoll" = CASE WHEN "ActivityGameData"."D20Roll" IS NULL THEN EXCLUDED."D20DroppedRoll" ELSE "ActivityGameData"."D20DroppedRoll" END,
                 "RolledWithAdvantage" = COALESCE("ActivityGameData"."RolledWithAdvantage", EXCLUDED."RolledWithAdvantage"),
                 "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc"
             RETURNING "D20Roll" AS "Value"

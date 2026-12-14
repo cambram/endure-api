@@ -84,10 +84,12 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
             var classification = ActivityClassifier.Classify(activity, xpConfig);
 
             int? d20Roll = null;
+            int? d20DroppedRoll = null;
 
             if (rolls.TryGetValue(activity.Id, out var storedRoll))
             {
-                d20Roll = storedRoll;
+                d20Roll = storedRoll.D20Roll;
+                d20DroppedRoll = storedRoll.D20DroppedRoll;
             }
 
             var awardDtos = new List<ActivityXpDto>();
@@ -114,6 +116,7 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
                 StartDateLocal = activity.StartDateLocal,
                 IsRecovery = classification.IsRecovery,
                 D20Roll = d20Roll,
+                D20DroppedRoll = d20DroppedRoll,
                 Awards = awardDtos
             };
 

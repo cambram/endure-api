@@ -25,5 +25,6 @@ public class ActivityGameDataConfiguration : IEntityTypeConfiguration<ActivityGa
     private static void ConfigureTable(TableBuilder<ActivityGameData> table)
     {
         table.HasCheckConstraint("CK_ActivityGameData_D20Roll_Range", "\"D20Roll\" BETWEEN 1 AND 20");
+        table.HasCheckConstraint("CK_ActivityGameData_D20DroppedRoll_Range", "\"D20DroppedRoll\" BETWEEN 1 AND 20");
     }
 }

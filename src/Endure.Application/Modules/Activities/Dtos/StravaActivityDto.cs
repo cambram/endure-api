@@ -11,5 +11,6 @@ public sealed record StravaActivityDto
     public required DateTime StartDateLocal { get; init; }
     public required bool IsRecovery { get; init; }
     public required int? D20Roll { get; init; }
+    public required int? D20DroppedRoll { get; init; }
     public required IReadOnlyList<ActivityXpDto> Awards { get; init; }
 }

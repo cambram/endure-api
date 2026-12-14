@@ -249,16 +249,16 @@ public sealed class CampaignProcessorTests
             return Task.FromResult<int?>(null);
         }
 
-        public Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        public Task<IReadOnlyDictionary<long, ActivityGameData>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
         {
-            IReadOnlyDictionary<long, int> rolls = Rolls
+            IReadOnlyDictionary<long, ActivityGameData> rolls = Rolls
                 .Where(r => activityIds.Contains(r.Key))
-                .ToDictionary(r => r.Key, r => r.Value);
+                .ToDictionary(r => r.Key, r => new ActivityGameData { ActivityId = r.Key, D20Roll = r.Value });
 
             return Task.FromResult(rolls);
         }
 
-        public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
+        public Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
         {
             Rolls[activityId] = d20Roll;
 

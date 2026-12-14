@@ -1,0 +1,17 @@
+namespace Endure.Application.Modules.Campaigns.Dtos;
+
+public sealed record CampaignWeekDto
+{
+    public required int Number { get; init; }
+    public required DateOnly StartDate { get; init; }
+    public required DateOnly EndDate { get; init; }
+    public required bool IsComplete { get; init; }
+    public required int Sessions { get; init; }
+    public required int SessionsToQualify { get; init; }
+    public required int TrainingLoadSeconds { get; init; }
+    public required IReadOnlyList<DateOnly> RestDays { get; init; }
+    public required bool Qualifies { get; init; }
+    public required int Streak { get; init; }
+    public required int ConXp { get; init; }
+    public required int WisXp { get; init; }
+}

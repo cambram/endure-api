@@ -22,12 +22,16 @@ internal static class Dice
 
         var roll = diceRoller.RollD20();
 
-        if (withAdvantage)
+        if (!withAdvantage)
         {
-            roll = Math.Max(roll, diceRoller.RollD20());
+            return await activityGameDataRepository.SaveRollAsync(activityId, roll, null, cancellationToken);
         }
 
-        return await activityGameDataRepository.SaveRollAsync(activityId, roll, withAdvantage, cancellationToken);
+        var secondRoll = diceRoller.RollD20();
+        var keptRoll = Math.Max(roll, secondRoll);
+        var droppedRoll = Math.Min(roll, secondRoll);
+
+        return await activityGameDataRepository.SaveRollAsync(activityId, keptRoll, droppedRoll, cancellationToken);
     }
 
     internal static decimal MultiplierFor(int d20Roll, XpConfig xpConfig)
