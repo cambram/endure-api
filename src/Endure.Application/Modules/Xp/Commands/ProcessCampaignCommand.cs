@@ -29,8 +29,6 @@ public sealed class ProcessCampaignCommand : IRequest<ProcessCampaignDto>
 
 internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCampaignCommand, ProcessCampaignDto>
 {
-    private const decimal CorruptionMultiplier = 1.00m;
-
     private readonly ICampaignRepository _campaignRepository;
     private readonly IAppUserRepository _appUserRepository;
     private readonly IStravaActivityRepository _stravaActivityRepository;
@@ -108,6 +106,12 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         {
             var week = CampaignCalendar.WeekOf(weeks, day)!;
             var withAdvantage = weekSummaries.Count > 0 && weekSummaries[^1].Qualifies;
+            var corruptionMultiplier = 1.00m;
+
+            if (corruptionWalk.Days[day.DayNumber - campaign.StartDate.DayNumber].StartMeter >= xpConfig.CorruptedThreshold)
+            {
+                corruptionMultiplier = xpConfig.CorruptedXpMultiplier;
+            }
 
             foreach (var activity in activitiesByDay[day])
             {
@@ -124,17 +128,17 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
                 if (classification.FeedsEnd)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, Stat.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
 
                 if (classification.FeedsVrt)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, Stat.Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
 
                 if (classification.FeedsStr)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
             }
 
@@ -170,7 +174,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return processCampaignDto;
     }
 
-    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, Stat stat, decimal baseXp, decimal diceMultiplier, XpConfig xpConfig)
+    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, Stat stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, XpConfig xpConfig)
     {
         var classMultiplier = 1.00m;
 
@@ -179,7 +183,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             classMultiplier += xpConfig.ClassBonus;
         }
 
-        var xp = Math.Round(baseXp * classMultiplier * CorruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
+        var xp = Math.Round(baseXp * classMultiplier * corruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
 
         var xpAward = new XpAward
         {

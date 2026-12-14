@@ -167,6 +167,32 @@ public sealed class CampaignProcessorTests
         Assert.Equal(expectedRecoveryAwards, recoveryAwards);
     }
 
+    [Fact]
+    public async Task ASessionOnTheDayAfterTheMeterHitsOneHundredEarnsHalfXpAndOneAfterARestDayEarnsFull()
+    {
+        _campaignRepository.Campaign!.EndDate = new DateOnly(2026, 3, 1);
+        _stravaActivityRepository.Activities.Clear();
+        _stravaActivityRepository.Activities.AddRange(
+        [
+            Activity(1, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 5, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(2, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 12, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(3, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 19, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(4, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 26, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(5, "Spike", "Run", 79200, 0m, new DateTime(2026, 2, 4, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(6, "Corrupted day", "Run", 2400, 0m, new DateTime(2026, 2, 9, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(7, "After a rest day", "Run", 2400, 0m, new DateTime(2026, 2, 11, 7, 0, 0, DateTimeKind.Utc))
+        ]);
+
+        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 40).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var enduranceXp = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.Activity && a.Stat == Stat.End)
+            .ToDictionary(a => a.ActivityId!.Value, a => a.Xp);
+
+        Assert.Equal(44, enduranceXp[7]);
+        Assert.Equal(22, enduranceXp[6]);
+    }
+
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
     {
         return new ProcessCampaignCommandHandler(
