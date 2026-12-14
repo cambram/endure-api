@@ -1,0 +1,41 @@
+using Endure.Application.Modules.Xp;
+using Endure.Domain.Modules.Activities.Entities;
+using Endure.Domain.Modules.Xp.Entities;
+
+namespace Endure.Application.Modules.Campaigns;
+
+internal static class WeekSummaries
+{
+    internal static WeekSummary Build(CampaignWeek week, ILookup<DateOnly, StravaActivity> activitiesByDay, XpConfig xpConfig)
+    {
+        var sessions = 0;
+        var trainingLoadSeconds = 0;
+        var restDays = 0;
+
+        for (var day = week.StartDate; day <= week.EndDate; day = day.AddDays(1))
+        {
+            var sessionsToday = activitiesByDay[day]
+                .Where(a => ActivityClassifier.Classify(a, xpConfig).IsSession)
+                .ToList();
+
+            if (sessionsToday.Count == 0)
+            {
+                restDays++;
+            }
+
+            sessions += sessionsToday.Count;
+            trainingLoadSeconds += sessionsToday.Sum(a => a.MovingTime);
+        }
+
+        var weekSummary = new WeekSummary
+        {
+            Week = week,
+            Sessions = sessions,
+            TrainingLoadSeconds = trainingLoadSeconds,
+            RestDays = restDays,
+            Qualifies = sessions >= xpConfig.SessionsPerQualifyingWeek
+        };
+
+        return weekSummary;
+    }
+}
