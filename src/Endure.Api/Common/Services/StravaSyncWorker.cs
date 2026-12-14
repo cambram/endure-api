@@ -44,7 +44,7 @@ internal sealed class StravaSyncWorker : BackgroundService
         {
             using var scope = _scopeFactory.CreateScope();
             var appUserRepository = scope.ServiceProvider.GetRequiredService<IAppUserRepository>();
-            var earliestCampaignEndDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+            var earliestCampaignEndDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-3);
             appUserIds = await appUserRepository.GetStravaSyncCandidateIdsAsync(earliestCampaignEndDate, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

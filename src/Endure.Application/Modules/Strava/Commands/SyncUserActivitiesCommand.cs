@@ -5,6 +5,7 @@ using Endure.Application.Modules.Users;
 using Endure.Application.Modules.Xp.Commands;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
+using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
 using MediatR;
@@ -61,7 +62,18 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
         }
 
         var today = UserTimezone.Today(appUser.Timezone);
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
         var campaign = await _campaignRepository.GetActiveAsync(appUser.Id, today, cancellationToken);
+
+        if (campaign is null)
+        {
+            var endedCampaign = await _campaignRepository.GetLatestEndedAsync(appUser.Id, today, cancellationToken);
+
+            if (endedCampaign is not null && !HasFinalPass(endedCampaign, timeZone))
+            {
+                campaign = endedCampaign;
+            }
+        }
 
         if (campaign is null || appUser.StravaAthleteId is null)
         {
@@ -76,7 +88,6 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
             return skippedDto;
         }
 
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
         var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
         var windowEndUtc = UserTimezone.LocalMidnightUtc(campaign.EndDate.AddDays(1), timeZone);
 
@@ -123,5 +134,15 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
         };
 
         return stravaSyncDto;
+    }
+
+    private static bool HasFinalPass(Campaign campaign, TimeZoneInfo timeZone)
+    {
+        if (campaign.LastSyncedAtUtc is not { } lastSyncedAtUtc)
+        {
+            return false;
+        }
+
+        return lastSyncedAtUtc >= UserTimezone.LocalMidnightUtc(campaign.EndDate.AddDays(1), timeZone);
     }
 }

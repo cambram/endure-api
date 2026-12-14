@@ -16,6 +16,7 @@ public sealed record CampaignDto
     public required int ClimbTargetM { get; init; }
     public required DateOnly StartDate { get; init; }
     public required DateOnly EndDate { get; init; }
+    public required bool IsFinished { get; init; }
     public required int? CurrentWeek { get; init; }
     public required int TotalWeeks { get; init; }
     public required int TaperStartWeek { get; init; }

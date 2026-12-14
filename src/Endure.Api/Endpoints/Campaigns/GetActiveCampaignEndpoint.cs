@@ -32,7 +32,7 @@ internal sealed class GetActiveCampaignEndpoint : IEndpoint
                 })
             .WithName(Name)
             .WithTags(ApiEndpoints.Campaigns.Tag)
-            .WithSummary("Returns the campaign running today, or else the next upcoming one.")
+            .WithSummary("Returns the campaign running today, else the next upcoming one, else the latest finished one.")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequireAuthorization();

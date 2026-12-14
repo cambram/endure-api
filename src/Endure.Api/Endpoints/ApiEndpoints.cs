@@ -18,6 +18,7 @@ internal static class ApiEndpoints
         public const string Tag = "Campaigns";
         private const string CampaignBase = $"{ApiBase}/campaigns";
         public const string Create = CampaignBase;
+        public const string List = CampaignBase;
         public const string GetActive = $"{CampaignBase}/active";
         public const string Get = $"{CampaignBase}/{{id:long}}";
         public const string GetActivities = $"{CampaignBase}/{{id:long}}/activities";
