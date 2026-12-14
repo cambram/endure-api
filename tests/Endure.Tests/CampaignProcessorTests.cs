@@ -1,9 +1,12 @@
 using Endure.Application.Common.Contracts;
+using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Xp.Commands;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Recovery.Entities;
+using Endure.Domain.Modules.Recovery.Repositories;
 using Endure.Domain.Modules.Users.Entities;
 using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
@@ -22,6 +25,7 @@ public sealed class CampaignProcessorTests
     private readonly FakeStravaActivityRepository _stravaActivityRepository = new();
     private readonly FakeActivityGameDataRepository _activityGameDataRepository = new();
     private readonly FakeXpAwardRepository _xpAwardRepository = new();
+    private readonly FakeRecoveryLogRepository _recoveryLogRepository = new();
 
     public CampaignProcessorTests()
     {
@@ -59,12 +63,13 @@ public sealed class CampaignProcessorTests
             (2, Stat.End, 50),
             (2, Stat.Vrt, 13),
             (3, Stat.Str, 48),
+            (null, Stat.Wis, 10),
             (null, Stat.Con, 50),
             (null, Stat.Wis, 25),
             (null, Stat.Wis, 25)
         ];
 
-        Assert.Equal(8, firstRun.AwardsInserted);
+        Assert.Equal(9, firstRun.AwardsInserted);
         Assert.Equal(expectedAwards, AwardSummary());
         Assert.Equal([1L, 2L, 3L], _activityGameDataRepository.Rolls.Keys.Order());
 
@@ -141,16 +146,65 @@ public sealed class CampaignProcessorTests
         Assert.Equal(expectedWisAwards, wisAwards);
     }
 
+    [Fact]
+    public async Task ASaunaActivityAndALoggedIceBathOnOneDayEarnTenWisNotTwenty()
+    {
+        _recoveryLogRepository.Logs.Add(new RecoveryLog { AppUserId = AppUserId, RecoveryDate = new DateOnly(2026, 1, 7), Kind = RecoveryKind.IceBath });
+        _recoveryLogRepository.Logs.Add(new RecoveryLog { AppUserId = AppUserId, RecoveryDate = new DateOnly(2026, 1, 9), Kind = RecoveryKind.Sauna });
+
+        await Handler(new QueuedDiceRoller(10, 10, 10)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var recoveryAwards = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.RecoveryDay)
+            .Select(a => (a.Stat, a.AwardDate, a.Xp))
+            .ToArray();
+
+        (Stat, DateOnly?, int)[] expectedRecoveryAwards =
+        [
+            (Stat.Wis, new DateOnly(2026, 1, 7), 10),
+            (Stat.Wis, new DateOnly(2026, 1, 9), 10)
+        ];
+
+        Assert.Equal(expectedRecoveryAwards, recoveryAwards);
+    }
+
+    [Fact]
+    public async Task ASessionOnTheDayAfterTheMeterHitsOneHundredEarnsHalfXpAndOneAfterARestDayEarnsFull()
+    {
+        _campaignRepository.Campaign!.EndDate = new DateOnly(2026, 3, 1);
+        _stravaActivityRepository.Activities.Clear();
+        _stravaActivityRepository.Activities.AddRange(
+        [
+            Activity(1, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 5, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(2, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 12, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(3, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 19, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(4, "Steady", "Run", 36000, 0m, new DateTime(2026, 1, 26, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(5, "Spike", "Run", 79200, 0m, new DateTime(2026, 2, 4, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(6, "Corrupted day", "Run", 2400, 0m, new DateTime(2026, 2, 9, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(7, "After a rest day", "Run", 2400, 0m, new DateTime(2026, 2, 11, 7, 0, 0, DateTimeKind.Utc))
+        ]);
+
+        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 40).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var enduranceXp = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.Activity && a.Stat == Stat.End)
+            .ToDictionary(a => a.ActivityId!.Value, a => a.Xp);
+
+        Assert.Equal(44, enduranceXp[7]);
+        Assert.Equal(22, enduranceXp[6]);
+    }
+
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
     {
-        return new ProcessCampaignCommandHandler(
+        var corruptionInputsLoader = new CorruptionInputsLoader(
             _campaignRepository,
             _appUserRepository,
             _stravaActivityRepository,
             new FakeXpConfigRepository(),
             _activityGameDataRepository,
-            _xpAwardRepository,
-            diceRoller);
+            _recoveryLogRepository);
+
+        return new ProcessCampaignCommandHandler(corruptionInputsLoader, _activityGameDataRepository, _xpAwardRepository, diceRoller);
     }
 
     private (long?, Stat, int)[] AwardSummary()
@@ -189,6 +243,39 @@ public sealed class CampaignProcessorTests
         public int RollD20()
         {
             return _rolls.Dequeue();
+        }
+    }
+
+    private sealed class FakeRecoveryLogRepository : IRecoveryLogRepository
+    {
+        public List<RecoveryLog> Logs { get; } = [];
+
+        public Task<IReadOnlyList<RecoveryLog>> ListAsync(Guid appUserId, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<RecoveryLog> logs = Logs.Where(l => l.AppUserId == appUserId).ToList();
+
+            return Task.FromResult(logs);
+        }
+
+        public Task<IReadOnlyList<RecoveryLog>> ListInRangeAsync(Guid appUserId, DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<RecoveryLog> logs = Logs
+                .Where(l => l.AppUserId == appUserId && l.RecoveryDate >= fromDate && l.RecoveryDate <= toDate)
+                .ToList();
+
+            return Task.FromResult(logs);
+        }
+
+        public Task AddAsync(RecoveryLog recoveryLog, CancellationToken cancellationToken)
+        {
+            Logs.Add(recoveryLog);
+
+            return Task.CompletedTask;
+        }
+
+        public Task<bool> DeleteAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(false);
         }
     }
 
@@ -258,6 +345,18 @@ public sealed class CampaignProcessorTests
             return Task.FromResult(rolls);
         }
 
+        public Task<IReadOnlyDictionary<long, bool>> GetRecoveryOverridesAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        {
+            IReadOnlyDictionary<long, bool> recoveryOverrides = new Dictionary<long, bool>();
+
+            return Task.FromResult(recoveryOverrides);
+        }
+
+        public Task SetRecoveryOverrideAsync(long activityId, bool? recoveryOverride, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         public Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
         {
             Rolls[activityId] = d20Roll;
@@ -278,6 +377,11 @@ public sealed class CampaignProcessorTests
                 .ToList();
 
             return Task.FromResult(activities);
+        }
+
+        public Task<StravaActivity?> GetByIdAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Activities.FirstOrDefault(a => a.Id == id && a.AppUserId == appUserId));
         }
 
         public Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)

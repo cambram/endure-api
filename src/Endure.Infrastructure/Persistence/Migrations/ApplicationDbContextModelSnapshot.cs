@@ -185,6 +185,38 @@ namespace Endure.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Endure.Domain.Modules.Recovery.Entities.RecoveryLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("AppUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateOnly>("RecoveryDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId", "RecoveryDate");
+
+                    b.ToTable("RecoveryLogs", (string)null);
+                });
+
             modelBuilder.Entity("Endure.Domain.Modules.Users.Entities.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -486,6 +518,15 @@ namespace Endure.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Endure.Domain.Modules.Campaigns.Entities.Campaign", b =>
+                {
+                    b.HasOne("Endure.Domain.Modules.Users.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Endure.Domain.Modules.Recovery.Entities.RecoveryLog", b =>
                 {
                     b.HasOne("Endure.Domain.Modules.Users.Entities.AppUser", null)
                         .WithMany()

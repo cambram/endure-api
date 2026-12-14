@@ -75,13 +75,21 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
         var awardsByActivity = awards
             .Where(a => a.Source == XpSource.Activity)
             .ToLookup(a => a.ActivityId);
+        var recoveryOverrides = await _activityGameDataRepository.GetRecoveryOverridesAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
         var rolls = await _activityGameDataRepository.GetRollsAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
 
         var activityDtos = new List<StravaActivityDto>();
 
         foreach (var activity in activities)
         {
-            var classification = ActivityClassifier.Classify(activity, xpConfig);
+            var classification = ActivityClassifier.Classify(activity, xpConfig, recoveryOverrides);
+
+            bool? recoveryOverride = null;
+
+            if (recoveryOverrides.TryGetValue(activity.Id, out var storedOverride))
+            {
+                recoveryOverride = storedOverride;
+            }
 
             int? d20Roll = null;
             int? d20DroppedRoll = null;
@@ -115,6 +123,7 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
                 TotalElevationGainM = activity.TotalElevationGain,
                 StartDateLocal = activity.StartDateLocal,
                 IsRecovery = classification.IsRecovery,
+                RecoveryOverride = recoveryOverride,
                 D20Roll = d20Roll,
                 D20DroppedRoll = d20DroppedRoll,
                 Awards = awardDtos

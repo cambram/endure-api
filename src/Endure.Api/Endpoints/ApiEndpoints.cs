@@ -23,6 +23,23 @@ internal static class ApiEndpoints
         public const string GetActivities = $"{CampaignBase}/{{id:long}}/activities";
         public const string GetCharacter = $"{CampaignBase}/{{id:long}}/character";
         public const string GetWeeks = $"{CampaignBase}/{{id:long}}/weeks";
+        public const string GetCorruption = $"{CampaignBase}/{{id:long}}/corruption";
+    }
+
+    internal static class Activities
+    {
+        public const string Tag = "Activities";
+        private const string ActivityBase = $"{ApiBase}/activities";
+        public const string SetRecovery = $"{ActivityBase}/{{id:long}}/recovery";
+    }
+
+    internal static class RecoveryLogs
+    {
+        public const string Tag = "Recovery logs";
+        private const string RecoveryLogBase = $"{ApiBase}/recovery-logs";
+        public const string Create = RecoveryLogBase;
+        public const string List = RecoveryLogBase;
+        public const string Delete = $"{RecoveryLogBase}/{{id:long}}";
     }
 
     internal static class Strava

@@ -1,13 +1,9 @@
 using Endure.Application.Common.Contracts;
-using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Campaigns;
-using Endure.Application.Modules.Users;
 using Endure.Application.Modules.Xp.Dtos;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
-using Endure.Domain.Modules.Campaigns.Repositories;
-using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
 using Endure.Domain.Modules.Xp.Repositories;
 using MediatR;
@@ -28,29 +24,18 @@ public sealed class ProcessCampaignCommand : IRequest<ProcessCampaignDto>
 
 internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCampaignCommand, ProcessCampaignDto>
 {
-    private const decimal CorruptionMultiplier = 1.00m;
-
-    private readonly ICampaignRepository _campaignRepository;
-    private readonly IAppUserRepository _appUserRepository;
-    private readonly IStravaActivityRepository _stravaActivityRepository;
-    private readonly IXpConfigRepository _xpConfigRepository;
+    private readonly CorruptionInputsLoader _corruptionInputsLoader;
     private readonly IActivityGameDataRepository _activityGameDataRepository;
     private readonly IXpAwardRepository _xpAwardRepository;
     private readonly IDiceRoller _diceRoller;
 
     public ProcessCampaignCommandHandler(
-        ICampaignRepository campaignRepository,
-        IAppUserRepository appUserRepository,
-        IStravaActivityRepository stravaActivityRepository,
-        IXpConfigRepository xpConfigRepository,
+        CorruptionInputsLoader corruptionInputsLoader,
         IActivityGameDataRepository activityGameDataRepository,
         IXpAwardRepository xpAwardRepository,
         IDiceRoller diceRoller)
     {
-        _campaignRepository = campaignRepository;
-        _appUserRepository = appUserRepository;
-        _stravaActivityRepository = stravaActivityRepository;
-        _xpConfigRepository = xpConfigRepository;
+        _corruptionInputsLoader = corruptionInputsLoader;
         _activityGameDataRepository = activityGameDataRepository;
         _xpAwardRepository = xpAwardRepository;
         _diceRoller = diceRoller;
@@ -58,50 +43,33 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
     public async Task<ProcessCampaignDto> Handle(ProcessCampaignCommand command, CancellationToken cancellationToken)
     {
-        var campaign = await _campaignRepository.GetByIdAsync(command.CampaignId, command.AppUserId, cancellationToken);
+        var inputs = await _corruptionInputsLoader.LoadAsync(command.AppUserId, command.CampaignId, cancellationToken);
+        var campaign = inputs.Campaign;
+        var xpConfig = inputs.XpConfig;
+        var today = inputs.Today;
+        var lastDay = inputs.LastDay;
+        var weeks = inputs.Weeks;
+        var activitiesByDay = inputs.ActivitiesByDay;
+        var recoveryOverrides = inputs.RecoveryOverrides;
 
-        if (campaign is null)
-        {
-            throw new NotFoundException("The campaign does not exist.");
-        }
-
-        var appUser = await _appUserRepository.GetByIdAsync(command.AppUserId, cancellationToken);
-
-        if (appUser is null)
-        {
-            throw new NotFoundException("The user does not exist.");
-        }
-
-        var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
-
-        var today = UserTimezone.Today(appUser.Timezone);
-        var lastDay = today;
-
-        if (campaign.EndDate < lastDay)
-        {
-            lastDay = campaign.EndDate;
-        }
-
-        var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
-        var windowEndUtc = UserTimezone.LocalMidnightUtc(lastDay.AddDays(1), timeZone);
-        var activities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, windowStartUtc, windowEndUtc, cancellationToken);
-        var activitiesByDay = activities
-            .OrderBy(a => a.StartDate)
-            .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
-
-        var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
         var weekSummaries = new List<WeekSummary>();
+        var corruptionWalk = inputs.Walk();
         var awards = new List<XpAward>();
 
         for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
         {
             var week = CampaignCalendar.WeekOf(weeks, day)!;
             var withAdvantage = weekSummaries.Count > 0 && weekSummaries[^1].Qualifies;
+            var corruptionMultiplier = 1.00m;
+
+            if (corruptionWalk.Days[day.DayNumber - campaign.StartDate.DayNumber].StartMeter >= xpConfig.CorruptedThreshold)
+            {
+                corruptionMultiplier = xpConfig.CorruptedXpMultiplier;
+            }
 
             foreach (var activity in activitiesByDay[day])
             {
-                var classification = ActivityClassifier.Classify(activity, xpConfig);
+                var classification = ActivityClassifier.Classify(activity, xpConfig, recoveryOverrides);
 
                 if (!classification.IsSession)
                 {
@@ -114,23 +82,28 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
                 if (classification.FeedsEnd)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, Stat.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
 
                 if (classification.FeedsVrt)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, Stat.Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
 
                 if (classification.FeedsStr)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
+            }
+
+            if (corruptionWalk.Days[day.DayNumber - campaign.StartDate.DayNumber].IsRecoveryDay)
+            {
+                awards.Add(RecoveryDayAward(campaign, day, xpConfig));
             }
 
             if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
             {
-                var weekSummary = WeekSummaries.Build(week, activitiesByDay, xpConfig);
+                var weekSummary = corruptionWalk.Weeks.First(w => w.Summary.Week.Number == week.Number).Summary;
                 weekSummaries.Add(weekSummary);
 
                 if (weekSummary.Qualifies)
@@ -155,7 +128,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return processCampaignDto;
     }
 
-    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, Stat stat, decimal baseXp, decimal diceMultiplier, XpConfig xpConfig)
+    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, Stat stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, XpConfig xpConfig)
     {
         var classMultiplier = 1.00m;
 
@@ -164,7 +137,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             classMultiplier += xpConfig.ClassBonus;
         }
 
-        var xp = Math.Round(baseXp * classMultiplier * CorruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
+        var xp = Math.Round(baseXp * classMultiplier * corruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
 
         var xpAward = new XpAward
         {
@@ -204,6 +177,21 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             Source = XpSource.RestDay,
             AwardDate = restDay,
             Xp = xpConfig.WisXpPerRestDay
+        };
+
+        return xpAward;
+    }
+
+    private static XpAward RecoveryDayAward(Campaign campaign, DateOnly recoveryDay, XpConfig xpConfig)
+    {
+        var xpAward = new XpAward
+        {
+            CampaignId = campaign.Id,
+            ActivityId = null,
+            Stat = Stat.Wis,
+            Source = XpSource.RecoveryDay,
+            AwardDate = recoveryDay,
+            Xp = xpConfig.WisXpPerRecoveryDay
         };
 
         return xpAward;

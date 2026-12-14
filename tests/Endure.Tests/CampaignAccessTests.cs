@@ -1,13 +1,18 @@
 using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Activities.Commands;
 using Endure.Application.Modules.Activities.Queries;
+using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Campaigns.Commands;
 using Endure.Application.Modules.Campaigns.Dtos;
 using Endure.Application.Modules.Campaigns.Queries;
+using Endure.Application.Modules.Recovery.Commands;
 using Endure.Application.Modules.Xp.Queries;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Recovery.Entities;
+using Endure.Domain.Modules.Recovery.Repositories;
 using Endure.Domain.Modules.Users.Entities;
 using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
@@ -76,6 +81,37 @@ public sealed class CampaignAccessTests
     }
 
     [Fact]
+    public async Task SetRecoveryOfAnotherUsersActivityThrowsNotFound()
+    {
+        var activityRepository = new FakeStravaActivityRepository();
+        activityRepository.Activities.Add(new StravaActivity { Id = 7, AppUserId = OwnerId, Name = "Easy run", SportType = "Run" });
+        var handler = new SetActivityRecoveryCommandHandler(activityRepository, new FakeXpConfigRepository(), new FakeActivityGameDataRepository());
+
+        Task FlagOwnersActivityAsOtherUser()
+        {
+            return handler.Handle(new SetActivityRecoveryCommand(OtherUserId, 7, true), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(FlagOwnersActivityAsOtherUser);
+    }
+
+    [Fact]
+    public async Task DeleteAnotherUsersRecoveryLogThrowsNotFoundAndKeepsTheLog()
+    {
+        var recoveryLogRepository = new FakeRecoveryLogRepository();
+        recoveryLogRepository.RecoveryLogs.Add(new RecoveryLog { Id = 5, AppUserId = OwnerId, RecoveryDate = Today, Kind = RecoveryKind.Sauna });
+        var handler = new DeleteRecoveryLogCommandHandler(recoveryLogRepository);
+
+        Task DeleteOwnersLogAsOtherUser()
+        {
+            return handler.Handle(new DeleteRecoveryLogCommand(OtherUserId, 5), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(DeleteOwnersLogAsOtherUser);
+        Assert.Single(recoveryLogRepository.RecoveryLogs);
+    }
+
+    [Fact]
     public async Task GetCharacterOfAnotherUsersCampaignThrowsNotFound()
     {
         var handler = new GetCharacterQueryHandler(_campaignRepository, new FakeXpConfigRepository(), new FakeXpAwardRepository());
@@ -91,12 +127,7 @@ public sealed class CampaignAccessTests
     [Fact]
     public async Task GetWeeksOfAnotherUsersCampaignThrowsNotFound()
     {
-        var handler = new GetCampaignWeeksQueryHandler(
-            _campaignRepository,
-            _appUserRepository,
-            new FakeStravaActivityRepository(),
-            new FakeXpConfigRepository(),
-            new FakeXpAwardRepository());
+        var handler = new GetCampaignWeeksQueryHandler(CorruptionInputsLoader(), new FakeXpAwardRepository());
 
         Task GetOwnersWeeksAsOtherUser()
         {
@@ -104,6 +135,19 @@ public sealed class CampaignAccessTests
         }
 
         await Assert.ThrowsAsync<NotFoundException>(GetOwnersWeeksAsOtherUser);
+    }
+
+    [Fact]
+    public async Task GetCorruptionOfAnotherUsersCampaignThrowsNotFound()
+    {
+        var handler = new GetCampaignCorruptionQueryHandler(CorruptionInputsLoader());
+
+        Task GetOwnersCorruptionAsOtherUser()
+        {
+            return handler.Handle(new GetCampaignCorruptionQuery(OtherUserId, 1), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(GetOwnersCorruptionAsOtherUser);
     }
 
     [Theory]
@@ -129,6 +173,17 @@ public sealed class CampaignAccessTests
 
         await Assert.ThrowsAsync<ConflictException>(CreateOverlappingCampaign);
         Assert.Single(_campaignRepository.Campaigns);
+    }
+
+    private CorruptionInputsLoader CorruptionInputsLoader()
+    {
+        return new CorruptionInputsLoader(
+            _campaignRepository,
+            _appUserRepository,
+            new FakeStravaActivityRepository(),
+            new FakeXpConfigRepository(),
+            new FakeActivityGameDataRepository(),
+            new FakeRecoveryLogRepository());
     }
 
     private sealed class FakeXpConfigRepository : IXpConfigRepository
@@ -168,6 +223,18 @@ public sealed class CampaignAccessTests
             return Task.FromResult(rolls);
         }
 
+        public Task<IReadOnlyDictionary<long, bool>> GetRecoveryOverridesAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        {
+            IReadOnlyDictionary<long, bool> recoveryOverrides = new Dictionary<long, bool>();
+
+            return Task.FromResult(recoveryOverrides);
+        }
+
+        public Task SetRecoveryOverrideAsync(long activityId, bool? recoveryOverride, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         public Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
         {
             return Task.FromResult(d20Roll);
@@ -176,11 +243,18 @@ public sealed class CampaignAccessTests
 
     private sealed class FakeStravaActivityRepository : IStravaActivityRepository
     {
+        public List<StravaActivity> Activities { get; } = [];
+
         public Task<IReadOnlyList<StravaActivity>> ListInWindowAsync(Guid appUserId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
         {
             IReadOnlyList<StravaActivity> activities = [];
 
             return Task.FromResult(activities);
+        }
+
+        public Task<StravaActivity?> GetByIdAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Activities.FirstOrDefault(a => a.Id == id && a.AppUserId == appUserId));
         }
 
         public Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)
@@ -220,6 +294,37 @@ public sealed class CampaignAccessTests
         public Task SaveChangesAsync(CancellationToken cancellationToken)
         {
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeRecoveryLogRepository : IRecoveryLogRepository
+    {
+        public List<RecoveryLog> RecoveryLogs { get; } = [];
+
+        public Task<IReadOnlyList<RecoveryLog>> ListAsync(Guid appUserId, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<RecoveryLog> owned = RecoveryLogs.Where(r => r.AppUserId == appUserId).ToList();
+            return Task.FromResult(owned);
+        }
+
+        public Task<IReadOnlyList<RecoveryLog>> ListInRangeAsync(Guid appUserId, DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<RecoveryLog> inRange = RecoveryLogs
+                .Where(r => r.AppUserId == appUserId && r.RecoveryDate >= fromDate && r.RecoveryDate <= toDate)
+                .ToList();
+            return Task.FromResult(inRange);
+        }
+
+        public Task AddAsync(RecoveryLog recoveryLog, CancellationToken cancellationToken)
+        {
+            RecoveryLogs.Add(recoveryLog);
+            return Task.CompletedTask;
+        }
+
+        public Task<bool> DeleteAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            var removed = RecoveryLogs.RemoveAll(r => r.Id == id && r.AppUserId == appUserId);
+            return Task.FromResult(removed > 0);
         }
     }
 

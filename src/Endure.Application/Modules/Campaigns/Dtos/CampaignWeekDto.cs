@@ -14,4 +14,6 @@ public sealed record CampaignWeekDto
     public required int Streak { get; init; }
     public required int ConXp { get; init; }
     public required int WisXp { get; init; }
+    public required decimal? LoadRatio { get; init; }
+    public required int CorruptionGained { get; init; }
 }
