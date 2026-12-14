@@ -101,6 +101,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
         var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
         var weekSummaries = new List<WeekSummary>();
+        var corruptionWalk = CorruptionMeter.Walk(weeks, campaign.StartDate, lastDay, today, activitiesByDay, loggedRecoveryDays, xpConfig, recoveryOverrides);
         var awards = new List<XpAward>();
 
         for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
@@ -137,17 +138,14 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                 }
             }
 
-            var hasRecovery = loggedRecoveryDays.Contains(day)
-                || activitiesByDay[day].Any(a => ActivityClassifier.Classify(a, xpConfig, recoveryOverrides).IsRecovery);
-
-            if (hasRecovery)
+            if (corruptionWalk.Days[day.DayNumber - campaign.StartDate.DayNumber].IsRecoveryDay)
             {
                 awards.Add(RecoveryDayAward(campaign, day, xpConfig));
             }
 
             if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
             {
-                var weekSummary = WeekSummaries.Build(week, activitiesByDay, xpConfig, recoveryOverrides);
+                var weekSummary = corruptionWalk.Weeks.First(w => w.Summary.Week.Number == week.Number).Summary;
                 weekSummaries.Add(weekSummary);
 
                 if (weekSummary.Qualifies)

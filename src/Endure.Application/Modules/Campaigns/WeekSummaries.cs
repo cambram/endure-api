@@ -14,9 +14,7 @@ internal static class WeekSummaries
 
         for (var day = week.StartDate; day <= week.EndDate; day = day.AddDays(1))
         {
-            var sessionsToday = activitiesByDay[day]
-                .Where(a => ActivityClassifier.Classify(a, xpConfig, recoveryOverrides).IsSession)
-                .ToList();
+            var sessionsToday = SessionsOn(activitiesByDay[day], xpConfig, recoveryOverrides);
 
             if (sessionsToday.Count == 0)
             {
@@ -37,6 +35,13 @@ internal static class WeekSummaries
         };
 
         return weekSummary;
+    }
+
+    internal static IReadOnlyList<StravaActivity> SessionsOn(IEnumerable<StravaActivity> activities, XpConfig xpConfig, IReadOnlyDictionary<long, bool> recoveryOverrides)
+    {
+        return activities
+            .Where(a => ActivityClassifier.Classify(a, xpConfig, recoveryOverrides).IsSession)
+            .ToList();
     }
 
     internal static int Streak(IReadOnlyList<WeekSummary> weekSummaries)
