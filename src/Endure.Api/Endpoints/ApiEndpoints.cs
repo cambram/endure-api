@@ -32,6 +32,15 @@ internal static class ApiEndpoints
         public const string SetRecovery = $"{ActivityBase}/{{id:long}}/recovery";
     }
 
+    internal static class RecoveryLogs
+    {
+        public const string Tag = "Recovery logs";
+        private const string RecoveryLogBase = $"{ApiBase}/recovery-logs";
+        public const string Create = RecoveryLogBase;
+        public const string List = RecoveryLogBase;
+        public const string Delete = $"{RecoveryLogBase}/{{id:long}}";
+    }
+
     internal static class Strava
     {
         public const string Tag = "Strava";

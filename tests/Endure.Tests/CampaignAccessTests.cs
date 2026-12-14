@@ -4,11 +4,14 @@ using Endure.Application.Modules.Activities.Queries;
 using Endure.Application.Modules.Campaigns.Commands;
 using Endure.Application.Modules.Campaigns.Dtos;
 using Endure.Application.Modules.Campaigns.Queries;
+using Endure.Application.Modules.Recovery.Commands;
 using Endure.Application.Modules.Xp.Queries;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Recovery.Entities;
+using Endure.Domain.Modules.Recovery.Repositories;
 using Endure.Domain.Modules.Users.Entities;
 using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
@@ -89,6 +92,22 @@ public sealed class CampaignAccessTests
         }
 
         await Assert.ThrowsAsync<NotFoundException>(FlagOwnersActivityAsOtherUser);
+    }
+
+    [Fact]
+    public async Task DeleteAnotherUsersRecoveryLogThrowsNotFoundAndKeepsTheLog()
+    {
+        var recoveryLogRepository = new FakeRecoveryLogRepository();
+        recoveryLogRepository.RecoveryLogs.Add(new RecoveryLog { Id = 5, AppUserId = OwnerId, RecoveryDate = Today, Kind = RecoveryKind.Sauna });
+        var handler = new DeleteRecoveryLogCommandHandler(recoveryLogRepository);
+
+        Task DeleteOwnersLogAsOtherUser()
+        {
+            return handler.Handle(new DeleteRecoveryLogCommand(OtherUserId, 5), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(DeleteOwnersLogAsOtherUser);
+        Assert.Single(recoveryLogRepository.RecoveryLogs);
     }
 
     [Fact]
@@ -256,6 +275,29 @@ public sealed class CampaignAccessTests
         public Task SaveChangesAsync(CancellationToken cancellationToken)
         {
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeRecoveryLogRepository : IRecoveryLogRepository
+    {
+        public List<RecoveryLog> RecoveryLogs { get; } = [];
+
+        public Task<IReadOnlyList<RecoveryLog>> ListAsync(Guid appUserId, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<RecoveryLog> owned = RecoveryLogs.Where(r => r.AppUserId == appUserId).ToList();
+            return Task.FromResult(owned);
+        }
+
+        public Task AddAsync(RecoveryLog recoveryLog, CancellationToken cancellationToken)
+        {
+            RecoveryLogs.Add(recoveryLog);
+            return Task.CompletedTask;
+        }
+
+        public Task<bool> DeleteAsync(long id, Guid appUserId, CancellationToken cancellationToken)
+        {
+            var removed = RecoveryLogs.RemoveAll(r => r.Id == id && r.AppUserId == appUserId);
+            return Task.FromResult(removed > 0);
         }
     }
 

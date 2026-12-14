@@ -2,6 +2,7 @@ using Endure.Application.Common.Configuration;
 using Endure.Application.Common.Contracts;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Repositories;
+using Endure.Domain.Modules.Recovery.Repositories;
 using Endure.Domain.Modules.Users.Repositories;
 using Endure.Domain.Modules.Xp.Repositories;
 using Endure.Infrastructure.Authentication;
@@ -9,6 +10,7 @@ using Endure.Infrastructure.Persistence;
 using Endure.Infrastructure.Randomness;
 using Endure.Infrastructure.Repositories.Activities;
 using Endure.Infrastructure.Repositories.Campaigns;
+using Endure.Infrastructure.Repositories.Recovery;
 using Endure.Infrastructure.Repositories.Users;
 using Endure.Infrastructure.Repositories.Xp;
 using Endure.Infrastructure.Strava;
@@ -49,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<IXpConfigRepository, XpConfigRepository>();
         services.AddScoped<IXpAwardRepository, XpAwardRepository>();
         services.AddScoped<IActivityGameDataRepository, ActivityGameDataRepository>();
+        services.AddScoped<IRecoveryLogRepository, RecoveryLogRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)
