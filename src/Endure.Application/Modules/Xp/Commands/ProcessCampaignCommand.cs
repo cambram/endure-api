@@ -97,6 +97,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
         {
             var week = CampaignCalendar.WeekOf(weeks, day)!;
+            var withAdvantage = weekSummaries.Count > 0 && weekSummaries[^1].Qualifies;
 
             foreach (var activity in activitiesByDay[day])
             {
@@ -107,7 +108,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                     continue;
                 }
 
-                var d20Roll = await Dice.EnsureRollAsync(activity.Id, _activityGameDataRepository, _diceRoller, cancellationToken);
+                var d20Roll = await Dice.EnsureRollAsync(activity.Id, _activityGameDataRepository, _diceRoller, withAdvantage, cancellationToken);
                 var diceMultiplier = Dice.MultiplierFor(d20Roll, xpConfig);
                 var movingMinutes = activity.MovingTime / 60m;
 

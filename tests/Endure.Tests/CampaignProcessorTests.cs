@@ -95,7 +95,7 @@ public sealed class CampaignProcessorTests
             }
         }
 
-        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, (int)id).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 2 * (int)id).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         var conAwards = _xpAwardRepository.Awards
             .Where(a => a.Source == XpSource.ConWeek && a.Stat == Stat.Con)

@@ -10,6 +10,7 @@ internal static class Dice
         long activityId,
         IActivityGameDataRepository activityGameDataRepository,
         IDiceRoller diceRoller,
+        bool withAdvantage,
         CancellationToken cancellationToken)
     {
         var storedRoll = await activityGameDataRepository.GetRollAsync(activityId, cancellationToken);
@@ -21,7 +22,12 @@ internal static class Dice
 
         var roll = diceRoller.RollD20();
 
-        return await activityGameDataRepository.SaveRollAsync(activityId, roll, false, cancellationToken);
+        if (withAdvantage)
+        {
+            roll = Math.Max(roll, diceRoller.RollD20());
+        }
+
+        return await activityGameDataRepository.SaveRollAsync(activityId, roll, withAdvantage, cancellationToken);
     }
 
     internal static decimal MultiplierFor(int d20Roll, XpConfig xpConfig)

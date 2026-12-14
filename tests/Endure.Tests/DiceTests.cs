@@ -13,32 +13,43 @@ public sealed class DiceTests
     [Fact]
     public async Task ActivityWithAStoredRollKeepsItOnTheNextPass()
     {
-        var firstPass = await Dice.EnsureRollAsync(ActivityId, _activityGameDataRepository, new FixedDiceRoller(7), CancellationToken.None);
-        var secondPass = await Dice.EnsureRollAsync(ActivityId, _activityGameDataRepository, new FixedDiceRoller(20), CancellationToken.None);
+        var firstPass = await Dice.EnsureRollAsync(ActivityId, _activityGameDataRepository, new FixedDiceRoller(7), false, CancellationToken.None);
+        var secondPass = await Dice.EnsureRollAsync(ActivityId, _activityGameDataRepository, new FixedDiceRoller(20), false, CancellationToken.None);
 
         Assert.Equal(7, firstPass);
         Assert.Equal(7, secondPass);
         Assert.Equal(7, _activityGameDataRepository.Rolls[ActivityId]);
     }
 
+    [Fact]
+    public async Task AdvantagedRollKeepsTheHigherOfTwoDice()
+    {
+        var roll = await Dice.EnsureRollAsync(ActivityId, _activityGameDataRepository, new FixedDiceRoller(4, 17), true, CancellationToken.None);
+
+        Assert.Equal(17, roll);
+        Assert.Equal(17, _activityGameDataRepository.Rolls[ActivityId]);
+        Assert.True(_activityGameDataRepository.Advantages[ActivityId]);
+    }
+
     private sealed class FixedDiceRoller : IDiceRoller
     {
-        private readonly int _roll;
+        private readonly Queue<int> _rolls;
 
-        public FixedDiceRoller(int roll)
+        public FixedDiceRoller(params int[] rolls)
         {
-            _roll = roll;
+            _rolls = new Queue<int>(rolls);
         }
 
         public int RollD20()
         {
-            return _roll;
+            return _rolls.Dequeue();
         }
     }
 
     private sealed class FakeActivityGameDataRepository : IActivityGameDataRepository
     {
         public Dictionary<long, int> Rolls { get; } = new();
+        public Dictionary<long, bool> Advantages { get; } = new();
 
         public Task<int?> GetRollAsync(long activityId, CancellationToken cancellationToken)
         {
@@ -62,6 +73,7 @@ public sealed class DiceTests
         public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
         {
             Rolls[activityId] = d20Roll;
+            Advantages[activityId] = rolledWithAdvantage;
 
             return Task.FromResult(d20Roll);
         }
