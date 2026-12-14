@@ -38,4 +38,9 @@ internal static class WeekSummaries
 
         return weekSummary;
     }
+
+    internal static int Streak(IReadOnlyList<WeekSummary> weekSummaries)
+    {
+        return weekSummaries.Reverse().TakeWhile(s => s.Qualifies).Count();
+    }
 }

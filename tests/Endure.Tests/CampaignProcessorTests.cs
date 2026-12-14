@@ -52,16 +52,17 @@ public sealed class CampaignProcessorTests
     {
         var firstRun = await Handler(new QueuedDiceRoller(20, 7, 1)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
-        (long, Stat, int)[] expectedAwards =
+        (long?, Stat, int)[] expectedAwards =
         [
             (1, Stat.End, 80),
             (1, Stat.Vrt, 55),
             (2, Stat.End, 50),
             (2, Stat.Vrt, 13),
-            (3, Stat.Str, 48)
+            (3, Stat.Str, 48),
+            (null, Stat.Con, 50)
         ];
 
-        Assert.Equal(5, firstRun.AwardsInserted);
+        Assert.Equal(6, firstRun.AwardsInserted);
         Assert.Equal(expectedAwards, AwardSummary());
         Assert.Equal([1L, 2L, 3L], _activityGameDataRepository.Rolls.Keys.Order());
 
@@ -69,6 +70,47 @@ public sealed class CampaignProcessorTests
 
         Assert.Equal(0, secondRun.AwardsInserted);
         Assert.Equal(expectedAwards, AwardSummary());
+    }
+
+    [Fact]
+    public async Task QualifyingWeeksEarnConForTheStreakAndAShortWeekResetsIt()
+    {
+        var startDate = new DateOnly(2026, 1, 5);
+        _campaignRepository.Campaign!.StartDate = startDate;
+        _campaignRepository.Campaign.EndDate = startDate.AddDays(7 * 7 - 1);
+        _stravaActivityRepository.Activities.Clear();
+
+        int[] sessionsPerWeek = [3, 3, 3, 3, 3, 2, 3];
+        var id = 0L;
+
+        for (var weekIndex = 0; weekIndex < sessionsPerWeek.Length; weekIndex++)
+        {
+            for (var session = 0; session < sessionsPerWeek[weekIndex]; session++)
+            {
+                id++;
+                var day = startDate.AddDays(weekIndex * 7 + session);
+                _stravaActivityRepository.Activities.Add(Activity(id, "Easy run", "Run", 2700, 0m, day.ToDateTime(new TimeOnly(7, 0), DateTimeKind.Utc)));
+            }
+        }
+
+        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, (int)id).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var conAwards = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.ConWeek && a.Stat == Stat.Con)
+            .Select(a => (a.AwardDate, a.Xp))
+            .ToArray();
+
+        (DateOnly?, int)[] expectedConAwards =
+        [
+            (startDate, 50),
+            (startDate.AddDays(7), 100),
+            (startDate.AddDays(14), 150),
+            (startDate.AddDays(21), 200),
+            (startDate.AddDays(28), 200),
+            (startDate.AddDays(42), 50)
+        ];
+
+        Assert.Equal(expectedConAwards, conAwards);
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
@@ -83,10 +125,10 @@ public sealed class CampaignProcessorTests
             diceRoller);
     }
 
-    private (long, Stat, int)[] AwardSummary()
+    private (long?, Stat, int)[] AwardSummary()
     {
         return _xpAwardRepository.Awards
-            .Select(a => (a.ActivityId!.Value, a.Stat, a.Xp))
+            .Select(a => (a.ActivityId, a.Stat, a.Xp))
             .ToArray();
     }
 

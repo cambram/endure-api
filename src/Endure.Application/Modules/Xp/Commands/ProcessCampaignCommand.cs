@@ -129,7 +129,13 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
             if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
             {
-                weekSummaries.Add(WeekSummaries.Build(week, activitiesByDay, xpConfig));
+                var weekSummary = WeekSummaries.Build(week, activitiesByDay, xpConfig);
+                weekSummaries.Add(weekSummary);
+
+                if (weekSummary.Qualifies)
+                {
+                    awards.Add(ConWeekAward(campaign, week, WeekSummaries.Streak(weekSummaries), xpConfig));
+                }
             }
         }
 
@@ -162,6 +168,21 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             Source = XpSource.Activity,
             AwardDate = null,
             Xp = (int)xp
+        };
+
+        return xpAward;
+    }
+
+    private static XpAward ConWeekAward(Campaign campaign, CampaignWeek week, int streak, XpConfig xpConfig)
+    {
+        var xpAward = new XpAward
+        {
+            CampaignId = campaign.Id,
+            ActivityId = null,
+            Stat = Stat.Con,
+            Source = XpSource.ConWeek,
+            AwardDate = week.StartDate,
+            Xp = xpConfig.ConXpPerWeek * Math.Min(streak, xpConfig.ConStreakCap)
         };
 
         return xpAward;
