@@ -52,16 +52,19 @@ public sealed class CampaignProcessorTests
     {
         var firstRun = await Handler(new QueuedDiceRoller(20, 7, 1)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
-        (long, Stat, int)[] expectedAwards =
+        (long?, Stat, int)[] expectedAwards =
         [
             (1, Stat.End, 80),
             (1, Stat.Vrt, 55),
             (2, Stat.End, 50),
             (2, Stat.Vrt, 13),
-            (3, Stat.Str, 48)
+            (3, Stat.Str, 48),
+            (null, Stat.Con, 50),
+            (null, Stat.Wis, 25),
+            (null, Stat.Wis, 25)
         ];
 
-        Assert.Equal(5, firstRun.AwardsInserted);
+        Assert.Equal(8, firstRun.AwardsInserted);
         Assert.Equal(expectedAwards, AwardSummary());
         Assert.Equal([1L, 2L, 3L], _activityGameDataRepository.Rolls.Keys.Order());
 
@@ -69,6 +72,73 @@ public sealed class CampaignProcessorTests
 
         Assert.Equal(0, secondRun.AwardsInserted);
         Assert.Equal(expectedAwards, AwardSummary());
+    }
+
+    [Fact]
+    public async Task QualifyingWeeksEarnConForTheStreakAndAShortWeekResetsIt()
+    {
+        var startDate = new DateOnly(2026, 1, 5);
+        _campaignRepository.Campaign!.StartDate = startDate;
+        _campaignRepository.Campaign.EndDate = startDate.AddDays(7 * 7 - 1);
+        _stravaActivityRepository.Activities.Clear();
+
+        int[] sessionsPerWeek = [3, 3, 3, 3, 3, 2, 3];
+        var id = 0L;
+
+        for (var weekIndex = 0; weekIndex < sessionsPerWeek.Length; weekIndex++)
+        {
+            for (var session = 0; session < sessionsPerWeek[weekIndex]; session++)
+            {
+                id++;
+                var day = startDate.AddDays(weekIndex * 7 + session);
+                _stravaActivityRepository.Activities.Add(Activity(id, "Easy run", "Run", 2700, 0m, day.ToDateTime(new TimeOnly(7, 0), DateTimeKind.Utc)));
+            }
+        }
+
+        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 2 * (int)id).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var conAwards = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.ConWeek && a.Stat == Stat.Con)
+            .Select(a => (a.AwardDate, a.Xp))
+            .ToArray();
+
+        (DateOnly?, int)[] expectedConAwards =
+        [
+            (startDate, 50),
+            (startDate.AddDays(7), 100),
+            (startDate.AddDays(14), 150),
+            (startDate.AddDays(21), 200),
+            (startDate.AddDays(28), 200),
+            (startDate.AddDays(42), 50)
+        ];
+
+        Assert.Equal(expectedConAwards, conAwards);
+    }
+
+    [Fact]
+    public async Task AWeekWithFiveRestDaysEarnsWisForTheFirstTwo()
+    {
+        _stravaActivityRepository.Activities.Clear();
+        _stravaActivityRepository.Activities.AddRange(
+        [
+            Activity(1, "Easy run", "Run", 2700, 0m, new DateTime(2026, 1, 6, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(2, "Long run", "TrailRun", 5400, 0m, new DateTime(2026, 1, 9, 7, 0, 0, DateTimeKind.Utc))
+        ]);
+
+        await Handler(new QueuedDiceRoller(10, 10)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var wisAwards = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.RestDay && a.Stat == Stat.Wis)
+            .Select(a => (a.AwardDate, a.Xp))
+            .ToArray();
+
+        (DateOnly?, int)[] expectedWisAwards =
+        [
+            (new DateOnly(2026, 1, 5), 25),
+            (new DateOnly(2026, 1, 7), 25)
+        ];
+
+        Assert.Equal(expectedWisAwards, wisAwards);
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
@@ -83,10 +153,10 @@ public sealed class CampaignProcessorTests
             diceRoller);
     }
 
-    private (long, Stat, int)[] AwardSummary()
+    private (long?, Stat, int)[] AwardSummary()
     {
         return _xpAwardRepository.Awards
-            .Select(a => (a.ActivityId!.Value, a.Stat, a.Xp))
+            .Select(a => (a.ActivityId, a.Stat, a.Xp))
             .ToArray();
     }
 
@@ -179,16 +249,16 @@ public sealed class CampaignProcessorTests
             return Task.FromResult<int?>(null);
         }
 
-        public Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        public Task<IReadOnlyDictionary<long, ActivityGameData>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
         {
-            IReadOnlyDictionary<long, int> rolls = Rolls
+            IReadOnlyDictionary<long, ActivityGameData> rolls = Rolls
                 .Where(r => activityIds.Contains(r.Key))
-                .ToDictionary(r => r.Key, r => r.Value);
+                .ToDictionary(r => r.Key, r => new ActivityGameData { ActivityId = r.Key, D20Roll = r.Value });
 
             return Task.FromResult(rolls);
         }
 
-        public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
+        public Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
         {
             Rolls[activityId] = d20Roll;
 

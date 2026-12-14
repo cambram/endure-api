@@ -8,5 +8,6 @@ public class ActivityGameData : BaseEntity
 
     public bool? RecoveryOverride { get; set; }
     public int? D20Roll { get; set; }
+    public int? D20DroppedRoll { get; set; }
     public bool? RolledWithAdvantage { get; set; }
 }

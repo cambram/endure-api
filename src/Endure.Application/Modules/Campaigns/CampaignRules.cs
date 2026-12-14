@@ -30,19 +30,4 @@ internal static class CampaignRules
 
         return raceTargets;
     }
-
-    internal static int CampaignWeek(DateOnly startDate, DateOnly day)
-    {
-        return (day.DayNumber - startDate.DayNumber) / 7 + 1;
-    }
-
-    internal static int? CurrentWeek(DateOnly startDate, DateOnly endDate, DateOnly today)
-    {
-        if (today < startDate || today > endDate)
-        {
-            return null;
-        }
-
-        return CampaignWeek(startDate, today);
-    }
 }

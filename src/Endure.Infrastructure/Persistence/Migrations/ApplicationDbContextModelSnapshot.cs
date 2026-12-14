@@ -254,6 +254,9 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("D20DroppedRoll")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("D20Roll")
                         .HasColumnType("integer");
 
@@ -270,6 +273,8 @@ namespace Endure.Infrastructure.Persistence.Migrations
 
                     b.ToTable("ActivityGameData", null, t =>
                         {
+                            t.HasCheckConstraint("CK_ActivityGameData_D20DroppedRoll_Range", "\"D20DroppedRoll\" BETWEEN 1 AND 20");
+
                             t.HasCheckConstraint("CK_ActivityGameData_D20Roll_Range", "\"D20Roll\" BETWEEN 1 AND 20");
                         });
                 });

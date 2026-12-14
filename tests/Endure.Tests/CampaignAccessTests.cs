@@ -88,6 +88,24 @@ public sealed class CampaignAccessTests
         await Assert.ThrowsAsync<NotFoundException>(GetOwnersCharacterAsOtherUser);
     }
 
+    [Fact]
+    public async Task GetWeeksOfAnotherUsersCampaignThrowsNotFound()
+    {
+        var handler = new GetCampaignWeeksQueryHandler(
+            _campaignRepository,
+            _appUserRepository,
+            new FakeStravaActivityRepository(),
+            new FakeXpConfigRepository(),
+            new FakeXpAwardRepository());
+
+        Task GetOwnersWeeksAsOtherUser()
+        {
+            return handler.Handle(new GetCampaignWeeksQuery(OtherUserId, 1), CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<NotFoundException>(GetOwnersWeeksAsOtherUser);
+    }
+
     [Theory]
     [InlineData(-10, 1)]
     [InlineData(90, 120)]
@@ -143,14 +161,14 @@ public sealed class CampaignAccessTests
             return Task.FromResult<int?>(null);
         }
 
-        public Task<IReadOnlyDictionary<long, int>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
+        public Task<IReadOnlyDictionary<long, ActivityGameData>> GetRollsAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
         {
-            IReadOnlyDictionary<long, int> rolls = new Dictionary<long, int>();
+            IReadOnlyDictionary<long, ActivityGameData> rolls = new Dictionary<long, ActivityGameData>();
 
             return Task.FromResult(rolls);
         }
 
-        public Task<int> SaveRollAsync(long activityId, int d20Roll, bool rolledWithAdvantage, CancellationToken cancellationToken)
+        public Task<int> SaveRollAsync(long activityId, int d20Roll, int? d20DroppedRoll, CancellationToken cancellationToken)
         {
             return Task.FromResult(d20Roll);
         }

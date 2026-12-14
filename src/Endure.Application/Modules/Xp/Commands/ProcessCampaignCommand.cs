@@ -1,5 +1,6 @@
 using Endure.Application.Common.Contracts;
 using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Users;
 using Endure.Application.Modules.Xp.Dtos;
 using Endure.Domain.Modules.Activities.Entities;
@@ -74,7 +75,8 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
         var timeZone = TimeZoneInfo.FindSystemTimeZoneById(appUser.Timezone);
 
-        var lastDay = UserTimezone.Today(appUser.Timezone);
+        var today = UserTimezone.Today(appUser.Timezone);
+        var lastDay = today;
 
         if (campaign.EndDate < lastDay)
         {
@@ -88,10 +90,15 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             .OrderBy(a => a.StartDate)
             .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
 
+        var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
+        var weekSummaries = new List<WeekSummary>();
         var awards = new List<XpAward>();
 
         for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
         {
+            var week = CampaignCalendar.WeekOf(weeks, day)!;
+            var withAdvantage = weekSummaries.Count > 0 && weekSummaries[^1].Qualifies;
+
             foreach (var activity in activitiesByDay[day])
             {
                 var classification = ActivityClassifier.Classify(activity, xpConfig);
@@ -101,7 +108,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                     continue;
                 }
 
-                var d20Roll = await Dice.EnsureRollAsync(activity.Id, _activityGameDataRepository, _diceRoller, cancellationToken);
+                var d20Roll = await Dice.EnsureRollAsync(activity.Id, _activityGameDataRepository, _diceRoller, withAdvantage, cancellationToken);
                 var diceMultiplier = Dice.MultiplierFor(d20Roll, xpConfig);
                 var movingMinutes = activity.MovingTime / 60m;
 
@@ -118,6 +125,22 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                 if (classification.FeedsStr)
                 {
                     awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, xpConfig));
+                }
+            }
+
+            if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
+            {
+                var weekSummary = WeekSummaries.Build(week, activitiesByDay, xpConfig);
+                weekSummaries.Add(weekSummary);
+
+                if (weekSummary.Qualifies)
+                {
+                    awards.Add(ConWeekAward(campaign, week, WeekSummaries.Streak(weekSummaries), xpConfig));
+                }
+
+                foreach (var restDay in weekSummary.RestDays.Take(xpConfig.WisRestDaysPerWeek))
+                {
+                    awards.Add(RestDayAward(campaign, restDay, xpConfig));
                 }
             }
         }
@@ -151,6 +174,36 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             Source = XpSource.Activity,
             AwardDate = null,
             Xp = (int)xp
+        };
+
+        return xpAward;
+    }
+
+    private static XpAward ConWeekAward(Campaign campaign, CampaignWeek week, int streak, XpConfig xpConfig)
+    {
+        var xpAward = new XpAward
+        {
+            CampaignId = campaign.Id,
+            ActivityId = null,
+            Stat = Stat.Con,
+            Source = XpSource.ConWeek,
+            AwardDate = week.StartDate,
+            Xp = xpConfig.ConXpPerWeek * Math.Min(streak, xpConfig.ConStreakCap)
+        };
+
+        return xpAward;
+    }
+
+    private static XpAward RestDayAward(Campaign campaign, DateOnly restDay, XpConfig xpConfig)
+    {
+        var xpAward = new XpAward
+        {
+            CampaignId = campaign.Id,
+            ActivityId = null,
+            Stat = Stat.Wis,
+            Source = XpSource.RestDay,
+            AwardDate = restDay,
+            Xp = xpConfig.WisXpPerRestDay
         };
 
         return xpAward;

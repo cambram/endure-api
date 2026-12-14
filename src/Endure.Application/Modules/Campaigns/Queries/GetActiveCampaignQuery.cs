@@ -52,6 +52,8 @@ internal sealed class GetActiveCampaignQueryHandler : IRequestHandler<GetActiveC
 
         var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM, xpConfig);
 
+        var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
+
         var campaignDto = new CampaignDto
         {
             Id = campaign.Id,
@@ -66,8 +68,8 @@ internal sealed class GetActiveCampaignQueryHandler : IRequestHandler<GetActiveC
             ClimbTargetM = raceTargets.ClimbM,
             StartDate = campaign.StartDate,
             EndDate = campaign.EndDate,
-            CurrentWeek = CampaignRules.CurrentWeek(campaign.StartDate, campaign.EndDate, today),
-            TotalWeeks = CampaignRules.CampaignWeek(campaign.StartDate, campaign.EndDate),
+            CurrentWeek = CampaignCalendar.WeekOf(weeks, today)?.Number,
+            TotalWeeks = weeks.Count,
             DaysUntilRace = campaign.EndDate.DayNumber - today.DayNumber,
             LastSyncedAtUtc = campaign.LastSyncedAtUtc,
             CreatedAtUtc = campaign.CreatedAtUtc
