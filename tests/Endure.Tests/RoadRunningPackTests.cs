@@ -68,6 +68,6 @@ public sealed class RoadRunningPackTests
 
         var contentPacks = await handler.Handle(new ListContentPacksQuery(), CancellationToken.None);
 
-        Assert.Equal(["trail-running", "road-running"], contentPacks.Select(p => p.Id).ToArray());
+        Assert.Equal(["trail-running", "road-running", "mountain-biking"], contentPacks.Select(p => p.Id).ToArray());
     }
 }
