@@ -9,20 +9,23 @@ public sealed class LevelCurveTests
     private readonly XpConfig _xpConfig = XpConfigConfiguration.CreateDefault();
 
     [Theory]
-    [InlineData(1, 100)]
-    [InlineData(2, 283)]
-    [InlineData(3, 520)]
-    [InlineData(4, 800)]
-    [InlineData(5, 1118)]
-    [InlineData(10, 3162)]
-    [InlineData(20, 8944)]
-    public void XpForNextLevelFollowsTheSpecTable(int level, int expectedXpForNextLevel)
+    [InlineData(2, 5)]
+    [InlineData(10, 54)]
+    [InlineData(20, 169)]
+    [InlineData(40, 811)]
+    [InlineData(60, 2401)]
+    [InlineData(70, 3702)]
+    [InlineData(85, 6453)]
+    [InlineData(100, 10345)]
+    [InlineData(101, 16446)]
+    public void TotalXpToReachALevelFollowsTheSpecTable(int level, int totalXp)
     {
-        var levelProgress = LevelCurve.LevelFor(TotalXpToReach(level), _xpConfig);
+        var onThreshold = LevelCurve.LevelFor(totalXp, _xpConfig);
+        var justBelow = LevelCurve.LevelFor(totalXp - 1, _xpConfig);
 
-        Assert.Equal(level, levelProgress.Level);
-        Assert.Equal(0, levelProgress.XpIntoLevel);
-        Assert.Equal(expectedXpForNextLevel, levelProgress.XpForNextLevel);
+        Assert.Equal(level, onThreshold.Level);
+        Assert.Equal(0, onThreshold.XpIntoLevel);
+        Assert.Equal(level - 1, justBelow.Level);
     }
 
     [Fact]
@@ -32,41 +35,25 @@ public sealed class LevelCurveTests
 
         Assert.Equal(1, levelProgress.Level);
         Assert.Equal(0, levelProgress.XpIntoLevel);
-        Assert.Equal(100, levelProgress.XpForNextLevel);
-    }
-
-    [Fact]
-    public void TotalOnAThresholdReachesTheNextLevel()
-    {
-        var justBelow = LevelCurve.LevelFor(382, _xpConfig);
-        var onThreshold = LevelCurve.LevelFor(383, _xpConfig);
-
-        Assert.Equal(2, justBelow.Level);
-        Assert.Equal(282, justBelow.XpIntoLevel);
-        Assert.Equal(3, onThreshold.Level);
-        Assert.Equal(0, onThreshold.XpIntoLevel);
-        Assert.Equal(520, onThreshold.XpForNextLevel);
+        Assert.Equal(5, levelProgress.XpForNextLevel);
     }
 
     [Fact]
     public void XpAboveAThresholdCarriesOver()
     {
-        var levelProgress = LevelCurve.LevelFor(150, _xpConfig);
+        var levelProgress = LevelCurve.LevelFor(60, _xpConfig);
 
-        Assert.Equal(2, levelProgress.Level);
-        Assert.Equal(50, levelProgress.XpIntoLevel);
-        Assert.Equal(283, levelProgress.XpForNextLevel);
+        Assert.Equal(10, levelProgress.Level);
+        Assert.Equal(6, levelProgress.XpIntoLevel);
+        Assert.Equal(8, levelProgress.XpForNextLevel);
     }
 
-    private int TotalXpToReach(int level)
+    [Fact]
+    public void LevelsFromTheSoftCapCostTwentyTimesMore()
     {
-        var totalXp = 0;
+        var levelProgress = LevelCurve.LevelFor(10345, _xpConfig);
 
-        for (var reached = 1; reached < level; reached++)
-        {
-            totalXp += LevelCurve.LevelFor(totalXp, _xpConfig).XpForNextLevel;
-        }
-
-        return totalXp;
+        Assert.Equal(100, levelProgress.Level);
+        Assert.Equal(6101, levelProgress.XpForNextLevel);
     }
 }

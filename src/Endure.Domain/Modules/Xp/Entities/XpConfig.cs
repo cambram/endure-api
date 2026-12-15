@@ -6,8 +6,11 @@ public class XpConfig : BaseEntity
 {
     public int Id { get; set; }
 
-    public decimal BaseMultiplier { get; set; }
-    public decimal GrowthExponent { get; set; }
+    public decimal LevelCostBase { get; set; }
+    public decimal LevelCostGrowth { get; set; }
+    public decimal LevelCostExponent { get; set; }
+    public int LevelSoftCap { get; set; }
+    public decimal SoftCapMultiplier { get; set; }
 
     public decimal StrXpPerMinute { get; set; }
 

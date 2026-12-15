@@ -35,8 +35,11 @@ public class XpConfigConfiguration : IEntityTypeConfiguration<XpConfig>
         var xpConfig = new XpConfig
         {
             Id = SingleRowId,
-            BaseMultiplier = 100m,
-            GrowthExponent = 1.5m,
+            LevelCostBase = 5m,
+            LevelCostGrowth = 0.03m,
+            LevelCostExponent = 2m,
+            LevelSoftCap = 100,
+            SoftCapMultiplier = 20m,
             StrXpPerMinute = 2m,
             CritHitMultiplier = 1.20m,
             CritFailMultiplier = 0.80m,

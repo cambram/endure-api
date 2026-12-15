@@ -364,9 +364,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("integer");
 
-                    b.Property<decimal>("BaseMultiplier")
-                        .HasColumnType("numeric");
-
                     b.Property<int>("BattleReadyBuff")
                         .HasColumnType("integer");
 
@@ -406,8 +403,17 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("CritHitMultiplier")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal>("GrowthExponent")
+                    b.Property<decimal>("LevelCostBase")
                         .HasColumnType("numeric");
+
+                    b.Property<decimal>("LevelCostExponent")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("LevelCostGrowth")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("LevelSoftCap")
+                        .HasColumnType("integer");
 
                     b.PrimitiveCollection<string[]>("RecoveryKeywords")
                         .IsRequired()
@@ -418,6 +424,9 @@ namespace Endure.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("SessionsPerQualifyingWeek")
                         .HasColumnType("integer");
+
+                    b.Property<decimal>("SoftCapMultiplier")
+                        .HasColumnType("numeric");
 
                     b.Property<decimal>("StrXpPerMinute")
                         .HasColumnType("numeric");
@@ -457,7 +466,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            BaseMultiplier = 100m,
                             BattleReadyBuff = 5,
                             ConStreakCap = 4,
                             ConXpPerWeek = 50,
@@ -471,10 +479,14 @@ namespace Endure.Infrastructure.Persistence.Migrations
                             CreatedAtUtc = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
                             CritFailMultiplier = 0.80m,
                             CritHitMultiplier = 1.20m,
-                            GrowthExponent = 1.5m,
+                            LevelCostBase = 5m,
+                            LevelCostExponent = 2m,
+                            LevelCostGrowth = 0.03m,
+                            LevelSoftCap = 100,
                             RecoveryKeywords = new[] { "sauna", "ice bath", "cold plunge" },
                             RecoverySessionsPerDay = 1,
                             SessionsPerQualifyingWeek = 3,
+                            SoftCapMultiplier = 20m,
                             StrXpPerMinute = 2m,
                             TaperMaxLoadRatio = 0.70m,
                             TaperMinRestDays = 2,
