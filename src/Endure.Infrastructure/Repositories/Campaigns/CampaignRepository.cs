@@ -55,6 +55,29 @@ internal sealed class CampaignRepository : ICampaignRepository
         await _context.Campaigns.AddAsync(campaign, cancellationToken);
     }
 
+    public async Task<bool> TrySpendPredictionTokenAsync(Campaign campaign, string demandKey, decimal value, CancellationToken cancellationToken)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var rowsSpent = await _context.Campaigns
+            .Where(c => c.Id == campaign.Id && c.PredictionTokens > 0)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.PredictionTokens, c => c.PredictionTokens - 1), cancellationToken);
+
+        if (rowsSpent == 0)
+        {
+            return false;
+        }
+
+        await _context.Entry(campaign).ReloadAsync(cancellationToken);
+
+        campaign.RaceDemands[demandKey] = value;
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return true;
+    }
+
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         await _context.SaveChangesAsync(cancellationToken);

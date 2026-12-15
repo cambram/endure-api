@@ -22,7 +22,7 @@ public sealed class CampaignRulesTests
     {
         var targets = CampaignRules.TrainingTargets(Demands(distanceKm, elevationGainM), _trailRunning);
 
-        Assert.Equal(["Distance", "Climb"], targets.Select(t => t.Key));
+        Assert.Equal(["Distance", "Climb", "Time"], targets.Select(t => t.Key));
         Assert.Equal(ParseKm(expectedLongRunKm), targets[0].Value);
         Assert.Equal(expectedClimbM, targets[1].Value);
     }
@@ -41,6 +41,19 @@ public sealed class CampaignRulesTests
     }
 
     [Fact]
+    public void AUtctSizedRaceWithA550MinutePredictionHasA310MinuteTimeOnFeetTarget()
+    {
+        var raceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 56.45m, ["ElevationGainM"] = 2767m, ["PredictedRaceTimeMin"] = 550m };
+
+        var timeTarget = CampaignRules.TrainingTargets(raceDemands, _trailRunning).Single(t => t.Key == "Time");
+        var estimate = CampaignRules.DerivedValue(_trailRunning.DerivedMeasures.Single(), raceDemands);
+
+        Assert.Equal(516m, Math.Round(estimate));
+        Assert.Equal(310m, timeTarget.Value);
+        Assert.Equal("min", timeTarget.Unit);
+    }
+
+    [Fact]
     public void APackWithoutASuggestionReturnsNone()
     {
         var noSuggestion = _trailRunning with { ClassSuggestion = null };
@@ -50,7 +63,7 @@ public sealed class CampaignRulesTests
 
     private static Dictionary<string, decimal> Demands(string distanceKm, int elevationGainM)
     {
-        return new Dictionary<string, decimal> { ["DistanceKm"] = ParseKm(distanceKm), ["ElevationGainM"] = elevationGainM };
+        return new Dictionary<string, decimal> { ["DistanceKm"] = ParseKm(distanceKm), ["ElevationGainM"] = elevationGainM, ["PredictedRaceTimeMin"] = Math.Round(6m * (ParseKm(distanceKm) + elevationGainM / 100m)) };
     }
 
     private static decimal ParseKm(string value)

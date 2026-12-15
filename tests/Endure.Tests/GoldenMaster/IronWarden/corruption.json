@@ -64,9 +64,14 @@
     },
     {
       "date": "2026-01-15",
-      "meter": 0,
+      "meter": 2,
       "isRestDay": false,
-      "isRecoveryDay": false
+      "isRecoveryDay": false,
+      "longRunSpike": {
+        "measure": "MovingMinutes",
+        "ratio": 1.1666666666666666666666666667,
+        "corruptionGained": 2
+      }
     },
     {
       "date": "2026-01-16",
@@ -118,13 +123,18 @@
     },
     {
       "date": "2026-01-24",
-      "meter": 0,
+      "meter": 56,
       "isRestDay": false,
-      "isRecoveryDay": false
+      "isRecoveryDay": false,
+      "longRunSpike": {
+        "measure": "MovingMinutes",
+        "ratio": 1.7142857142857142857142857143,
+        "corruptionGained": 56
+      }
     },
     {
       "date": "2026-01-25",
-      "meter": 4,
+      "meter": 30,
       "isRestDay": true,
       "isRecoveryDay": false
     },
@@ -202,9 +212,14 @@
     },
     {
       "date": "2026-02-07",
-      "meter": 0,
+      "meter": 100,
       "isRestDay": false,
-      "isRecoveryDay": false
+      "isRecoveryDay": false,
+      "longRunSpike": {
+        "measure": "MovingMinutes",
+        "ratio": 2.5,
+        "corruptionGained": 135
+      }
     },
     {
       "date": "2026-02-08",

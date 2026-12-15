@@ -1,3 +1,4 @@
+using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.ContentPacks.Packs;
 using Endure.Application.Modules.Xp;
@@ -14,9 +15,19 @@ public sealed class ActivityCapsTests
     [Fact]
     public void AUtctSizedRaceHasA278MinuteEnduranceCap()
     {
-        var campaign = Campaign(56.45m, 2767m);
+        var campaign = Campaign(56.45m, 2767m, 505m);
 
         Assert.Equal(278m, ActivityCaps.Resolve(_trailRunning.EndActivityCap!, campaign, _trailRunning));
+    }
+
+    [Fact]
+    public void ARaceWithA550MinutePredictionHasA284MinuteEnduranceCap()
+    {
+        var campaign = Campaign(56.45m, 2767m, 550m);
+        var estimate = CampaignRules.DerivedValue(_trailRunning.DerivedMeasures.Single(), campaign.RaceDemands);
+
+        Assert.Equal(516m, Math.Round(estimate));
+        Assert.Equal(284m, ActivityCaps.Resolve(_trailRunning.EndActivityCap!, campaign, _trailRunning));
     }
 
     [Fact]
@@ -116,11 +127,11 @@ public sealed class ActivityCapsTests
         return earning;
     }
 
-    private static Campaign Campaign(decimal distanceKm, decimal elevationGainM)
+    private static Campaign Campaign(decimal distanceKm, decimal elevationGainM, decimal? predictedMinutes = null)
     {
         var campaign = new Campaign
         {
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = distanceKm, ["ElevationGainM"] = elevationGainM }
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = distanceKm, ["ElevationGainM"] = elevationGainM, ["PredictedRaceTimeMin"] = predictedMinutes ?? Math.Round(6m * (distanceKm + elevationGainM / 100m)) }
         };
 
         return campaign;

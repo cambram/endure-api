@@ -1,4 +1,4 @@
-using Endure.Application.Common.Exceptions;
+﻿using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Activities.Commands;
 using Endure.Application.Modules.Activities.Queries;
 using Endure.Application.Modules.Campaigns;
@@ -41,7 +41,7 @@ public sealed class CampaignAccessTests
             AppUserId = OwnerId,
             RaceName = "Owner's race",
             ContentPackId = "trail-running",
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m, ["PredictedRaceTimeMin"] = 480m },
             Class = "MountainGoat",
             StartDate = Today,
             EndDate = Today.AddDays(90)
@@ -151,6 +151,68 @@ public sealed class CampaignAccessTests
     }
 
     [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 2)]
+    public async Task CreateCampaignGivesOneTokenOrTwoForAFirstEvent(bool firstEvent, int expectedTokens)
+    {
+        var request = CreateRequest("trail-running", 480m, "UltraNomad", firstEvent);
+
+        var campaign = await CreateCampaignHandler().Handle(new CreateCampaignCommand(OwnerId, request), CancellationToken.None);
+
+        Assert.Equal(expectedTokens, campaign.PredictionTokens);
+        Assert.Contains(campaign.RaceDemands, d => d.Key == "PredictedRaceTimeMin" && d.Value == 480m);
+    }
+
+    [Theory]
+    [InlineData("mountain-biking", 480, "UltraNomad", "The content pack does not exist.")]
+    [InlineData("trail-running", null, "UltraNomad", "predicted race time is required")]
+    [InlineData("trail-running", 0, "UltraNomad", "predicted race time must be between")]
+    [InlineData("trail-running", 480, "Swift Blade", "MountainGoat, UltraNomad, IronWarden")]
+    public async Task CreateCampaignRejectsBadInputNamingTheProblem(string packId, int? predictedMinutes, string characterClass, string expectedMessage)
+    {
+        decimal? predicted = predictedMinutes;
+        var request = CreateRequest(packId, predicted, characterClass, false);
+
+        Task CreateBadCampaign()
+        {
+            return CreateCampaignHandler().Handle(new CreateCampaignCommand(OwnerId, request), CancellationToken.None);
+        }
+
+        var exception = await Assert.ThrowsAsync<ValidationException>(CreateBadCampaign);
+        Assert.Contains(expectedMessage, exception.Message);
+    }
+
+    [Fact]
+    public async Task ARoadCampaignForAMarathonWithAFirstEventGetsTwoTokens()
+    {
+        var demands = new Dictionary<string, decimal?> { ["DistanceKm"] = 42.2m, ["PredictedRaceTimeMin"] = 210m };
+        var request = new CreateCampaignRequest("Marathon", "road-running", demands, "RoadRanger", true, Today.AddDays(200), Today.AddDays(300));
+
+        var campaign = await CreateCampaignHandler().Handle(new CreateCampaignCommand(OwnerId, request), CancellationToken.None);
+
+        Assert.Equal(2, campaign.PredictionTokens);
+        Assert.Equal("RoadRanger", campaign.SuggestedClass);
+        Assert.Equal(["DistanceKm", "PredictedRaceTimeMin"], campaign.RaceDemands.Select(d => d.Key).ToArray());
+    }
+
+    private CreateCampaignCommandHandler CreateCampaignHandler()
+    {
+        return new CreateCampaignCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
+    }
+
+    private static CreateCampaignRequest CreateRequest(string packId, decimal? predictedMinutes, string characterClass, bool firstEvent)
+    {
+        var demands = new Dictionary<string, decimal?>
+        {
+            ["DistanceKm"] = 50m,
+            ["ElevationGainM"] = 3000m,
+            ["PredictedRaceTimeMin"] = predictedMinutes
+        };
+
+        return new CreateCampaignRequest("New race", packId, demands, characterClass, firstEvent, Today.AddDays(200), Today.AddDays(300));
+    }
+
+    [Theory]
     [InlineData(-10, 1)]
     [InlineData(90, 120)]
     [InlineData(10, 20)]
@@ -160,9 +222,10 @@ public sealed class CampaignAccessTests
         var handler = new CreateCampaignCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
         var request = new CreateCampaignRequest(
             "Overlapping race",
-            42.2m,
-            1500,
+            "trail-running",
+            new Dictionary<string, decimal?> { ["DistanceKm"] = 42.2m, ["ElevationGainM"] = 1500m, ["PredictedRaceTimeMin"] = 400m },
             "UltraNomad",
+            false,
             Today.AddDays(startOffsetDays),
             Today.AddDays(endOffsetDays));
 
@@ -299,6 +362,19 @@ public sealed class CampaignAccessTests
         {
             Campaigns.Add(campaign);
             return Task.CompletedTask;
+        }
+
+        public Task<bool> TrySpendPredictionTokenAsync(Campaign campaign, string demandKey, decimal value, CancellationToken cancellationToken)
+        {
+            if (campaign.PredictionTokens <= 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            campaign.PredictionTokens--;
+            campaign.RaceDemands[demandKey] = value;
+
+            return Task.FromResult(true);
         }
 
         public Task SaveChangesAsync(CancellationToken cancellationToken)

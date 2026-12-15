@@ -12,4 +12,6 @@ public class XpAward : BaseEntity
     public XpSource Source { get; set; }
     public DateOnly? AwardDate { get; set; }
     public int Xp { get; set; }
+    public int? PaceXp { get; set; }
+    public int? HeartRateXp { get; set; }
 }

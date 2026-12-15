@@ -1,4 +1,6 @@
 using Endure.Application.Common.Contracts;
+using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Campaigns.Commands;
 using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Xp.Commands;
 using Endure.Domain.Modules.Activities.Entities;
@@ -37,7 +39,7 @@ public sealed class CampaignProcessorTests
             Id = CampaignId,
             AppUserId = AppUserId,
             ContentPackId = "trail-running",
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m, ["PredictedRaceTimeMin"] = 480m },
             Class = "UltraNomad",
             StartDate = new DateOnly(2026, 1, 5),
             EndDate = new DateOnly(2026, 1, 11)
@@ -221,6 +223,83 @@ public sealed class CampaignProcessorTests
         var secondRun = await Handler(new QueuedDiceRoller()).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         Assert.Equal(0, secondRun.AwardsInserted);
+    }
+
+    private ChangeRaceDemandCommandHandler ChangeHandler()
+    {
+        return new ChangeRaceDemandCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
+    }
+
+    private Task<Endure.Application.Modules.Campaigns.Dtos.CampaignDto> ChangePrediction(decimal value)
+    {
+        return ChangeHandler().Handle(new ChangeRaceDemandCommand(AppUserId, CampaignId, "PredictedRaceTimeMin", value), CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task TwoTokensAllowTwoPredictionChangesAndTheThirdIsAConflict()
+    {
+        _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
+        _campaignRepository.Campaign.PredictionTokens = 2;
+
+        var first = await ChangePrediction(500m);
+        var second = await ChangePrediction(520m);
+
+        Assert.Equal(1, first.PredictionTokens);
+        Assert.Equal(0, second.PredictionTokens);
+        Assert.Equal(520m, _campaignRepository.Campaign.RaceDemands["PredictedRaceTimeMin"]);
+
+        async Task ThirdChange()
+        {
+            await ChangePrediction(540m);
+        }
+
+        await Assert.ThrowsAsync<ConflictException>(ThirdChange);
+        Assert.Equal(520m, _campaignRepository.Campaign.RaceDemands["PredictedRaceTimeMin"]);
+    }
+
+    [Fact]
+    public async Task ChangingTheDistanceOrAnOutOfRangePredictionIsRejectedAndSpendsNothing()
+    {
+        _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
+        _campaignRepository.Campaign.PredictionTokens = 2;
+
+        async Task ChangeDistance()
+        {
+            await ChangeHandler().Handle(new ChangeRaceDemandCommand(AppUserId, CampaignId, "DistanceKm", 60m), CancellationToken.None);
+        }
+
+        async Task ChangeToZero()
+        {
+            await ChangePrediction(0m);
+        }
+
+        await Assert.ThrowsAsync<ValidationException>(ChangeDistance);
+        await Assert.ThrowsAsync<ValidationException>(ChangeToZero);
+        Assert.Equal(2, _campaignRepository.Campaign.PredictionTokens);
+        Assert.Equal(50m, _campaignRepository.Campaign.RaceDemands["DistanceKm"]);
+    }
+
+    [Fact]
+    public async Task AnAwardWrittenBeforeAPredictionChangeKeepsItsValueAndLaterAwardsUseTheNewCap()
+    {
+        _campaignRepository.Campaign!.PredictionTokens = 1;
+        _stravaActivityRepository.Activities.Add(Activity(7, "Long ride", "Ride", 300 * 60, 0m, new DateTime(2026, 1, 9, 7, 0, 0, DateTimeKind.Utc)));
+
+        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 20).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+        var awardsBefore = AwardSummary();
+        var firstRideXp = awardsBefore.Single(a => a.Item1 == 7 && a.Item2 == StatKey.End).Item3;
+
+        await ChangePrediction(100m);
+
+        _stravaActivityRepository.Activities.Add(Activity(8, "Same long ride", "Ride", 300 * 60, 0m, new DateTime(2026, 1, 10, 7, 0, 0, DateTimeKind.Utc)));
+
+        var rerun = await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 20).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+        var awardsAfter = AwardSummary();
+        var secondRideXp = awardsAfter.Single(a => a.Item1 == 8 && a.Item2 == StatKey.End).Item3;
+
+        Assert.True(rerun.AwardsInserted > 0);
+        Assert.Equal(awardsBefore.Where(a => a.Item1 is not null), awardsAfter.Where(a => a.Item1 is not null && a.Item1 != 8));
+        Assert.True(secondRideXp < firstRideXp, $"{secondRideXp} should be below {firstRideXp}");
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
@@ -418,6 +497,9 @@ public sealed class CampaignProcessorTests
 
         public Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)
         {
+            Activities.RemoveAll(a => activities.Any(u => u.Id == a.Id));
+            Activities.AddRange(activities);
+
             return Task.CompletedTask;
         }
     }
@@ -459,6 +541,19 @@ public sealed class CampaignProcessorTests
         public Task AddAsync(Campaign campaign, CancellationToken cancellationToken)
         {
             return Task.CompletedTask;
+        }
+
+        public Task<bool> TrySpendPredictionTokenAsync(Campaign campaign, string demandKey, decimal value, CancellationToken cancellationToken)
+        {
+            if (campaign.PredictionTokens <= 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            campaign.PredictionTokens--;
+            campaign.RaceDemands[demandKey] = value;
+
+            return Task.FromResult(true);
         }
 
         public Task SaveChangesAsync(CancellationToken cancellationToken)

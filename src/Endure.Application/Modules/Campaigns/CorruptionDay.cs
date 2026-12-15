@@ -7,4 +7,5 @@ public sealed record CorruptionDay
     public required int EndMeter { get; init; }
     public required bool IsRestDay { get; init; }
     public required bool IsRecoveryDay { get; init; }
+    public required LongRunSpike? LongRunSpike { get; init; }
 }

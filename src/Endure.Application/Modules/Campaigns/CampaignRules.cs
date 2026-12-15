@@ -16,7 +16,13 @@ internal static class CampaignRules
 
     internal static int ElevationGainM(Campaign campaign)
     {
-        return (int)campaign.RaceDemands[ElevationGainMKey];
+        // ASSUMPTION(M9-7): a pack with no elevation demand reports a race climb of 0 on the campaign DTO. Review: confirm, or drop the climb fields from the DTO once the web stops reading them.
+        if (!campaign.RaceDemands.TryGetValue(ElevationGainMKey, out var elevationGainM))
+        {
+            return 0;
+        }
+
+        return (int)elevationGainM;
     }
 
     internal static IReadOnlyList<BossDemandDto> Demands(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
@@ -63,14 +69,39 @@ internal static class CampaignRules
         return rule.ClassBelow;
     }
 
+    internal static decimal DerivedValue(DerivedRaceMeasure measure, IReadOnlyDictionary<string, decimal> raceDemands)
+    {
+        return measure.Terms.Sum(t => raceDemands[t.Demand] * t.PerUnit);
+    }
+
     internal static IReadOnlyList<CampaignTargetDto> TrainingTargets(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
     {
         var targets = new List<CampaignTargetDto>();
 
         foreach (var part in contentPack.ReadinessParts.Where(p => p.TargetSource is not null))
         {
-            var demand = contentPack.RaceDemands.Single(d => d.Key == part.TargetSource);
-            var table = contentPack.TargetBrackets.FirstOrDefault(t => t.AppliesTo.Contains(demand.Key));
+            var sourceValue = 0m;
+            var unit = string.Empty;
+            var decimals = 0;
+
+            var derived = contentPack.DerivedMeasures.FirstOrDefault(m => m.Key == part.TargetSource);
+
+            if (derived is not null)
+            {
+                sourceValue = DerivedValue(derived, raceDemands);
+                unit = derived.Unit;
+                decimals = derived.Decimals;
+            }
+
+            if (derived is null)
+            {
+                var demand = contentPack.RaceDemands.Single(d => d.Key == part.TargetSource);
+                sourceValue = raceDemands[demand.Key];
+                unit = demand.Unit;
+                decimals = demand.Decimals;
+            }
+
+            var table = contentPack.TargetBrackets.FirstOrDefault(t => t.AppliesTo.Contains(part.TargetSource!));
 
             var targetShare = 1m;
 
@@ -86,8 +117,8 @@ internal static class CampaignRules
             {
                 Key = part.Key,
                 Label = part.Label,
-                Unit = demand.Unit,
-                Value = Math.Round(raceDemands[demand.Key] * targetShare * part.TargetMultiplier, demand.Decimals, MidpointRounding.AwayFromZero)
+                Unit = unit,
+                Value = Math.Round(sourceValue * targetShare * part.TargetMultiplier, decimals, MidpointRounding.AwayFromZero)
             };
 
             targets.Add(targetDto);

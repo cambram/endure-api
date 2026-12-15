@@ -29,9 +29,12 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
             .HasMaxLength(64);
 
         builder.Property(c => c.RaceDemands)
-            .HasConversion(new RaceDemandsConverter())
+            .HasConversion(new RaceDemandsConverter(), new RaceDemandsComparer())
             .HasColumnType("jsonb")
             .HasDefaultValueSql("'{}'::jsonb");
+
+        builder.Property(c => c.PredictionTokens)
+            .HasDefaultValue(1);
 
         builder.Property(c => c.Class)
             .IsRequired()

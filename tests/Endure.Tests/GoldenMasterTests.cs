@@ -119,7 +119,7 @@ public sealed class GoldenMasterTests
             AppUserId = AppUserId,
             RaceName = "Golden 50K",
             ContentPackId = "trail-running",
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m, ["PredictedRaceTimeMin"] = 480m },
             Class = characterClass,
             StartDate = StartDate,
             EndDate = EndDate

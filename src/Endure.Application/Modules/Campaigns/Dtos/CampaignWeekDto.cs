@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Endure.Application.Modules.Campaigns.Dtos;
 
 public sealed record CampaignWeekDto
@@ -17,4 +19,8 @@ public sealed record CampaignWeekDto
     public required decimal? LoadRatio { get; init; }
     public required int CorruptionGained { get; init; }
     public required TaperWeekDto? Taper { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public required IReadOnlyList<WeekIndicatorDto>? Indicators { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public required IReadOnlyList<WeekSpikeDto>? LongRunSpikes { get; init; }
 }

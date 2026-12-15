@@ -174,7 +174,7 @@ public sealed class UtctBlockTests
             AppUserId = AppUserId,
             RaceName = "UTCT 55",
             ContentPackId = "trail-running",
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 56.45m, ["ElevationGainM"] = 2767m },
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 56.45m, ["ElevationGainM"] = 2767m, ["PredictedRaceTimeMin"] = 505m },
             Class = "UltraNomad",
             StartDate = new DateOnly(2026, 8, 3),
             EndDate = new DateOnly(2026, 11, 20)

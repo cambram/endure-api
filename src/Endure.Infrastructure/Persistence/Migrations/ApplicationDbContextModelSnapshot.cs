@@ -158,6 +158,11 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("LastSyncedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("PredictionTokens")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("RaceDemands")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -330,6 +335,12 @@ namespace Endure.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("HeartRateXp")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PaceXp")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Source")
                         .IsRequired()

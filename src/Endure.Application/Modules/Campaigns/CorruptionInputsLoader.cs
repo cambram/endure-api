@@ -63,7 +63,20 @@ internal sealed class CorruptionInputsLoader
 
         var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
         var windowEndUtc = UserTimezone.LocalMidnightUtc(lastDay.AddDays(1), timeZone);
-        var activities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, windowStartUtc, windowEndUtc, cancellationToken);
+        var contentPack = ContentPacks.ContentPacks.Get(campaign.ContentPackId);
+        var lookbackDays = 0;
+
+        foreach (var rule in contentPack.CorruptionRules)
+        {
+            lookbackDays = Math.Max(lookbackDays, rule.LookbackDays);
+        }
+
+        var lookbackStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate.AddDays(-lookbackDays), timeZone);
+        var lookbackActivities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, lookbackStartUtc, windowEndUtc, cancellationToken);
+        var lookbackByDay = lookbackActivities
+            .OrderBy(a => a.StartDate)
+            .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
+        var activities = lookbackActivities.Where(a => a.StartDate >= windowStartUtc).ToList();
         var activitiesByDay = activities
             .OrderBy(a => a.StartDate)
             .ToLookup(a => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(a.StartDate, timeZone)));
@@ -79,10 +92,11 @@ internal sealed class CorruptionInputsLoader
             Today = today,
             LastDay = lastDay,
             XpConfig = xpConfig,
-            ContentPack = ContentPacks.ContentPacks.Get(campaign.ContentPackId),
+            ContentPack = contentPack,
             Weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate),
             Activities = activities,
             ActivitiesByDay = activitiesByDay,
+            LookbackByDay = lookbackByDay,
             RecoveryOverrides = recoveryOverrides,
             LoggedRecoveryDays = loggedRecoveryDays
         };

@@ -25,6 +25,7 @@ public sealed class SyncUserActivitiesCommand : IRequest<StravaSyncDto>
 internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUserActivitiesCommand, StravaSyncDto>
 {
     private const int PerPage = 200;
+    private const int LeadInDays = 30;
     private static readonly TimeSpan Overlap = TimeSpan.FromDays(2);
 
     private readonly IAppUserRepository _appUserRepository;
@@ -88,7 +89,7 @@ internal sealed class SyncUserActivitiesCommandHandler : IRequestHandler<SyncUse
             return skippedDto;
         }
 
-        var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate, timeZone);
+        var windowStartUtc = UserTimezone.LocalMidnightUtc(campaign.StartDate.AddDays(-LeadInDays), timeZone);
         var windowEndUtc = UserTimezone.LocalMidnightUtc(campaign.EndDate.AddDays(1), timeZone);
 
         if (campaign.LastSyncedAtUtc is { } lastSyncedAtUtc && lastSyncedAtUtc - Overlap > windowStartUtc)

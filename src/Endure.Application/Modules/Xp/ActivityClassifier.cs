@@ -75,7 +75,7 @@ internal static class ActivityClassifier
             .Any(k => activity.Name.Contains(k, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static decimal Measured(StravaActivity activity, Measure measure)
+    internal static decimal Measured(StravaActivity activity, Measure measure)
     {
         switch (measure)
         {
