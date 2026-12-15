@@ -13,6 +13,7 @@ using Endure.Domain.Modules.Users.Entities;
 
 namespace Endure.Tests;
 
+[Collection("SharedTrailRunningPack")]
 public sealed class GoldenMasterTests
 {
     private const string RecordVariable = "ENDURE_RECORD_GOLDEN_MASTER";

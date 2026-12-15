@@ -1,13 +1,16 @@
 using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Campaigns.Queries;
+using Endure.Application.Modules.ContentPacks.Packs;
 using Endure.Application.Modules.Xp.Commands;
 using Endure.Application.Modules.Xp.Queries;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Users.Entities;
+using System.Reflection;
 
 namespace Endure.Tests;
 
+[Collection("SharedTrailRunningPack")]
 public sealed class UtctBlockTests
 {
     private const long CampaignId = 1;
@@ -119,6 +122,23 @@ public sealed class UtctBlockTests
     {
         Seed();
 
+        var classBonusField = typeof(Endure.Application.Modules.ContentPacks.ContentPack).GetField("<ClassBonus>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var classBonus = TrailRunningPack.Pack.ClassBonus;
+        classBonusField.SetValue(TrailRunningPack.Pack, 0m);
+
+        try
+        {
+            await ProcessAndAssertAsync();
+        }
+        finally
+        {
+            classBonusField.SetValue(TrailRunningPack.Pack, classBonus);
+        }
+    }
+
+    private async Task ProcessAndAssertAsync()
+    {
+
         var corruptionInputsLoader = new CorruptionInputsLoader(
             _campaignRepository,
             _appUserRepository,
@@ -155,7 +175,7 @@ public sealed class UtctBlockTests
             RaceName = "UTCT 55",
             ContentPackId = "trail-running",
             RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 56.45m, ["ElevationGainM"] = 2767m },
-            Class = string.Empty,
+            Class = "UltraNomad",
             StartDate = new DateOnly(2026, 8, 3),
             EndDate = new DateOnly(2026, 11, 20)
         };

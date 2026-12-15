@@ -4,6 +4,7 @@ using Registry = Endure.Application.Modules.ContentPacks.ContentPacks;
 
 namespace Endure.Tests;
 
+[Collection("SharedTrailRunningPack")]
 public sealed class ContentPackTests
 {
     private static readonly string[] CoreStatKeys = ["End", "Str", "Con", "Wis"];

@@ -15,6 +15,7 @@ using Endure.Infrastructure.Persistence.Configuration.Xp;
 
 namespace Endure.Tests;
 
+[Collection("SharedTrailRunningPack")]
 public sealed class CampaignProcessorTests
 {
     private const long CampaignId = 1;
