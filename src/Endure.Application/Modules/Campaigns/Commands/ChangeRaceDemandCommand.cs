@@ -65,14 +65,6 @@ internal sealed class ChangeRaceDemandCommandHandler : IRequestHandler<ChangeRac
             throw new ValidationException($"The race {demand.Label.ToLowerInvariant()} must be between {demand.Min} and {demand.Max} {demand.Unit}.");
         }
 
-        // ASSUMPTION(M9-6): a finished campaign can still spend a token and change a prediction (the web hides the panel but the API allows it). Review: confirm, or reject finished campaigns with 409/400.
-        var wasSpent = await _campaignRepository.TrySpendPredictionTokenAsync(campaign, demand.Key, value, cancellationToken);
-
-        if (!wasSpent)
-        {
-            throw new ConflictException("You have no prediction tokens left.");
-        }
-
         var appUser = await _appUserRepository.GetByIdAsync(command.AppUserId, cancellationToken);
 
         if (appUser is null)
@@ -81,6 +73,18 @@ internal sealed class ChangeRaceDemandCommandHandler : IRequestHandler<ChangeRac
         }
 
         var today = UserTimezone.Today(appUser.Timezone);
+
+        if (campaign.EndDate < today)
+        {
+            throw new ConflictException("A finished campaign's prediction cannot be changed.");
+        }
+
+        var wasSpent = await _campaignRepository.TrySpendPredictionTokenAsync(campaign, demand.Key, value, cancellationToken);
+
+        if (!wasSpent)
+        {
+            throw new ConflictException("You have no prediction tokens left.");
+        }
 
         var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
 

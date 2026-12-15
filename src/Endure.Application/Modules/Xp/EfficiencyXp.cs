@@ -56,7 +56,6 @@ internal static class EfficiencyXp
             return earnings;
         }
 
-        // ASSUMPTION(M9-3): SPEC section 7 says a baseline never changes after it is set, but baselines are rebuilt from the first 3 qualifying runs found at processing time, so a late-synced earlier activity or a changed recovery override can shift a baseline; awards already written stay (ON CONFLICT DO NOTHING) but a never-awarded run is awarded against the shifted baseline. Review: confirm this is acceptable, or store the baselines.
         var baselineSpeed = Median(runs.Take(BaselineRuns).Select(Speed));
         var runsWithHeartRate = runs.Where(HasHeartRate).ToList();
 

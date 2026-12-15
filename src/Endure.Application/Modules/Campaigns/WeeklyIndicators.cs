@@ -21,7 +21,6 @@ internal static class WeeklyIndicators
 
     private static WeekIndicatorDto BuildOne(CampaignWeek week, ILookup<DateOnly, StravaActivity> activitiesByDay, WeeklyIndicator indicator)
     {
-        // ASSUMPTION(M9-5): an indicator counts every session of its sport types in the week, recovery-tagged runs included, and the band edges are balanced (inclusive). Review: confirm recovery runs count and the edges are inclusive.
         var dayTotals = new List<decimal>();
         var sessions = 0;
         var longestSession = 0m;

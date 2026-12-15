@@ -16,7 +16,6 @@ internal static class CampaignRules
 
     internal static int ElevationGainM(Campaign campaign)
     {
-        // ASSUMPTION(M9-7): a pack with no elevation demand reports a race climb of 0 on the campaign DTO. Review: confirm, or drop the climb fields from the DTO once the web stops reading them.
         if (!campaign.RaceDemands.TryGetValue(ElevationGainMKey, out var elevationGainM))
         {
             return 0;
@@ -58,10 +57,10 @@ internal static class CampaignRules
 
         if (rule.Denominator is not null)
         {
-            denominator = raceDemands[rule.Denominator];
+            denominator = DemandValue(raceDemands, rule.Denominator);
         }
 
-        if (raceDemands[rule.Numerator] >= rule.Threshold * denominator)
+        if (DemandValue(raceDemands, rule.Numerator) >= rule.Threshold * denominator)
         {
             return rule.ClassAtOrAbove;
         }
@@ -69,9 +68,16 @@ internal static class CampaignRules
         return rule.ClassBelow;
     }
 
+    private static decimal DemandValue(IReadOnlyDictionary<string, decimal> raceDemands, string key)
+    {
+        raceDemands.TryGetValue(key, out var value);
+
+        return value;
+    }
+
     internal static decimal DerivedValue(DerivedRaceMeasure measure, IReadOnlyDictionary<string, decimal> raceDemands)
     {
-        return measure.Terms.Sum(t => raceDemands[t.Demand] * t.PerUnit);
+        return measure.Terms.Sum(t => DemandValue(raceDemands, t.Demand) * t.PerUnit);
     }
 
     internal static IReadOnlyList<CampaignTargetDto> TrainingTargets(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
@@ -96,7 +102,7 @@ internal static class CampaignRules
             if (derived is null)
             {
                 var demand = contentPack.RaceDemands.Single(d => d.Key == part.TargetSource);
-                sourceValue = raceDemands[demand.Key];
+                sourceValue = DemandValue(raceDemands, demand.Key);
                 unit = demand.Unit;
                 decimals = demand.Decimals;
             }
