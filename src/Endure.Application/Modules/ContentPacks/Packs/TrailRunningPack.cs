@@ -1,0 +1,123 @@
+namespace Endure.Application.Modules.ContentPacks.Packs;
+
+public static class TrailRunningPack
+{
+    private static readonly string[] RunningSportTypes = ["Run", "TrailRun", "VirtualRun"];
+
+    public static ContentPack Pack { get; } = new ContentPack
+    {
+        Id = "trail-running",
+        Name = "Trail Running",
+        Description = "Train for a trail race. Climbing earns Vertical.",
+        EndXpPerMinute = 1m,
+        PackStats =
+        [
+            new StatDefinition
+            {
+                Key = "Vrt",
+                Abbreviation = "VRT",
+                Name = "Vertical",
+                Description = "Earned from the elevation you climb while running."
+            }
+        ],
+        LevelWeights = new Dictionary<string, decimal>(),
+        XpRules =
+        [
+            new XpRule
+            {
+                Kind = XpRuleKind.PerActivity,
+                SportTypes = RunningSportTypes,
+                Stat = "Vrt",
+                Measure = Measure.ElevationM,
+                Rate = 0.1m
+            }
+        ],
+        Classes =
+        [
+            new ClassDefinition { Key = "MountainGoat", Name = "Mountain Goat", SuitedTo = "Steep races", BonusStat = "Vrt" },
+            new ClassDefinition { Key = "UltraNomad", Name = "Ultra Nomad", SuitedTo = "Long, flatter races", BonusStat = "End" },
+            new ClassDefinition { Key = "IronWarden", Name = "Iron Warden", SuitedTo = "Strength focus, injury-prone athletes", BonusStat = "Str" }
+        ],
+        ClassBonus = 0.10m,
+        ClassSuggestion = new ClassSuggestionRule
+        {
+            Numerator = "ElevationGainM",
+            Denominator = "DistanceKm",
+            Threshold = 30m,
+            ClassAtOrAbove = "MountainGoat",
+            ClassBelow = "UltraNomad"
+        },
+        RaceDemands =
+        [
+            new RaceDemandDefinition
+            {
+                Key = "DistanceKm",
+                Label = "Distance",
+                Unit = "km",
+                Min = 0.01m,
+                Max = 9999.99m,
+                IsRequired = true,
+                IsPrediction = false
+            },
+            new RaceDemandDefinition
+            {
+                Key = "ElevationGainM",
+                Label = "Elevation gain",
+                Unit = "m",
+                Min = 0m,
+                Max = 100000m,
+                IsRequired = true,
+                IsPrediction = false
+            }
+        ],
+        TargetBrackets =
+        [
+            new TargetBracketTable
+            {
+                Demand = "DistanceKm",
+                AppliesTo = ["DistanceKm", "ElevationGainM"],
+                Brackets =
+                [
+                    new TargetBracket { OverValue = 0m, TargetShare = 1.00m },
+                    new TargetBracket { OverValue = 21m, TargetShare = 0.75m },
+                    new TargetBracket { OverValue = 42.2m, TargetShare = 0.60m },
+                    new TargetBracket { OverValue = 60m, TargetShare = 0.45m },
+                    new TargetBracket { OverValue = 100m, TargetShare = 0.35m }
+                ]
+            }
+        ],
+        ReadinessParts =
+        [
+            new ReadinessPart
+            {
+                Key = "Distance",
+                Label = "Longest run",
+                Kind = ReadinessPartKind.LongestSingle,
+                SportTypes = RunningSportTypes,
+                Measure = Measure.DistanceKm,
+                TargetSource = "DistanceKm",
+                TargetMultiplier = 1m
+            },
+            new ReadinessPart
+            {
+                Key = "Climb",
+                Label = "Biggest climb day",
+                Kind = ReadinessPartKind.BiggestDay,
+                SportTypes = RunningSportTypes,
+                Measure = Measure.ElevationM,
+                TargetSource = "ElevationGainM",
+                TargetMultiplier = 1m
+            },
+            new ReadinessPart
+            {
+                Key = "Consistency",
+                Label = "Consistency",
+                Kind = ReadinessPartKind.Consistency,
+                SportTypes = [],
+                TargetMultiplier = 1m
+            }
+        ],
+        WeeklyIndicators = [],
+        CorruptionRules = []
+    };
+}
