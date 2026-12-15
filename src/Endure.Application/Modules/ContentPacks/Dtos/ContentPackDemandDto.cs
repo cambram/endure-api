@@ -10,5 +10,7 @@ public sealed record ContentPackDemandDto
     public required int Decimals { get; init; }
     public required bool IsRequired { get; init; }
     public decimal? Default { get; init; }
+    public string? RequiredWhenKey { get; init; }
+    public decimal RequiredWhenAbove { get; init; }
     public required bool IsPrediction { get; init; }
 }

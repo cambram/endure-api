@@ -51,6 +51,8 @@ internal static class ContentPackDtoBuilder
                 Decimals = demand.Decimals,
                 IsRequired = demand.IsRequired,
                 Default = demand.Default,
+                RequiredWhenKey = demand.RequiredWhenKey,
+                RequiredWhenAbove = demand.RequiredWhenAbove,
                 IsPrediction = demand.IsPrediction
             };
 
