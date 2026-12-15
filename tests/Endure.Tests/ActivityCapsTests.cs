@@ -2,6 +2,7 @@ using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.ContentPacks.Packs;
 using Endure.Application.Modules.Xp;
 using Endure.Domain.Modules.Campaigns.Entities;
+using Endure.Domain.Modules.Xp.Entities;
 using CapRule = Endure.Application.Modules.ContentPacks.ActivityCap;
 
 namespace Endure.Tests;
@@ -76,6 +77,43 @@ public sealed class ActivityCapsTests
             Assert.NotNull(cap);
             Assert.True(ActivityCaps.Resolve(cap, campaign, _trailRunning) > 0);
         }
+    }
+
+    [Fact]
+    public void ARunAboveTheCapReportsItsUncappedXp()
+    {
+        var campaign = Campaign(56.45m, 2767m);
+        var earning = EndEarning(600m);
+        var cappedXp = (int)Math.Round(ActivityCaps.CappedBaseXp(earning, campaign, _trailRunning, false), MidpointRounding.AwayFromZero);
+
+        var uncappedXp = ActivityCaps.UncappedXp(cappedXp, earning, campaign, _trailRunning, false);
+
+        Assert.InRange(uncappedXp!.Value, (int)earning.BaseXp - 1, (int)earning.BaseXp + 1);
+    }
+
+    [Fact]
+    public void ARunUnderTheCapIsNotMarkedCapped()
+    {
+        var campaign = Campaign(56.45m, 2767m);
+        var earning = EndEarning(120m);
+
+        Assert.Null(ActivityCaps.UncappedXp((int)earning.BaseXp, earning, campaign, _trailRunning, false));
+    }
+
+    [Fact]
+    public void ARaceDayRunIsNeverMarkedCapped()
+    {
+        var campaign = Campaign(56.45m, 2767m);
+        var earning = EndEarning(600m);
+
+        Assert.Null(ActivityCaps.UncappedXp((int)earning.BaseXp, earning, campaign, _trailRunning, true));
+    }
+
+    private StatEarning EndEarning(decimal minutes)
+    {
+        var earning = new StatEarning { Stat = StatKey.End, Quantity = minutes, Rate = _trailRunning.EndXpPerMinute, Cap = _trailRunning.EndActivityCap };
+
+        return earning;
     }
 
     private static Campaign Campaign(decimal distanceKm, decimal elevationGainM)

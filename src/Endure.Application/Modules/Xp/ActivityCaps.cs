@@ -21,6 +21,25 @@ internal static class ActivityCaps
         return cappedQuantity * earning.Rate;
     }
 
+    internal static int? UncappedXp(int storedXp, StatEarning earning, Campaign campaign, ContentPack contentPack, bool isRaceDay)
+    {
+        var cappedBaseXp = CappedBaseXp(earning, campaign, contentPack, isRaceDay);
+
+        if (cappedBaseXp <= 0 || earning.BaseXp - cappedBaseXp < 0.5m)
+        {
+            return null;
+        }
+
+        var uncappedXp = (int)Math.Round(storedXp * earning.BaseXp / cappedBaseXp, MidpointRounding.AwayFromZero);
+
+        if (uncappedXp <= storedXp)
+        {
+            return null;
+        }
+
+        return uncappedXp;
+    }
+
     internal static decimal Resolve(CapRule capRule, Campaign campaign, ContentPack contentPack)
     {
         var value = capRule.Fixed ?? SourceValue(capRule.Source!, campaign, contentPack) * (capRule.Factor ?? 1m);
