@@ -71,6 +71,17 @@ public static class RoadRunningPack
             },
             new RaceDemandDefinition
             {
+                Key = "ElevationGainM",
+                Label = "Elevation gain",
+                Unit = "m",
+                Min = 0m,
+                Max = 2147483647m,
+                Decimals = 0,
+                IsRequired = false,
+                IsPrediction = false
+            },
+            new RaceDemandDefinition
+            {
                 Key = "PredictedRaceTimeMin",
                 Label = "Predicted race time",
                 Unit = "min",

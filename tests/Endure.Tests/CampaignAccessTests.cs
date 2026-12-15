@@ -195,6 +195,77 @@ public sealed class CampaignAccessTests
         Assert.Equal(["DistanceKm", "PredictedRaceTimeMin"], campaign.RaceDemands.Select(d => d.Key).ToArray());
     }
 
+    [Theory]
+    [InlineData(null, 0, 2)]
+    [InlineData(600, 600, 3)]
+    public async Task ARoadCampaignTakesAnOptionalClimbAndShowsZeroWithout(int? elevationGainM, int expectedClimb, int expectedDemandCount)
+    {
+        var demands = new Dictionary<string, decimal?> { ["DistanceKm"] = 56m, ["ElevationGainM"] = elevationGainM, ["PredictedRaceTimeMin"] = 330m };
+        var request = new CreateCampaignRequest("Two Oceans", "road-running", demands, "RoadRanger", false, Today.AddDays(200), Today.AddDays(300));
+
+        var campaign = await CreateCampaignHandler().Handle(new CreateCampaignCommand(OwnerId, request), CancellationToken.None);
+
+        Assert.Equal(expectedClimb, campaign.RaceElevationGainM);
+        Assert.Equal(expectedDemandCount, campaign.RaceDemands.Count);
+        Assert.Equal("RoadRanger", campaign.SuggestedClass);
+    }
+
+    [Fact]
+    public async Task ARoadCampaignRejectsAnOutOfRangeClimbNamingTheDemand()
+    {
+        var demands = new Dictionary<string, decimal?> { ["DistanceKm"] = 56m, ["ElevationGainM"] = -5m, ["PredictedRaceTimeMin"] = 330m };
+        var request = new CreateCampaignRequest("Two Oceans", "road-running", demands, "RoadRanger", false, Today.AddDays(200), Today.AddDays(300));
+
+        Task CreateBadCampaign()
+        {
+            return CreateCampaignHandler().Handle(new CreateCampaignCommand(OwnerId, request), CancellationToken.None);
+        }
+
+        var exception = await Assert.ThrowsAsync<ValidationException>(CreateBadCampaign);
+        Assert.Contains("elevation gain must be between", exception.Message);
+    }
+
+    [Fact]
+    public async Task AFinishedCampaignCannotChangeAPredictionOrSpendAToken()
+    {
+        _campaignRepository.Campaigns.Add(new Campaign
+        {
+            Id = 2,
+            AppUserId = OwnerId,
+            RaceName = "Finished race",
+            ContentPackId = "road-running",
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 10m, ["PredictedRaceTimeMin"] = 60m },
+            Class = "SwiftBlade",
+            PredictionTokens = 1,
+            StartDate = Today.AddDays(-30),
+            EndDate = Today.AddDays(-1)
+        });
+        var handler = new ChangeRaceDemandCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
+
+        Task ChangeFinishedPrediction()
+        {
+            return handler.Handle(new ChangeRaceDemandCommand(OwnerId, 2, "PredictedRaceTimeMin", 55m), CancellationToken.None);
+        }
+
+        var exception = await Assert.ThrowsAsync<ConflictException>(ChangeFinishedPrediction);
+        var campaign = _campaignRepository.Campaigns.Single(c => c.Id == 2);
+        Assert.Contains("finished campaign", exception.Message);
+        Assert.Equal(1, campaign.PredictionTokens);
+        Assert.Equal(60m, campaign.RaceDemands["PredictedRaceTimeMin"]);
+    }
+
+    [Fact]
+    public async Task AnActiveCampaignCanStillChangeAPrediction()
+    {
+        _campaignRepository.Campaigns[0].PredictionTokens = 1;
+        var handler = new ChangeRaceDemandCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
+
+        var campaign = await handler.Handle(new ChangeRaceDemandCommand(OwnerId, 1, "PredictedRaceTimeMin", 450m), CancellationToken.None);
+
+        Assert.Equal(0, campaign.PredictionTokens);
+        Assert.Contains(campaign.RaceDemands, d => d.Key == "PredictedRaceTimeMin" && d.Value == 450m);
+    }
+
     private CreateCampaignCommandHandler CreateCampaignHandler()
     {
         return new CreateCampaignCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());

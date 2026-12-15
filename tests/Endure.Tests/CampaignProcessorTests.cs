@@ -240,6 +240,7 @@ public sealed class CampaignProcessorTests
     {
         _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
         _campaignRepository.Campaign.PredictionTokens = 2;
+        _campaignRepository.Campaign.EndDate = new DateOnly(2100, 1, 1);
 
         var first = await ChangePrediction(500m);
         var second = await ChangePrediction(520m);
@@ -262,6 +263,7 @@ public sealed class CampaignProcessorTests
     {
         _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
         _campaignRepository.Campaign.PredictionTokens = 2;
+        _campaignRepository.Campaign.EndDate = new DateOnly(2100, 1, 1);
 
         async Task ChangeDistance()
         {
@@ -289,7 +291,12 @@ public sealed class CampaignProcessorTests
         var awardsBefore = AwardSummary();
         var firstRideXp = awardsBefore.Single(a => a.Item1 == 7 && a.Item2 == StatKey.End).Item3;
 
+        var raceDay = _campaignRepository.Campaign.EndDate;
+        _campaignRepository.Campaign.EndDate = new DateOnly(2100, 1, 1);
+
         await ChangePrediction(100m);
+
+        _campaignRepository.Campaign.EndDate = raceDay;
 
         _stravaActivityRepository.Activities.Add(Activity(8, "Same long ride", "Ride", 300 * 60, 0m, new DateTime(2026, 1, 10, 7, 0, 0, DateTimeKind.Utc)));
 
