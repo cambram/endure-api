@@ -24,6 +24,8 @@ public sealed class ProcessCampaignCommand : IRequest<ProcessCampaignDto>
 
 internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCampaignCommand, ProcessCampaignDto>
 {
+    private static readonly StatKey Vrt = new StatKey("Vrt");
+
     private readonly CorruptionInputsLoader _corruptionInputsLoader;
     private readonly IActivityGameDataRepository _activityGameDataRepository;
     private readonly IXpAwardRepository _xpAwardRepository;
@@ -82,17 +84,17 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
                 if (classification.FeedsEnd)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, StatKey.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
 
                 if (classification.FeedsVrt)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, corruptionMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
 
                 if (classification.FeedsStr)
                 {
-                    awards.Add(ActivityAward(campaign, activity, Stat.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, StatKey.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
                 }
             }
 
@@ -135,7 +137,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return processCampaignDto;
     }
 
-    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, Stat stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, XpConfig xpConfig)
+    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatKey stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, XpConfig xpConfig)
     {
         var classMultiplier = 1.00m;
 
@@ -165,7 +167,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         {
             CampaignId = campaign.Id,
             ActivityId = null,
-            Stat = Stat.Con,
+            Stat = StatKey.Con,
             Source = XpSource.ConWeek,
             AwardDate = week.StartDate,
             Xp = xpConfig.ConXpPerWeek * Math.Min(streak, xpConfig.ConStreakCap)
@@ -180,7 +182,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         {
             CampaignId = campaign.Id,
             ActivityId = null,
-            Stat = Stat.Wis,
+            Stat = StatKey.Wis,
             Source = XpSource.RestDay,
             AwardDate = restDay,
             Xp = xpConfig.WisXpPerRestDay
@@ -195,7 +197,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         {
             CampaignId = campaign.Id,
             ActivityId = null,
-            Stat = Stat.Wis,
+            Stat = StatKey.Wis,
             Source = XpSource.TaperWeek,
             AwardDate = week.StartDate,
             Xp = xpConfig.WisXpPerTaperWeek
@@ -210,7 +212,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         {
             CampaignId = campaign.Id,
             ActivityId = null,
-            Stat = Stat.Wis,
+            Stat = StatKey.Wis,
             Source = XpSource.RecoveryDay,
             AwardDate = recoveryDay,
             Xp = xpConfig.WisXpPerRecoveryDay
@@ -219,16 +221,16 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return xpAward;
     }
 
-    private static Stat BonusStat(CharacterClass characterClass)
+    private static StatKey BonusStat(CharacterClass characterClass)
     {
         switch (characterClass)
         {
             case CharacterClass.MountainGoat:
-                return Stat.Vrt;
+                return Vrt;
             case CharacterClass.IronWarden:
-                return Stat.Str;
+                return StatKey.Str;
             default:
-                return Stat.End;
+                return StatKey.End;
         }
     }
 }

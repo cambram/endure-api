@@ -56,17 +56,17 @@ public sealed class CampaignProcessorTests
     {
         var firstRun = await Handler(new QueuedDiceRoller(20, 7, 1)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
-        (long?, Stat, int)[] expectedAwards =
+        (long?, StatKey, int)[] expectedAwards =
         [
-            (1, Stat.End, 80),
-            (1, Stat.Vrt, 55),
-            (2, Stat.End, 50),
-            (2, Stat.Vrt, 13),
-            (3, Stat.Str, 48),
-            (null, Stat.Wis, 10),
-            (null, Stat.Con, 50),
-            (null, Stat.Wis, 25),
-            (null, Stat.Wis, 25)
+            (1, StatKey.End, 80),
+            (1, new StatKey("Vrt"), 55),
+            (2, StatKey.End, 50),
+            (2, new StatKey("Vrt"), 13),
+            (3, StatKey.Str, 48),
+            (null, StatKey.Wis, 10),
+            (null, StatKey.Con, 50),
+            (null, StatKey.Wis, 25),
+            (null, StatKey.Wis, 25)
         ];
 
         Assert.Equal(9, firstRun.AwardsInserted);
@@ -103,7 +103,7 @@ public sealed class CampaignProcessorTests
         await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 2 * (int)id).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         var conAwards = _xpAwardRepository.Awards
-            .Where(a => a.Source == XpSource.ConWeek && a.Stat == Stat.Con)
+            .Where(a => a.Source == XpSource.ConWeek && a.Stat == StatKey.Con)
             .Select(a => (a.AwardDate, a.Xp))
             .ToArray();
 
@@ -133,7 +133,7 @@ public sealed class CampaignProcessorTests
         await Handler(new QueuedDiceRoller(10, 10)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         var wisAwards = _xpAwardRepository.Awards
-            .Where(a => a.Source == XpSource.RestDay && a.Stat == Stat.Wis)
+            .Where(a => a.Source == XpSource.RestDay && a.Stat == StatKey.Wis)
             .Select(a => (a.AwardDate, a.Xp))
             .ToArray();
 
@@ -159,10 +159,10 @@ public sealed class CampaignProcessorTests
             .Select(a => (a.Stat, a.AwardDate, a.Xp))
             .ToArray();
 
-        (Stat, DateOnly?, int)[] expectedRecoveryAwards =
+        (StatKey, DateOnly?, int)[] expectedRecoveryAwards =
         [
-            (Stat.Wis, new DateOnly(2026, 1, 7), 10),
-            (Stat.Wis, new DateOnly(2026, 1, 9), 10)
+            (StatKey.Wis, new DateOnly(2026, 1, 7), 10),
+            (StatKey.Wis, new DateOnly(2026, 1, 9), 10)
         ];
 
         Assert.Equal(expectedRecoveryAwards, recoveryAwards);
@@ -187,7 +187,7 @@ public sealed class CampaignProcessorTests
         await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 40).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         var enduranceXp = _xpAwardRepository.Awards
-            .Where(a => a.Source == XpSource.Activity && a.Stat == Stat.End)
+            .Where(a => a.Source == XpSource.Activity && a.Stat == StatKey.End)
             .ToDictionary(a => a.ActivityId!.Value, a => a.Xp);
 
         Assert.Equal(44, enduranceXp[7]);
@@ -207,7 +207,7 @@ public sealed class CampaignProcessorTests
         return new ProcessCampaignCommandHandler(corruptionInputsLoader, _activityGameDataRepository, _xpAwardRepository, diceRoller);
     }
 
-    private (long?, Stat, int)[] AwardSummary()
+    private (long?, StatKey, int)[] AwardSummary()
     {
         return _xpAwardRepository.Awards
             .Select(a => (a.ActivityId, a.Stat, a.Xp))

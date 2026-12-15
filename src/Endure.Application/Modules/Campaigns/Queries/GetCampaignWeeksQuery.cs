@@ -110,8 +110,8 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 RestDays = restDays,
                 Qualifies = weekSummary.Qualifies,
                 Streak = streak,
-                ConXp = weekAwards.Where(a => a.Stat == Stat.Con).Sum(a => a.Xp),
-                WisXp = weekAwards.Where(a => a.Stat == Stat.Wis).Sum(a => a.Xp),
+                ConXp = weekAwards.Where(a => a.Stat == StatKey.Con).Sum(a => a.Xp),
+                WisXp = weekAwards.Where(a => a.Stat == StatKey.Wis).Sum(a => a.Xp),
                 LoadRatio = loadRatio,
                 CorruptionGained = corruptionGained,
                 Taper = taperDto

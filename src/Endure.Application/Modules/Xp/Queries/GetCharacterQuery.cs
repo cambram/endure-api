@@ -46,7 +46,9 @@ internal sealed class GetCharacterQueryHandler : IRequestHandler<GetCharacterQue
 
         var statDtos = new List<CharacterStatDto>();
 
-        foreach (var stat in Enum.GetValues<Stat>())
+        StatKey[] stats = [StatKey.End, StatKey.Str, new StatKey("Vrt"), StatKey.Con, StatKey.Wis];
+
+        foreach (var stat in stats)
         {
             var totalXp = awards.Where(a => a.Stat == stat).Sum(a => a.Xp);
             var levelProgress = LevelCurve.LevelFor(totalXp, xpConfig);

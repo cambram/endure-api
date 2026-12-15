@@ -8,7 +8,7 @@ public class XpAward : BaseEntity
 
     public long CampaignId { get; set; }
     public long? ActivityId { get; set; }
-    public Stat Stat { get; set; }
+    public StatKey Stat { get; set; }
     public XpSource Source { get; set; }
     public DateOnly? AwardDate { get; set; }
     public int Xp { get; set; }
