@@ -231,7 +231,7 @@ public sealed class CampaignProcessorTests
         return activity;
     }
 
-    private sealed class QueuedDiceRoller : IDiceRoller
+    internal sealed class QueuedDiceRoller : IDiceRoller
     {
         private readonly Queue<int> _rolls;
 
@@ -246,7 +246,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeRecoveryLogRepository : IRecoveryLogRepository
+    internal sealed class FakeRecoveryLogRepository : IRecoveryLogRepository
     {
         public List<RecoveryLog> Logs { get; } = [];
 
@@ -279,7 +279,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeXpConfigRepository : IXpConfigRepository
+    internal sealed class FakeXpConfigRepository : IXpConfigRepository
     {
         public Task<XpConfig> GetAsync(CancellationToken cancellationToken)
         {
@@ -287,7 +287,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeXpAwardRepository : IXpAwardRepository
+    internal sealed class FakeXpAwardRepository : IXpAwardRepository
     {
         public List<XpAward> Awards { get; } = [];
 
@@ -322,9 +322,10 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeActivityGameDataRepository : IActivityGameDataRepository
+    internal sealed class FakeActivityGameDataRepository : IActivityGameDataRepository
     {
         public Dictionary<long, int> Rolls { get; } = new();
+        public Dictionary<long, bool> RecoveryOverrides { get; } = new();
 
         public Task<int?> GetRollAsync(long activityId, CancellationToken cancellationToken)
         {
@@ -347,7 +348,9 @@ public sealed class CampaignProcessorTests
 
         public Task<IReadOnlyDictionary<long, bool>> GetRecoveryOverridesAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
         {
-            IReadOnlyDictionary<long, bool> recoveryOverrides = new Dictionary<long, bool>();
+            IReadOnlyDictionary<long, bool> recoveryOverrides = RecoveryOverrides
+                .Where(r => activityIds.Contains(r.Key))
+                .ToDictionary(r => r.Key, r => r.Value);
 
             return Task.FromResult(recoveryOverrides);
         }
@@ -365,7 +368,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeStravaActivityRepository : IStravaActivityRepository
+    internal sealed class FakeStravaActivityRepository : IStravaActivityRepository
     {
         public List<StravaActivity> Activities { get; } = [];
 
@@ -390,7 +393,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeCampaignRepository : ICampaignRepository
+    internal sealed class FakeCampaignRepository : ICampaignRepository
     {
         public Campaign? Campaign { get; set; }
 
@@ -435,7 +438,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeAppUserRepository : IAppUserRepository
+    internal sealed class FakeAppUserRepository : IAppUserRepository
     {
         public AppUser? AppUser { get; set; }
 

@@ -1,0 +1,25 @@
+{
+  "raceName": "Golden 50K",
+  "hp": 50,
+  "height": 3000,
+  "longRunTargetKm": 30.00,
+  "climbTargetM": 1800,
+  "longestRun": {
+    "activityId": 22,
+    "activityName": "Peak long run",
+    "startDateLocal": "2026-02-07T07:00:00Z",
+    "distanceKm": 32
+  },
+  "biggestClimbDay": {
+    "date": "2026-01-24",
+    "climbM": 1100,
+    "activityId": 13,
+    "activityName": "Long trail run",
+    "activityClimbM": 1100
+  },
+  "distance": 1,
+  "climb": 0.6111111111111111111111111111,
+  "consistency": 1,
+  "buff": 5,
+  "score": 92
+}

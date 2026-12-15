@@ -1,0 +1,39 @@
+{
+  "stats": [
+    {
+      "stat": "End",
+      "totalXp": 2793,
+      "level": 5,
+      "xpIntoLevel": 1090,
+      "xpForNextLevel": 1118
+    },
+    {
+      "stat": "Str",
+      "totalXp": 234,
+      "level": 2,
+      "xpIntoLevel": 134,
+      "xpForNextLevel": 283
+    },
+    {
+      "stat": "Vrt",
+      "totalXp": 661,
+      "level": 3,
+      "xpIntoLevel": 278,
+      "xpForNextLevel": 520
+    },
+    {
+      "stat": "Con",
+      "totalXp": 1200,
+      "level": 4,
+      "xpIntoLevel": 297,
+      "xpForNextLevel": 800
+    },
+    {
+      "stat": "Wis",
+      "totalXp": 590,
+      "level": 3,
+      "xpIntoLevel": 207,
+      "xpForNextLevel": 520
+    }
+  ]
+}

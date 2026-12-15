@@ -1,0 +1,222 @@
+[
+  {
+    "number": 1,
+    "startDate": "2026-01-05",
+    "endDate": "2026-01-11",
+    "isComplete": true,
+    "sessions": 4,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 14100,
+    "restDays": [
+      "2026-01-06",
+      "2026-01-08",
+      "2026-01-10"
+    ],
+    "qualifies": true,
+    "streak": 1,
+    "conXp": 50,
+    "wisXp": 50,
+    "loadRatio": null,
+    "corruptionGained": 0,
+    "taper": null
+  },
+  {
+    "number": 2,
+    "startDate": "2026-01-12",
+    "endDate": "2026-01-18",
+    "isComplete": true,
+    "sessions": 3,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 9600,
+    "restDays": [
+      "2026-01-12",
+      "2026-01-14",
+      "2026-01-16",
+      "2026-01-18"
+    ],
+    "qualifies": true,
+    "streak": 2,
+    "conXp": 100,
+    "wisXp": 50,
+    "loadRatio": 0.6808510638297872340425531915,
+    "corruptionGained": 0,
+    "taper": null
+  },
+  {
+    "number": 3,
+    "startDate": "2026-01-19",
+    "endDate": "2026-01-25",
+    "isComplete": true,
+    "sessions": 3,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 13500,
+    "restDays": [
+      "2026-01-19",
+      "2026-01-22",
+      "2026-01-23",
+      "2026-01-25"
+    ],
+    "qualifies": true,
+    "streak": 3,
+    "conXp": 150,
+    "wisXp": 70,
+    "loadRatio": 1.1392405063291139240506329114,
+    "corruptionGained": 4,
+    "taper": null
+  },
+  {
+    "number": 4,
+    "startDate": "2026-01-26",
+    "endDate": "2026-02-01",
+    "isComplete": true,
+    "sessions": 2,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 5700,
+    "restDays": [
+      "2026-01-26",
+      "2026-01-27",
+      "2026-01-29",
+      "2026-01-30",
+      "2026-02-01"
+    ],
+    "qualifies": false,
+    "streak": 0,
+    "conXp": 0,
+    "wisXp": 60,
+    "loadRatio": 0.4596774193548387096774193548,
+    "corruptionGained": 0,
+    "taper": null
+  },
+  {
+    "number": 5,
+    "startDate": "2026-02-02",
+    "endDate": "2026-02-08",
+    "isComplete": true,
+    "sessions": 6,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 61200,
+    "restDays": [
+      "2026-02-06"
+    ],
+    "qualifies": true,
+    "streak": 1,
+    "conXp": 50,
+    "wisXp": 25,
+    "loadRatio": 5.7062937062937062937062937063,
+    "corruptionGained": 461,
+    "taper": null
+  },
+  {
+    "number": 6,
+    "startDate": "2026-02-09",
+    "endDate": "2026-02-15",
+    "isComplete": true,
+    "sessions": 4,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 12300,
+    "restDays": [
+      "2026-02-10",
+      "2026-02-12",
+      "2026-02-15"
+    ],
+    "qualifies": true,
+    "streak": 2,
+    "conXp": 100,
+    "wisXp": 60,
+    "loadRatio": 0.5466666666666666666666666667,
+    "corruptionGained": 0,
+    "taper": null
+  },
+  {
+    "number": 7,
+    "startDate": "2026-02-16",
+    "endDate": "2026-02-22",
+    "isComplete": true,
+    "sessions": 5,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 18300,
+    "restDays": [
+      "2026-02-17",
+      "2026-02-19"
+    ],
+    "qualifies": true,
+    "streak": 3,
+    "conXp": 150,
+    "wisXp": 50,
+    "loadRatio": 0.7896440129449838187702265372,
+    "corruptionGained": 0,
+    "taper": null
+  },
+  {
+    "number": 8,
+    "startDate": "2026-02-23",
+    "endDate": "2026-03-01",
+    "isComplete": true,
+    "sessions": 4,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 11700,
+    "restDays": [
+      "2026-02-23",
+      "2026-02-25",
+      "2026-02-27"
+    ],
+    "qualifies": true,
+    "streak": 4,
+    "conXp": 200,
+    "wisXp": 50,
+    "loadRatio": 0.48,
+    "corruptionGained": 0,
+    "taper": null
+  },
+  {
+    "number": 9,
+    "startDate": "2026-03-02",
+    "endDate": "2026-03-08",
+    "isComplete": true,
+    "sessions": 3,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 6000,
+    "restDays": [
+      "2026-03-02",
+      "2026-03-04",
+      "2026-03-06",
+      "2026-03-08"
+    ],
+    "qualifies": true,
+    "streak": 5,
+    "conXp": 200,
+    "wisXp": 150,
+    "loadRatio": 0.2318840579710144927536231884,
+    "corruptionGained": 0,
+    "taper": {
+      "maxLoadRatio": 0.70,
+      "limitSeconds": 18112,
+      "minRestDays": 2,
+      "kept": true
+    }
+  },
+  {
+    "number": 10,
+    "startDate": "2026-03-09",
+    "endDate": "2026-03-15",
+    "isComplete": true,
+    "sessions": 6,
+    "sessionsToQualify": 3,
+    "trainingLoadSeconds": 7200,
+    "restDays": [
+      "2026-03-15"
+    ],
+    "qualifies": true,
+    "streak": 6,
+    "conXp": 200,
+    "wisXp": 25,
+    "loadRatio": 0.5962732919254658385093167702,
+    "corruptionGained": 0,
+    "taper": {
+      "maxLoadRatio": 0.70,
+      "limitSeconds": 18112,
+      "minRestDays": 2,
+      "kept": false
+    }
+  }
+]
