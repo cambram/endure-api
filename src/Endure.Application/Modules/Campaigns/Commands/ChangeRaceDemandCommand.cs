@@ -65,6 +65,7 @@ internal sealed class ChangeRaceDemandCommandHandler : IRequestHandler<ChangeRac
             throw new ValidationException($"The race {demand.Label.ToLowerInvariant()} must be between {demand.Min} and {demand.Max} {demand.Unit}.");
         }
 
+        // ASSUMPTION(M9-6): a finished campaign can still spend a token and change a prediction (the web hides the panel but the API allows it). Review: confirm, or reject finished campaigns with 409/400.
         var wasSpent = await _campaignRepository.TrySpendPredictionTokenAsync(campaign, demand.Key, value, cancellationToken);
 
         if (!wasSpent)
