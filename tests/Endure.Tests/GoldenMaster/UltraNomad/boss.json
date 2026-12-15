@@ -1,25 +1,58 @@
 {
   "raceName": "Golden 50K",
-  "hp": 50,
-  "height": 3000,
-  "longRunTargetKm": 30.00,
-  "climbTargetM": 1800,
-  "longestRun": {
-    "activityId": 22,
-    "activityName": "Peak long run",
-    "startDateLocal": "2026-02-07T07:00:00Z",
-    "distanceKm": 32
-  },
-  "biggestClimbDay": {
-    "date": "2026-01-24",
-    "climbM": 1100,
-    "activityId": 13,
-    "activityName": "Long trail run",
-    "activityClimbM": 1100
-  },
-  "distance": 1,
-  "climb": 0.6111111111111111111111111111,
-  "consistency": 1,
+  "demands": [
+    {
+      "key": "DistanceKm",
+      "label": "Distance",
+      "unit": "km",
+      "value": 50
+    },
+    {
+      "key": "ElevationGainM",
+      "label": "Elevation gain",
+      "unit": "m",
+      "value": 3000
+    }
+  ],
+  "readinessParts": [
+    {
+      "key": "Distance",
+      "label": "Longest run",
+      "unit": "km",
+      "value": 1,
+      "best": 32,
+      "target": 30.00,
+      "bestBy": {
+        "date": "2026-02-07",
+        "activityId": 22,
+        "activityName": "Peak long run",
+        "activityValue": 32
+      }
+    },
+    {
+      "key": "Climb",
+      "label": "Biggest climb day",
+      "unit": "m",
+      "value": 0.6111111111111111111111111111,
+      "best": 1100,
+      "target": 1800,
+      "bestBy": {
+        "date": "2026-01-24",
+        "activityId": 13,
+        "activityName": "Long trail run",
+        "activityValue": 1100
+      }
+    },
+    {
+      "key": "Consistency",
+      "label": "Consistency",
+      "unit": "weeks",
+      "value": 1,
+      "best": 4,
+      "target": 4,
+      "bestBy": null
+    }
+  ],
   "buff": 5,
   "score": 92
 }
