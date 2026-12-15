@@ -21,4 +21,6 @@ public sealed record CampaignWeekDto
     public required TaperWeekDto? Taper { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public required IReadOnlyList<WeekIndicatorDto>? Indicators { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public required IReadOnlyList<WeekSpikeDto>? LongRunSpikes { get; init; }
 }

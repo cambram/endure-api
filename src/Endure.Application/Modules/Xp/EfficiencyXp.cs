@@ -10,6 +10,10 @@ internal sealed record EfficiencyEarning
     public required StatKey Stat { get; init; }
     public required int PaceXp { get; init; }
     public required int HeartRateXp { get; init; }
+    public required decimal SpeedMps { get; init; }
+    public required decimal BaselineSpeedMps { get; init; }
+    public required decimal? HeartRate { get; init; }
+    public required decimal? BaselineHeartRate { get; init; }
 }
 
 internal static class EfficiencyXp
@@ -62,12 +66,17 @@ internal static class EfficiencyXp
             var speed = Speed(run);
             var paceXp = Math.Max(0, Round((speed / baselineSpeed - 1m) * xpRule.Rate));
             var heartRateXp = 0;
+            decimal? baselineHeartRate = null;
             var earlierHeartRateRuns = runsWithHeartRate.Where(r => r.StartDate < run.StartDate || (r.StartDate == run.StartDate && r.Id < run.Id)).ToList();
 
-            if (HasHeartRate(run) && speed >= baselineSpeed && earlierHeartRateRuns.Count >= BaselineRuns)
+            if (HasHeartRate(run) && earlierHeartRateRuns.Count >= BaselineRuns)
             {
-                var baselineHeartRate = Median(earlierHeartRateRuns.Take(BaselineRuns).Select(r => r.AverageHeartrate!.Value));
-                heartRateXp = Math.Max(0, Round((baselineHeartRate / run.AverageHeartrate!.Value - 1m) * xpRule.Rate));
+                baselineHeartRate = Median(earlierHeartRateRuns.Take(BaselineRuns).Select(r => r.AverageHeartrate!.Value));
+            }
+
+            if (baselineHeartRate is not null && speed >= baselineSpeed)
+            {
+                heartRateXp = Math.Max(0, Round((baselineHeartRate.Value / run.AverageHeartrate!.Value - 1m) * xpRule.Rate));
             }
 
             if (paceXp + heartRateXp > 0)
@@ -77,7 +86,11 @@ internal static class EfficiencyXp
                     ActivityId = run.Id,
                     Stat = new StatKey(xpRule.Stat),
                     PaceXp = paceXp,
-                    HeartRateXp = heartRateXp
+                    HeartRateXp = heartRateXp,
+                    SpeedMps = speed,
+                    BaselineSpeedMps = baselineSpeed,
+                    HeartRate = run.AverageHeartrate,
+                    BaselineHeartRate = baselineHeartRate
                 };
 
                 earnings.Add(efficiencyEarning);

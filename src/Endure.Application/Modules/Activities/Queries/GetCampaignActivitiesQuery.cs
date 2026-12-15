@@ -80,6 +80,7 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
         var recoveryOverrides = await _activityGameDataRepository.GetRecoveryOverridesAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
         var rolls = await _activityGameDataRepository.GetRollsAsync(activities.Select(a => a.Id).ToList(), cancellationToken);
 
+        var efficiencyEarnings = EfficiencyXp.Compute(activities, contentPack, xpConfig, recoveryOverrides);
         var activityDtos = new List<StravaActivityDto>();
 
         foreach (var activity in activities)
@@ -116,13 +117,24 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
                     uncappedXp = ActivityCaps.UncappedXp(award.Xp, earning, campaign, contentPack, isRaceDay);
                 }
 
+                EfficiencyEarning? efficiency = null;
+
+                if (award.PaceXp is not null)
+                {
+                    efficiency = efficiencyEarnings[activity.Id].FirstOrDefault(e => e.Stat == award.Stat);
+                }
+
                 var awardDto = new ActivityXpDto
                 {
                     Stat = award.Stat,
                     Xp = award.Xp,
                     UncappedXp = uncappedXp,
                     PaceXp = award.PaceXp,
-                    HeartRateXp = award.HeartRateXp
+                    HeartRateXp = award.HeartRateXp,
+                    SpeedMps = efficiency?.SpeedMps,
+                    BaselineSpeedMps = efficiency?.BaselineSpeedMps,
+                    HeartRate = efficiency?.HeartRate,
+                    BaselineHeartRate = efficiency?.BaselineHeartRate
                 };
 
                 awardDtos.Add(awardDto);

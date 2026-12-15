@@ -64,6 +64,14 @@
         "bandHigh": 0.50,
         "balanced": false
       }
+    ],
+    "longRunSpikes": [
+      {
+        "date": "2026-01-15",
+        "measure": "MovingMinutes",
+        "ratio": 1.1666666666666666666666666667,
+        "corruptionGained": 2
+      }
     ]
   },
   {
@@ -97,6 +105,14 @@
         "bandLow": 0.30,
         "bandHigh": 0.50,
         "balanced": false
+      }
+    ],
+    "longRunSpikes": [
+      {
+        "date": "2026-01-24",
+        "measure": "MovingMinutes",
+        "ratio": 1.7142857142857142857142857143,
+        "corruptionGained": 56
       }
     ]
   },
@@ -163,6 +179,14 @@
         "bandLow": 0.30,
         "bandHigh": 0.50,
         "balanced": true
+      }
+    ],
+    "longRunSpikes": [
+      {
+        "date": "2026-02-07",
+        "measure": "MovingMinutes",
+        "ratio": 2.5,
+        "corruptionGained": 135
       }
     ]
   },

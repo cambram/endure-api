@@ -106,6 +106,28 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 indicators = indicatorDtos;
             }
 
+            var spikeDtos = new List<WeekSpikeDto>();
+
+            foreach (var corruptionDay in corruptionWalk.Days.Where(d => week.StartDate <= d.Date && d.Date <= week.EndDate && d.LongRunSpike is not null))
+            {
+                var spikeDto = new WeekSpikeDto
+                {
+                    Date = corruptionDay.Date,
+                    Measure = corruptionDay.LongRunSpike!.Measure.ToString(),
+                    Ratio = corruptionDay.LongRunSpike.Ratio,
+                    CorruptionGained = corruptionDay.LongRunSpike.CorruptionGained
+                };
+
+                spikeDtos.Add(spikeDto);
+            }
+
+            IReadOnlyList<WeekSpikeDto>? longRunSpikes = null;
+
+            if (spikeDtos.Count > 0)
+            {
+                longRunSpikes = spikeDtos;
+            }
+
             var weekDto = new CampaignWeekDto
             {
                 Number = week.Number,
@@ -123,7 +145,8 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 LoadRatio = loadRatio,
                 CorruptionGained = corruptionGained,
                 Taper = taperDto,
-                Indicators = indicators
+                Indicators = indicators,
+                LongRunSpikes = longRunSpikes
             };
 
             weekDtos.Add(weekDto);
