@@ -6,10 +6,10 @@
       "name": "Endurance",
       "abbreviation": "END",
       "description": "Aerobic training volume and time spent training.",
-      "totalXp": 2927,
-      "level": 64,
-      "xpIntoLevel": 52,
-      "xpForNextLevel": 128
+      "totalXp": 2807,
+      "level": 63,
+      "xpIntoLevel": 56,
+      "xpForNextLevel": 124
     },
     {
       "stat": "Str",

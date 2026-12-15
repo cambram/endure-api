@@ -23,10 +23,12 @@ public static class TrailRunningPack
             new DerivedRaceMeasure
             {
                 Key = "EstimatedRaceMinutes",
+                Unit = "min",
                 Terms =
                 [
-                    new DerivedRaceTerm { Demand = "DistanceKm", PerUnit = 6m },
-                    new DerivedRaceTerm { Demand = "ElevationGainM", PerUnit = 0.06m }
+                    new DerivedRaceTerm { Demand = "DistanceKm", PerUnit = 4.5m },
+                    new DerivedRaceTerm { Demand = "ElevationGainM", PerUnit = 0.045m },
+                    new DerivedRaceTerm { Demand = "PredictedRaceTimeMin", PerUnit = 0.25m }
                 ]
             }
         ],
@@ -109,7 +111,7 @@ public static class TrailRunningPack
             new TargetBracketTable
             {
                 Demand = "DistanceKm",
-                AppliesTo = ["DistanceKm", "ElevationGainM"],
+                AppliesTo = ["DistanceKm", "ElevationGainM", "EstimatedRaceMinutes"],
                 Brackets =
                 [
                     new TargetBracket { OverValue = 0m, TargetShare = 1.00m },
@@ -152,9 +154,41 @@ public static class TrailRunningPack
                 Kind = ReadinessPartKind.Consistency,
                 SportTypes = [],
                 TargetMultiplier = 1m
+            },
+            new ReadinessPart
+            {
+                Key = "Time",
+                Description = "Your longest single run's moving time against the time-on-feet target.",
+                Label = "Time on feet",
+                Kind = ReadinessPartKind.LongestSingle,
+                SportTypes = RunningSportTypes,
+                Measure = Measure.MovingMinutes,
+                TargetSource = "EstimatedRaceMinutes",
+                TargetMultiplier = 1m
             }
         ],
-        WeeklyIndicators = [],
-        CorruptionRules = []
+        WeeklyIndicators =
+        [
+            new WeeklyIndicator
+            {
+                Kind = WeeklyIndicatorKind.LongSessionShare,
+                SportTypes = RunningSportTypes,
+                Measure = Measure.DistanceKm,
+                MinSessions = 3,
+                BandLow = 0.30m,
+                BandHigh = 0.50m
+            }
+        ],
+        CorruptionRules =
+        [
+            new CorruptionRule
+            {
+                Kind = CorruptionRuleKind.LongRunSpike,
+                SportTypes = RunningSportTypes,
+                Measure = Measure.MovingMinutes,
+                MaxGrowth = 0.15m,
+                LookbackDays = 30
+            }
+        ]
     };
 }

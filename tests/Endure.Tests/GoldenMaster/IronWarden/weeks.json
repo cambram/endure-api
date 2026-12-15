@@ -18,7 +18,19 @@
     "wisXp": 120,
     "loadRatio": null,
     "corruptionGained": 0,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 2,
+        "minSessions": 3,
+        "share": null,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": false
+      }
+    ]
   },
   {
     "number": 2,
@@ -40,7 +52,19 @@
     "wisXp": 120,
     "loadRatio": 0.6808510638297872340425531915,
     "corruptionGained": 0,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 2,
+        "minSessions": 3,
+        "share": null,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": false
+      }
+    ]
   },
   {
     "number": 3,
@@ -62,7 +86,19 @@
     "wisXp": 170,
     "loadRatio": 1.1392405063291139240506329114,
     "corruptionGained": 4,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 3,
+        "minSessions": 3,
+        "share": 0.6875,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": false
+      }
+    ]
   },
   {
     "number": 4,
@@ -85,7 +121,19 @@
     "wisXp": 145,
     "loadRatio": 0.4596774193548387096774193548,
     "corruptionGained": 0,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 2,
+        "minSessions": 3,
+        "share": null,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": false
+      }
+    ]
   },
   {
     "number": 5,
@@ -104,7 +152,19 @@
     "wisXp": 60,
     "loadRatio": 5.7062937062937062937062937063,
     "corruptionGained": 461,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 4,
+        "minSessions": 3,
+        "share": 0.4,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": true
+      }
+    ]
   },
   {
     "number": 6,
@@ -125,7 +185,19 @@
     "wisXp": 145,
     "loadRatio": 0.5466666666666666666666666667,
     "corruptionGained": 0,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 3,
+        "minSessions": 3,
+        "share": 0.3846153846153846153846153846,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": true
+      }
+    ]
   },
   {
     "number": 7,
@@ -145,7 +217,19 @@
     "wisXp": 120,
     "loadRatio": 0.7896440129449838187702265372,
     "corruptionGained": 0,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 3,
+        "minSessions": 3,
+        "share": 0.5357142857142857142857142857,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": false
+      }
+    ]
   },
   {
     "number": 8,
@@ -166,7 +250,19 @@
     "wisXp": 120,
     "loadRatio": 0.48,
     "corruptionGained": 0,
-    "taper": null
+    "taper": null,
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 4,
+        "minSessions": 3,
+        "share": 0.3125,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": true
+      }
+    ]
   },
   {
     "number": 9,
@@ -193,7 +289,19 @@
       "limitSeconds": 18112,
       "minRestDays": 2,
       "kept": true
-    }
+    },
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 3,
+        "minSessions": 3,
+        "share": 0.375,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": true
+      }
+    ]
   },
   {
     "number": 10,
@@ -215,6 +323,18 @@
       "limitSeconds": 18112,
       "minRestDays": 2,
       "kept": false
-    }
+    },
+    "indicators": [
+      {
+        "kind": "LongSessionShare",
+        "measure": "DistanceKm",
+        "sessions": 7,
+        "minSessions": 3,
+        "share": 0.7352941176470588235294117647,
+        "bandLow": 0.30,
+        "bandHigh": 0.50,
+        "balanced": false
+      }
+    ]
   }
 ]

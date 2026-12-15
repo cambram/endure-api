@@ -12,6 +12,12 @@
       "label": "Elevation gain",
       "unit": "m",
       "value": 3000
+    },
+    {
+      "key": "PredictedRaceTimeMin",
+      "label": "Predicted race time",
+      "unit": "min",
+      "value": 480
     }
   ],
   "readinessParts": [
@@ -54,6 +60,21 @@
       "best": 4,
       "target": 4,
       "bestBy": null
+    },
+    {
+      "key": "Time",
+      "label": "Time on feet",
+      "description": "Your longest single run\u0027s moving time against the time-on-feet target.",
+      "unit": "min",
+      "value": 1,
+      "best": 330,
+      "target": 288,
+      "bestBy": {
+        "date": "2026-03-15",
+        "activityId": 47,
+        "activityName": "Race day",
+        "activityValue": 330
+      }
     }
   ],
   "buff": 5,

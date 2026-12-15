@@ -62,6 +62,17 @@ public sealed class LongRunSpikeTests
     }
 
     [Fact]
+    public void TheTrailRunningPackAdds42ForARunThatIs157PercentLongerInTime()
+    {
+        var days = WalkPack(TrailRunningPack.Pack, [], Run(Start, 20m, 100), Run(Start.AddDays(10), 20m, 157));
+
+        var spike = days.Single(d => d.Date == Start.AddDays(10)).LongRunSpike!;
+
+        Assert.Equal(42, spike.CorruptionGained);
+        Assert.Equal(Measure.MovingMinutes, spike.Measure);
+    }
+
+    [Fact]
     public void ALeadInRunCountsAsHistory()
     {
         var leadIn = Run(Start.AddDays(-10), 20m, 120);
@@ -120,6 +131,12 @@ public sealed class LongRunSpikeTests
             LookbackDays = 30
         };
         var pack = TrailRunningPack.Pack with { CorruptionRules = [rule] };
+
+        return WalkPack(pack, leadIn, runs);
+    }
+
+    private static List<CorruptionDay> WalkPack(ContentPack pack, (DateOnly Day, StravaActivity Activity)[] leadIn, params (DateOnly Day, StravaActivity Activity)[] runs)
+    {
         var weeks = CampaignCalendar.Weeks(Start, End);
         var activitiesByDay = runs.ToLookup(r => r.Day, r => r.Activity);
         var lookbackByDay = leadIn.Concat(runs).ToLookup(r => r.Day, r => r.Activity);

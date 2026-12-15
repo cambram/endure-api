@@ -22,6 +22,12 @@
       "label": "Elevation gain",
       "unit": "m",
       "value": 3000
+    },
+    {
+      "key": "PredictedRaceTimeMin",
+      "label": "Predicted race time",
+      "unit": "min",
+      "value": 480
     }
   ],
   "targets": [
@@ -36,6 +42,12 @@
       "label": "Biggest climb day",
       "unit": "m",
       "value": 1800
+    },
+    {
+      "key": "Time",
+      "label": "Time on feet",
+      "unit": "min",
+      "value": 288
     }
   ],
   "startDate": "2026-01-05",

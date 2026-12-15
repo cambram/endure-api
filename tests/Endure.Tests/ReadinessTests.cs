@@ -11,7 +11,8 @@ public sealed class ReadinessTests
     private static readonly IReadOnlyList<CampaignTargetDto> HundredKmTargets =
     [
         new CampaignTargetDto { Key = "Distance", Label = "Longest run", Unit = "km", Value = 45m },
-        new CampaignTargetDto { Key = "Climb", Label = "Biggest climb day", Unit = "m", Value = 2700m }
+        new CampaignTargetDto { Key = "Climb", Label = "Biggest climb day", Unit = "m", Value = 2700m },
+        new CampaignTargetDto { Key = "Time", Label = "Time on feet", Unit = "min", Value = 270m }
     ];
 
     [Fact]
@@ -54,7 +55,7 @@ public sealed class ReadinessTests
         var score = Readiness.Calculate([Run(1, 45000m, 2700m)], Weeks(), [], 0, TrailRunningPack.Pack, HundredKmTargets);
 
         Assert.Equal(0m, Part(score, "Consistency"));
-        Assert.Equal(67, score.Score);
+        Assert.Equal(75, score.Score);
     }
 
     [Fact]
@@ -115,6 +116,19 @@ public sealed class ReadinessTests
         Assert.Equal(without.Parts.Select(p => p.Value), with.Parts.Select(p => p.Value));
     }
 
+    [Fact]
+    public void A274MinuteRunAgainstTheUtctTimeOnFeetTargetScoresPoint88()
+    {
+        var targets = new List<CampaignTargetDto> { new() { Key = "Time", Label = "Time on feet", Unit = "min", Value = 310m } };
+        var pack = TrailRunningPack.Pack with { ReadinessParts = [TrailRunningPack.Pack.ReadinessParts.Single(p => p.Key == "Time")] };
+        var clarens = new StravaActivity { SportType = "TrailRun", MovingTime = 274 * 60, StartDateLocal = new DateTime(2026, 3, 3, 8, 0, 0) };
+
+        var score = Readiness.Calculate([clarens], [], [], 0, pack, targets);
+
+        Assert.Equal(0.88m, Math.Round(Part(score, "Time"), 2));
+        Assert.Equal(274m, score.Parts.Single().Best);
+    }
+
     private static readonly ReadinessPart BiggestWeekPart = new()
     {
         Key = "Week",
@@ -154,6 +168,7 @@ public sealed class ReadinessTests
             SportType = sportType,
             Distance = distanceM,
             TotalElevationGain = climbM,
+            MovingTime = (int)(distanceM / 1000m * 360m),
             StartDateLocal = new DateTime(2026, 3, day, 8, 0, 0)
         };
 

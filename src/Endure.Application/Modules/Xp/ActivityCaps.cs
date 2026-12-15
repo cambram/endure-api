@@ -76,7 +76,7 @@ internal static class ActivityCaps
 
         if (derivedMeasure is not null)
         {
-            return derivedMeasure.Terms.Sum(t => campaign.RaceDemands[t.Demand] * t.PerUnit);
+            return CampaignRules.DerivedValue(derivedMeasure, campaign.RaceDemands);
         }
 
         var target = CampaignRules.TrainingTargets(campaign.RaceDemands, contentPack).FirstOrDefault(t => t.Key == source);

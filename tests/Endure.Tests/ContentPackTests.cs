@@ -45,11 +45,11 @@ public sealed class ContentPackTests
     }
 
     [Fact]
-    public void TrailRunningHasTheThreeReadinessParts()
+    public void TrailRunningHasTheFourReadinessParts()
     {
         var kinds = _trailRunning.ReadinessParts.Select(p => p.Kind).ToList();
 
-        Assert.Equal([ReadinessPartKind.LongestSingle, ReadinessPartKind.BiggestDay, ReadinessPartKind.Consistency], kinds);
+        Assert.Equal([ReadinessPartKind.LongestSingle, ReadinessPartKind.BiggestDay, ReadinessPartKind.Consistency, ReadinessPartKind.LongestSingle], kinds);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class ContentPackTests
     {
         foreach (var contentPack in Registry.All)
         {
-            var demandKeys = contentPack.RaceDemands.Select(d => d.Key).ToHashSet();
+            var demandKeys = contentPack.RaceDemands.Select(d => d.Key).Concat(contentPack.DerivedMeasures.Select(m => m.Key)).ToHashSet();
             var named = contentPack.ReadinessParts.Select(p => p.TargetSource)
                 .Concat(contentPack.TargetBrackets.SelectMany(t => t.AppliesTo.Append(t.Demand)))
                 .Concat([contentPack.ClassSuggestion?.Numerator, contentPack.ClassSuggestion?.Denominator])

@@ -41,7 +41,7 @@ public sealed class CampaignAccessTests
             AppUserId = OwnerId,
             RaceName = "Owner's race",
             ContentPackId = "trail-running",
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m, ["PredictedRaceTimeMin"] = 480m },
             Class = "MountainGoat",
             StartDate = Today,
             EndDate = Today.AddDays(90)

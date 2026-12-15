@@ -36,7 +36,7 @@ public sealed class LeadInTests
             Id = CampaignId,
             AppUserId = AppUserId,
             ContentPackId = "trail-running",
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m, ["PredictedRaceTimeMin"] = 480m },
             Class = "UltraNomad",
             StartDate = StartDate,
             EndDate = StartDate.AddDays(6)

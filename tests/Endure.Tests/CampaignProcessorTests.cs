@@ -39,7 +39,7 @@ public sealed class CampaignProcessorTests
             Id = CampaignId,
             AppUserId = AppUserId,
             ContentPackId = "trail-running",
-            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m, ["PredictedRaceTimeMin"] = 480m },
             Class = "UltraNomad",
             StartDate = new DateOnly(2026, 1, 5),
             EndDate = new DateOnly(2026, 1, 11)
@@ -280,20 +280,26 @@ public sealed class CampaignProcessorTests
     }
 
     [Fact]
-    public async Task AnAwardWrittenBeforeAPredictionChangeIsNotRecalculated()
+    public async Task AnAwardWrittenBeforeAPredictionChangeKeepsItsValueAndLaterAwardsUseTheNewCap()
     {
-        _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
-        _campaignRepository.Campaign.PredictionTokens = 1;
+        _campaignRepository.Campaign!.PredictionTokens = 1;
+        _stravaActivityRepository.Activities.Add(Activity(7, "Long ride", "Ride", 300 * 60, 0m, new DateTime(2026, 1, 9, 7, 0, 0, DateTimeKind.Utc)));
 
-        await Handler(new QueuedDiceRoller(20, 7, 1)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+        await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 20).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
         var awardsBefore = AwardSummary();
+        var firstRideXp = awardsBefore.Single(a => a.Item1 == 7 && a.Item2 == StatKey.End).Item3;
 
-        await ChangePrediction(300m);
+        await ChangePrediction(100m);
 
-        var rerun = await Handler(new QueuedDiceRoller()).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+        _stravaActivityRepository.Activities.Add(Activity(8, "Same long ride", "Ride", 300 * 60, 0m, new DateTime(2026, 1, 10, 7, 0, 0, DateTimeKind.Utc)));
 
-        Assert.Equal(0, rerun.AwardsInserted);
-        Assert.Equal(awardsBefore, AwardSummary());
+        var rerun = await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 20).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+        var awardsAfter = AwardSummary();
+        var secondRideXp = awardsAfter.Single(a => a.Item1 == 8 && a.Item2 == StatKey.End).Item3;
+
+        Assert.True(rerun.AwardsInserted > 0);
+        Assert.Equal(awardsBefore.Where(a => a.Item1 is not null), awardsAfter.Where(a => a.Item1 is not null && a.Item1 != 8));
+        Assert.True(secondRideXp < firstRideXp, $"{secondRideXp} should be below {firstRideXp}");
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)

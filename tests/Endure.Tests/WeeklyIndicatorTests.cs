@@ -80,7 +80,7 @@ public sealed class WeeklyIndicatorTests
     [Fact]
     public void ThePackWithoutIndicatorsReturnsNone()
     {
-        var indicators = WeeklyIndicators.Build(Week, Array.Empty<StravaActivity>().ToLookup(a => DateOnly.FromDateTime(a.StartDateLocal)), TrailRunningPack.Pack);
+        var indicators = WeeklyIndicators.Build(Week, Array.Empty<StravaActivity>().ToLookup(a => DateOnly.FromDateTime(a.StartDateLocal)), TrailRunningPack.Pack with { WeeklyIndicators = [] });
 
         Assert.Empty(indicators);
     }
