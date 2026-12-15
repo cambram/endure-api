@@ -8,4 +8,5 @@ public sealed record XpRule
     public required Measure Measure { get; init; }
     public required decimal Rate { get; init; }
     public ActivityCap? ActivityCap { get; init; }
+    public IReadOnlyList<decimal> DistanceBandsKm { get; init; } = [];
 }

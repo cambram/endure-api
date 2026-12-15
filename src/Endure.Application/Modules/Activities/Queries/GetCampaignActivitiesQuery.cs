@@ -120,7 +120,9 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
                 {
                     Stat = award.Stat,
                     Xp = award.Xp,
-                    UncappedXp = uncappedXp
+                    UncappedXp = uncappedXp,
+                    PaceXp = award.PaceXp,
+                    HeartRateXp = award.HeartRateXp
                 };
 
                 awardDtos.Add(awardDto);

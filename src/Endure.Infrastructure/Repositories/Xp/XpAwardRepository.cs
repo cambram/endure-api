@@ -35,8 +35,8 @@ internal sealed class XpAwardRepository : IXpAwardRepository
 
             inserted += await _context.Database.ExecuteSqlAsync(
                 $"""
-                INSERT INTO "XpAwards" ("CampaignId", "ActivityId", "Stat", "Source", "AwardDate", "Xp", "CreatedAtUtc", "UpdatedAtUtc")
-                VALUES ({award.CampaignId}, {award.ActivityId}, {stat}, {source}, {award.AwardDate}, {award.Xp}, {now}, {now})
+                INSERT INTO "XpAwards" ("CampaignId", "ActivityId", "Stat", "Source", "AwardDate", "Xp", "PaceXp", "HeartRateXp", "CreatedAtUtc", "UpdatedAtUtc")
+                VALUES ({award.CampaignId}, {award.ActivityId}, {stat}, {source}, {award.AwardDate}, {award.Xp}, {award.PaceXp}, {award.HeartRateXp}, {now}, {now})
                 ON CONFLICT DO NOTHING
                 """,
                 cancellationToken);

@@ -57,6 +57,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         var weekSummaries = new List<WeekSummary>();
         var corruptionWalk = inputs.Walk();
         var awards = new List<XpAward>();
+        var efficiencyEarnings = EfficiencyXp.Compute(inputs.Activities, contentPack, xpConfig, recoveryOverrides);
 
         for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
         {
@@ -84,7 +85,13 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                 foreach (var earning in classification.Earnings)
                 {
                     var baseXp = ActivityCaps.CappedBaseXp(earning, campaign, contentPack, day == campaign.EndDate);
-                    awards.Add(ActivityAward(campaign, activity, earning.Stat, baseXp, diceMultiplier, corruptionMultiplier, contentPack));
+                    awards.Add(ActivityAward(campaign, activity, earning.Stat, baseXp, diceMultiplier, corruptionMultiplier, contentPack, null, null));
+                }
+
+                foreach (var efficiencyEarning in efficiencyEarnings[activity.Id])
+                {
+                    var efficiencyBaseXp = efficiencyEarning.PaceXp + efficiencyEarning.HeartRateXp;
+                    awards.Add(ActivityAward(campaign, activity, efficiencyEarning.Stat, efficiencyBaseXp, diceMultiplier, corruptionMultiplier, contentPack, efficiencyEarning.PaceXp, efficiencyEarning.HeartRateXp));
                 }
             }
 
@@ -127,7 +134,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return processCampaignDto;
     }
 
-    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatKey stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, ContentPack contentPack)
+    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatKey stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, ContentPack contentPack, int? paceXp, int? heartRateXp)
     {
         var classMultiplier = 1.00m;
         var classDefinition = contentPack.Classes.First(c => c.Key == campaign.Class);
@@ -146,7 +153,9 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             Stat = stat,
             Source = XpSource.Activity,
             AwardDate = null,
-            Xp = (int)xp
+            Xp = (int)xp,
+            PaceXp = paceXp,
+            HeartRateXp = heartRateXp
         };
 
         return xpAward;

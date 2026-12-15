@@ -336,6 +336,12 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("HeartRateXp")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PaceXp")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(32)
