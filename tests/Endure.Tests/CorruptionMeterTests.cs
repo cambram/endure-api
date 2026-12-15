@@ -1,4 +1,5 @@
 using Endure.Application.Modules.Campaigns;
+using Endure.Application.Modules.ContentPacks.Packs;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Infrastructure.Persistence.Configuration.Xp;
 
@@ -62,7 +63,7 @@ public sealed class CorruptionMeterTests
         var weeks = CampaignCalendar.Weeks(Start, End);
         var activitiesByDay = activities.ToLookup(a => a.Day, a => a.Activity);
 
-        var walk = CorruptionMeter.Walk(weeks, Start, End, Today, activitiesByDay, new HashSet<DateOnly>(), XpConfigConfiguration.CreateDefault(), new Dictionary<long, bool>());
+        var walk = CorruptionMeter.Walk(weeks, Start, End, Today, activitiesByDay, new HashSet<DateOnly>(), XpConfigConfiguration.CreateDefault(), TrailRunningPack.Pack, new Dictionary<long, bool>());
 
         return walk;
     }

@@ -57,7 +57,7 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 summarisedWeek = week with { EndDate = today };
             }
 
-            var weekSummary = WeekSummaries.Build(summarisedWeek, activitiesByDay, xpConfig, recoveryOverrides);
+            var weekSummary = WeekSummaries.Build(summarisedWeek, activitiesByDay, xpConfig, inputs.ContentPack, recoveryOverrides);
             var restDays = weekSummary.RestDays
                 .Where(d => d < today)
                 .ToList();

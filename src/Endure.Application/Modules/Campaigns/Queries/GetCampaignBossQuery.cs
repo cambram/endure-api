@@ -33,7 +33,7 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
 
         foreach (var week in inputs.Weeks.Where(w => CampaignCalendar.IsComplete(w, inputs.Today)))
         {
-            var weekSummary = WeekSummaries.Build(week, inputs.ActivitiesByDay, inputs.XpConfig, inputs.RecoveryOverrides);
+            var weekSummary = WeekSummaries.Build(week, inputs.ActivitiesByDay, inputs.XpConfig, inputs.ContentPack, inputs.RecoveryOverrides);
             completedWeekSummaries.Add(weekSummary);
         }
 

@@ -1,5 +1,6 @@
 using Endure.Application.Common.Contracts;
 using Endure.Application.Modules.Campaigns;
+using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Xp.Dtos;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Activities.Repositories;
@@ -24,8 +25,6 @@ public sealed class ProcessCampaignCommand : IRequest<ProcessCampaignDto>
 
 internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCampaignCommand, ProcessCampaignDto>
 {
-    private static readonly StatKey Vrt = new StatKey("Vrt");
-
     private readonly CorruptionInputsLoader _corruptionInputsLoader;
     private readonly IActivityGameDataRepository _activityGameDataRepository;
     private readonly IXpAwardRepository _xpAwardRepository;
@@ -48,6 +47,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         var inputs = await _corruptionInputsLoader.LoadAsync(command.AppUserId, command.CampaignId, cancellationToken);
         var campaign = inputs.Campaign;
         var xpConfig = inputs.XpConfig;
+        var contentPack = inputs.ContentPack;
         var today = inputs.Today;
         var lastDay = inputs.LastDay;
         var weeks = inputs.Weeks;
@@ -71,7 +71,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
             foreach (var activity in activitiesByDay[day])
             {
-                var classification = ActivityClassifier.Classify(activity, xpConfig, recoveryOverrides);
+                var classification = ActivityClassifier.Classify(activity, xpConfig, contentPack, recoveryOverrides);
 
                 if (!classification.IsSession)
                 {
@@ -80,21 +80,10 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
                 var d20Roll = await Dice.EnsureRollAsync(activity.Id, _activityGameDataRepository, _diceRoller, withAdvantage, cancellationToken);
                 var diceMultiplier = Dice.MultiplierFor(d20Roll, xpConfig);
-                var movingMinutes = activity.MovingTime / 60m;
 
-                if (classification.FeedsEnd)
+                foreach (var earning in classification.Earnings)
                 {
-                    awards.Add(ActivityAward(campaign, activity, StatKey.End, movingMinutes * xpConfig.EndXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
-                }
-
-                if (classification.FeedsVrt)
-                {
-                    awards.Add(ActivityAward(campaign, activity, Vrt, activity.TotalElevationGain * xpConfig.VrtXpPerMetre, diceMultiplier, corruptionMultiplier, xpConfig));
-                }
-
-                if (classification.FeedsStr)
-                {
-                    awards.Add(ActivityAward(campaign, activity, StatKey.Str, movingMinutes * xpConfig.StrXpPerMinute, diceMultiplier, corruptionMultiplier, xpConfig));
+                    awards.Add(ActivityAward(campaign, activity, earning, diceMultiplier, corruptionMultiplier, contentPack));
                 }
             }
 
@@ -137,22 +126,23 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return processCampaignDto;
     }
 
-    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatKey stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, XpConfig xpConfig)
+    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatEarning earning, decimal diceMultiplier, decimal corruptionMultiplier, ContentPack contentPack)
     {
         var classMultiplier = 1.00m;
+        var classDefinition = contentPack.Classes.First(c => c.Key == campaign.Class);
 
-        if (BonusStat(campaign.Class) == stat)
+        if (new StatKey(classDefinition.BonusStat) == earning.Stat)
         {
-            classMultiplier += xpConfig.ClassBonus;
+            classMultiplier += contentPack.ClassBonus;
         }
 
-        var xp = Math.Round(baseXp * classMultiplier * corruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
+        var xp = Math.Round(earning.BaseXp * classMultiplier * corruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
 
         var xpAward = new XpAward
         {
             CampaignId = campaign.Id,
             ActivityId = activity.Id,
-            Stat = stat,
+            Stat = earning.Stat,
             Source = XpSource.Activity,
             AwardDate = null,
             Xp = (int)xp
@@ -219,18 +209,5 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         };
 
         return xpAward;
-    }
-
-    private static StatKey BonusStat(string characterClass)
-    {
-        switch (characterClass)
-        {
-            case "MountainGoat":
-                return Vrt;
-            case "IronWarden":
-                return StatKey.Str;
-            default:
-                return StatKey.End;
-        }
     }
 }

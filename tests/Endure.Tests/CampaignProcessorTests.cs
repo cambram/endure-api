@@ -35,6 +35,7 @@ public sealed class CampaignProcessorTests
         {
             Id = CampaignId,
             AppUserId = AppUserId,
+            ContentPackId = "trail-running",
             Class = "UltraNomad",
             StartDate = new DateOnly(2026, 1, 5),
             EndDate = new DateOnly(2026, 1, 11)

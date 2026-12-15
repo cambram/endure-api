@@ -23,13 +23,13 @@ public sealed class ContentPackTests
     [Fact]
     public void TrailRunningValuesMatchTheSpec()
     {
-        Assert.Equal(_xpConfig.EndXpPerMinute, _trailRunning.EndXpPerMinute);
-        Assert.Equal(_xpConfig.ClassBonus, _trailRunning.ClassBonus);
+        Assert.Equal(1m, _trailRunning.EndXpPerMinute);
+        Assert.Equal(0.10m, _trailRunning.ClassBonus);
 
         var vrtRule = Assert.Single(_trailRunning.XpRules);
         Assert.Equal("Vrt", vrtRule.Stat);
         Assert.Equal(Measure.ElevationM, vrtRule.Measure);
-        Assert.Equal(_xpConfig.VrtXpPerMetre, vrtRule.Rate);
+        Assert.Equal(0.1m, vrtRule.Rate);
         Assert.Equal(["Run", "TrailRun", "VirtualRun"], vrtRule.SportTypes);
 
         var bonusByClass = _trailRunning.Classes.ToDictionary(c => c.Key, c => c.BonusStat);

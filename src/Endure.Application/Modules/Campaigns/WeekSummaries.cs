@@ -1,3 +1,4 @@
+using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Xp;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Xp.Entities;
@@ -6,7 +7,7 @@ namespace Endure.Application.Modules.Campaigns;
 
 internal static class WeekSummaries
 {
-    internal static WeekSummary Build(CampaignWeek week, ILookup<DateOnly, StravaActivity> activitiesByDay, XpConfig xpConfig, IReadOnlyDictionary<long, bool> recoveryOverrides)
+    internal static WeekSummary Build(CampaignWeek week, ILookup<DateOnly, StravaActivity> activitiesByDay, XpConfig xpConfig, ContentPack contentPack, IReadOnlyDictionary<long, bool> recoveryOverrides)
     {
         var sessions = 0;
         var trainingLoadSeconds = 0;
@@ -14,7 +15,7 @@ internal static class WeekSummaries
 
         for (var day = week.StartDate; day <= week.EndDate; day = day.AddDays(1))
         {
-            var sessionsToday = SessionsOn(activitiesByDay[day], xpConfig, recoveryOverrides);
+            var sessionsToday = SessionsOn(activitiesByDay[day], xpConfig, contentPack, recoveryOverrides);
 
             if (sessionsToday.Count == 0)
             {
@@ -37,10 +38,10 @@ internal static class WeekSummaries
         return weekSummary;
     }
 
-    internal static IReadOnlyList<StravaActivity> SessionsOn(IEnumerable<StravaActivity> activities, XpConfig xpConfig, IReadOnlyDictionary<long, bool> recoveryOverrides)
+    internal static IReadOnlyList<StravaActivity> SessionsOn(IEnumerable<StravaActivity> activities, XpConfig xpConfig, ContentPack contentPack, IReadOnlyDictionary<long, bool> recoveryOverrides)
     {
         return activities
-            .Where(a => ActivityClassifier.Classify(a, xpConfig, recoveryOverrides).IsSession)
+            .Where(a => ActivityClassifier.Classify(a, xpConfig, contentPack, recoveryOverrides).IsSession)
             .ToList();
     }
 

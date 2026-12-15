@@ -1,5 +1,6 @@
 using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Activities.Dtos;
+using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Users;
 using Endure.Application.Modules.Xp;
 using Endure.Domain.Modules.Activities.Repositories;
@@ -71,6 +72,7 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
         var activities = await _stravaActivityRepository.ListInWindowAsync(appUser.Id, windowStartUtc, windowEndUtc, cancellationToken);
 
         var xpConfig = await _xpConfigRepository.GetAsync(cancellationToken);
+        var contentPack = ContentPacks.ContentPacks.Get(campaign.ContentPackId);
         var awards = await _xpAwardRepository.ListByCampaignAsync(campaign.Id, cancellationToken);
         var awardsByActivity = awards
             .Where(a => a.Source == XpSource.Activity)
@@ -82,7 +84,7 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
 
         foreach (var activity in activities)
         {
-            var classification = ActivityClassifier.Classify(activity, xpConfig, recoveryOverrides);
+            var classification = ActivityClassifier.Classify(activity, xpConfig, contentPack, recoveryOverrides);
 
             bool? recoveryOverride = null;
 

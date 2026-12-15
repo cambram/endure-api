@@ -9,11 +9,8 @@ public class XpConfig : BaseEntity
     public decimal BaseMultiplier { get; set; }
     public decimal GrowthExponent { get; set; }
 
-    public decimal EndXpPerMinute { get; set; }
-    public decimal VrtXpPerMetre { get; set; }
     public decimal StrXpPerMinute { get; set; }
 
-    public decimal ClassBonus { get; set; }
     public decimal MountainGoatThresholdMPerKm { get; set; }
 
     public decimal CritHitMultiplier { get; set; }

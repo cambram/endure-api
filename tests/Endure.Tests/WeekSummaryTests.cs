@@ -1,4 +1,5 @@
 using Endure.Application.Modules.Campaigns;
+using Endure.Application.Modules.ContentPacks.Packs;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Infrastructure.Persistence.Configuration.Xp;
 
@@ -20,7 +21,7 @@ public sealed class WeekSummaryTests
         };
         var activitiesByDay = activities.ToLookup(a => a.Day, a => a.Activity);
 
-        var weekSummary = WeekSummaries.Build(week, activitiesByDay, XpConfigConfiguration.CreateDefault(), new Dictionary<long, bool>());
+        var weekSummary = WeekSummaries.Build(week, activitiesByDay, XpConfigConfiguration.CreateDefault(), TrailRunningPack.Pack, new Dictionary<long, bool>());
 
         Assert.Equal(3, weekSummary.Sessions);
         Assert.Equal(1800 + 2400 + 5400, weekSummary.TrainingLoadSeconds);
