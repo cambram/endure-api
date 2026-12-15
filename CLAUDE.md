@@ -116,13 +116,14 @@ The frontend (`../endure-web`) calls the API from the browser. `Cors:AllowedOrig
 
 ## Git
 
-- Never commit to `main`. Work on one branch per milestone, named after its file, for example `m1-accounts-and-campaign`. Use the same branch name in `../endure-web`.
+- Never commit directly to `main`. Work on one branch per milestone, named after its file, for example `m1-accounts-and-campaign`. Use the same branch name in `../endure-web`.
 - Commit each batch once its check passes. One batch is one or more commits, each of which builds.
-- Never push, force-push, rebase shared history or merge into `main`. The user pushes and merges.
+- Never push or merge into `main`. The user pushes and merges. One exception: the orchestrator of a `../docs/prompts/run-multiple-milestones.md` run pushes each finished milestone branch, merges it into `main` and pushes `main`. Its batch agents never push or merge.
+- Never force-push or rebase shared history.
 
 ## Guardrails
 
-- Do not write comments in code.
+- Do not write comments in code. One exception: an assumption that the docs do not settle, that changes behaviour, and that the user must confirm. Write it as one line, `// ASSUMPTION(M<n>-<k>): <what you assumed>. Review: <what to confirm>.` Use it only when absolutely necessary. Most batches need none.
 - Do not add any reference to `Endure.Domain`.
 - Do not reference `Endure.Infrastructure` from anywhere except `Endure.Api`.
 - Do not reference ASP.NET Core from `Endure.Application`.
