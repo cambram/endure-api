@@ -164,7 +164,7 @@ public sealed class CampaignAccessTests
     }
 
     [Theory]
-    [InlineData("road-running", 480, "UltraNomad", "The content pack does not exist.")]
+    [InlineData("mountain-biking", 480, "UltraNomad", "The content pack does not exist.")]
     [InlineData("trail-running", null, "UltraNomad", "predicted race time is required")]
     [InlineData("trail-running", 0, "UltraNomad", "predicted race time must be between")]
     [InlineData("trail-running", 480, "Swift Blade", "MountainGoat, UltraNomad, IronWarden")]
@@ -180,6 +180,19 @@ public sealed class CampaignAccessTests
 
         var exception = await Assert.ThrowsAsync<ValidationException>(CreateBadCampaign);
         Assert.Contains(expectedMessage, exception.Message);
+    }
+
+    [Fact]
+    public async Task ARoadCampaignForAMarathonWithAFirstEventGetsTwoTokens()
+    {
+        var demands = new Dictionary<string, decimal?> { ["DistanceKm"] = 42.2m, ["PredictedRaceTimeMin"] = 210m };
+        var request = new CreateCampaignRequest("Marathon", "road-running", demands, "RoadRanger", true, Today.AddDays(200), Today.AddDays(300));
+
+        var campaign = await CreateCampaignHandler().Handle(new CreateCampaignCommand(OwnerId, request), CancellationToken.None);
+
+        Assert.Equal(2, campaign.PredictionTokens);
+        Assert.Equal("RoadRanger", campaign.SuggestedClass);
+        Assert.Equal(["DistanceKm", "PredictedRaceTimeMin"], campaign.RaceDemands.Select(d => d.Key).ToArray());
     }
 
     private CreateCampaignCommandHandler CreateCampaignHandler()

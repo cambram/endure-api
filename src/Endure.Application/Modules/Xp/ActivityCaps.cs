@@ -43,6 +43,13 @@ internal static class ActivityCaps
     internal static decimal Resolve(CapRule capRule, Campaign campaign, ContentPack contentPack)
     {
         var value = capRule.Fixed ?? SourceValue(capRule.Source!, campaign, contentPack) * (capRule.Factor ?? 1m);
+
+        if (capRule.AlternativeSource is not null)
+        {
+            var alternative = SourceValue(capRule.AlternativeSource, campaign, contentPack) * (capRule.AlternativeFactor ?? 1m);
+            value = Math.Max(value, alternative);
+        }
+
         value = Math.Round(value, MidpointRounding.AwayFromZero);
 
         if (capRule.Floor is { } floor && value < floor)

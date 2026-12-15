@@ -16,7 +16,13 @@ internal static class CampaignRules
 
     internal static int ElevationGainM(Campaign campaign)
     {
-        return (int)campaign.RaceDemands[ElevationGainMKey];
+        // ASSUMPTION(M9-7): a pack with no elevation demand reports a race climb of 0 on the campaign DTO. Review: confirm, or drop the climb fields from the DTO once the web stops reading them.
+        if (!campaign.RaceDemands.TryGetValue(ElevationGainMKey, out var elevationGainM))
+        {
+            return 0;
+        }
+
+        return (int)elevationGainM;
     }
 
     internal static IReadOnlyList<BossDemandDto> Demands(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
