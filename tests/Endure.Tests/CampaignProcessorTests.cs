@@ -35,7 +35,8 @@ public sealed class CampaignProcessorTests
         {
             Id = CampaignId,
             AppUserId = AppUserId,
-            Class = CharacterClass.UltraNomad,
+            ContentPackId = "trail-running",
+            Class = "UltraNomad",
             StartDate = new DateOnly(2026, 1, 5),
             EndDate = new DateOnly(2026, 1, 11)
         };
@@ -56,17 +57,17 @@ public sealed class CampaignProcessorTests
     {
         var firstRun = await Handler(new QueuedDiceRoller(20, 7, 1)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
-        (long?, Stat, int)[] expectedAwards =
+        (long?, StatKey, int)[] expectedAwards =
         [
-            (1, Stat.End, 80),
-            (1, Stat.Vrt, 55),
-            (2, Stat.End, 50),
-            (2, Stat.Vrt, 13),
-            (3, Stat.Str, 48),
-            (null, Stat.Wis, 10),
-            (null, Stat.Con, 50),
-            (null, Stat.Wis, 25),
-            (null, Stat.Wis, 25)
+            (1, StatKey.End, 80),
+            (1, new StatKey("Vrt"), 55),
+            (2, StatKey.End, 50),
+            (2, new StatKey("Vrt"), 13),
+            (3, StatKey.Str, 48),
+            (null, StatKey.Wis, 10),
+            (null, StatKey.Con, 50),
+            (null, StatKey.Wis, 25),
+            (null, StatKey.Wis, 25)
         ];
 
         Assert.Equal(9, firstRun.AwardsInserted);
@@ -103,7 +104,7 @@ public sealed class CampaignProcessorTests
         await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 2 * (int)id).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         var conAwards = _xpAwardRepository.Awards
-            .Where(a => a.Source == XpSource.ConWeek && a.Stat == Stat.Con)
+            .Where(a => a.Source == XpSource.ConWeek && a.Stat == StatKey.Con)
             .Select(a => (a.AwardDate, a.Xp))
             .ToArray();
 
@@ -133,7 +134,7 @@ public sealed class CampaignProcessorTests
         await Handler(new QueuedDiceRoller(10, 10)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         var wisAwards = _xpAwardRepository.Awards
-            .Where(a => a.Source == XpSource.RestDay && a.Stat == Stat.Wis)
+            .Where(a => a.Source == XpSource.RestDay && a.Stat == StatKey.Wis)
             .Select(a => (a.AwardDate, a.Xp))
             .ToArray();
 
@@ -159,10 +160,10 @@ public sealed class CampaignProcessorTests
             .Select(a => (a.Stat, a.AwardDate, a.Xp))
             .ToArray();
 
-        (Stat, DateOnly?, int)[] expectedRecoveryAwards =
+        (StatKey, DateOnly?, int)[] expectedRecoveryAwards =
         [
-            (Stat.Wis, new DateOnly(2026, 1, 7), 10),
-            (Stat.Wis, new DateOnly(2026, 1, 9), 10)
+            (StatKey.Wis, new DateOnly(2026, 1, 7), 10),
+            (StatKey.Wis, new DateOnly(2026, 1, 9), 10)
         ];
 
         Assert.Equal(expectedRecoveryAwards, recoveryAwards);
@@ -187,7 +188,7 @@ public sealed class CampaignProcessorTests
         await Handler(new QueuedDiceRoller(Enumerable.Repeat(10, 40).ToArray())).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         var enduranceXp = _xpAwardRepository.Awards
-            .Where(a => a.Source == XpSource.Activity && a.Stat == Stat.End)
+            .Where(a => a.Source == XpSource.Activity && a.Stat == StatKey.End)
             .ToDictionary(a => a.ActivityId!.Value, a => a.Xp);
 
         Assert.Equal(44, enduranceXp[7]);
@@ -207,7 +208,7 @@ public sealed class CampaignProcessorTests
         return new ProcessCampaignCommandHandler(corruptionInputsLoader, _activityGameDataRepository, _xpAwardRepository, diceRoller);
     }
 
-    private (long?, Stat, int)[] AwardSummary()
+    private (long?, StatKey, int)[] AwardSummary()
     {
         return _xpAwardRepository.Awards
             .Select(a => (a.ActivityId, a.Stat, a.Xp))
@@ -231,7 +232,7 @@ public sealed class CampaignProcessorTests
         return activity;
     }
 
-    private sealed class QueuedDiceRoller : IDiceRoller
+    internal sealed class QueuedDiceRoller : IDiceRoller
     {
         private readonly Queue<int> _rolls;
 
@@ -246,7 +247,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeRecoveryLogRepository : IRecoveryLogRepository
+    internal sealed class FakeRecoveryLogRepository : IRecoveryLogRepository
     {
         public List<RecoveryLog> Logs { get; } = [];
 
@@ -279,7 +280,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeXpConfigRepository : IXpConfigRepository
+    internal sealed class FakeXpConfigRepository : IXpConfigRepository
     {
         public Task<XpConfig> GetAsync(CancellationToken cancellationToken)
         {
@@ -287,7 +288,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeXpAwardRepository : IXpAwardRepository
+    internal sealed class FakeXpAwardRepository : IXpAwardRepository
     {
         public List<XpAward> Awards { get; } = [];
 
@@ -322,9 +323,10 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeActivityGameDataRepository : IActivityGameDataRepository
+    internal sealed class FakeActivityGameDataRepository : IActivityGameDataRepository
     {
         public Dictionary<long, int> Rolls { get; } = new();
+        public Dictionary<long, bool> RecoveryOverrides { get; } = new();
 
         public Task<int?> GetRollAsync(long activityId, CancellationToken cancellationToken)
         {
@@ -347,7 +349,9 @@ public sealed class CampaignProcessorTests
 
         public Task<IReadOnlyDictionary<long, bool>> GetRecoveryOverridesAsync(IReadOnlyCollection<long> activityIds, CancellationToken cancellationToken)
         {
-            IReadOnlyDictionary<long, bool> recoveryOverrides = new Dictionary<long, bool>();
+            IReadOnlyDictionary<long, bool> recoveryOverrides = RecoveryOverrides
+                .Where(r => activityIds.Contains(r.Key))
+                .ToDictionary(r => r.Key, r => r.Value);
 
             return Task.FromResult(recoveryOverrides);
         }
@@ -365,7 +369,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeStravaActivityRepository : IStravaActivityRepository
+    internal sealed class FakeStravaActivityRepository : IStravaActivityRepository
     {
         public List<StravaActivity> Activities { get; } = [];
 
@@ -390,7 +394,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeCampaignRepository : ICampaignRepository
+    internal sealed class FakeCampaignRepository : ICampaignRepository
     {
         public Campaign? Campaign { get; set; }
 
@@ -435,7 +439,7 @@ public sealed class CampaignProcessorTests
         }
     }
 
-    private sealed class FakeAppUserRepository : IAppUserRepository
+    internal sealed class FakeAppUserRepository : IAppUserRepository
     {
         public AppUser? AppUser { get; set; }
 

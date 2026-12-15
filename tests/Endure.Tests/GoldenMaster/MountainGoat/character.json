@@ -1,0 +1,54 @@
+{
+  "stats": [
+    {
+      "stat": "End",
+      "name": "Endurance",
+      "abbreviation": "END",
+      "description": "Aerobic training volume and time spent training.",
+      "totalXp": 2539,
+      "level": 5,
+      "xpIntoLevel": 836,
+      "xpForNextLevel": 1118
+    },
+    {
+      "stat": "Str",
+      "name": "Strength",
+      "abbreviation": "STR",
+      "description": "Strength development through dedicated strength-training activities.",
+      "totalXp": 234,
+      "level": 2,
+      "xpIntoLevel": 134,
+      "xpForNextLevel": 283
+    },
+    {
+      "stat": "Con",
+      "name": "Constitution",
+      "abbreviation": "CON",
+      "description": "Consistency. Weeks in a row with three or more sessions.",
+      "totalXp": 1200,
+      "level": 4,
+      "xpIntoLevel": 297,
+      "xpForNextLevel": 800
+    },
+    {
+      "stat": "Wis",
+      "name": "Wisdom",
+      "abbreviation": "WIS",
+      "description": "Recovery. Rest days, recovery sessions and sticking to the taper.",
+      "totalXp": 590,
+      "level": 3,
+      "xpIntoLevel": 207,
+      "xpForNextLevel": 520
+    },
+    {
+      "stat": "Vrt",
+      "name": "Vertical",
+      "abbreviation": "VRT",
+      "description": "Climbing ability through elevation gain on running activities.",
+      "totalXp": 732,
+      "level": 3,
+      "xpIntoLevel": 349,
+      "xpForNextLevel": 520
+    }
+  ]
+}

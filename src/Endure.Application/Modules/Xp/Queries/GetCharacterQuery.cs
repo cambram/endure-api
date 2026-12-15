@@ -1,4 +1,5 @@
 using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Xp.Dtos;
 using Endure.Domain.Modules.Campaigns.Repositories;
 using Endure.Domain.Modules.Xp.Entities;
@@ -46,14 +47,20 @@ internal sealed class GetCharacterQueryHandler : IRequestHandler<GetCharacterQue
 
         var statDtos = new List<CharacterStatDto>();
 
-        foreach (var stat in Enum.GetValues<Stat>())
+        var contentPack = ContentPacks.ContentPacks.Get(campaign.ContentPackId);
+
+        foreach (var statDefinition in CoreStats.DisplayOrder(contentPack))
         {
+            var stat = new StatKey(statDefinition.Key);
             var totalXp = awards.Where(a => a.Stat == stat).Sum(a => a.Xp);
             var levelProgress = LevelCurve.LevelFor(totalXp, xpConfig);
 
             var statDto = new CharacterStatDto
             {
                 Stat = stat,
+                Name = statDefinition.Name,
+                Abbreviation = statDefinition.Abbreviation,
+                Description = statDefinition.Description,
                 TotalXp = totalXp,
                 Level = levelProgress.Level,
                 XpIntoLevel = levelProgress.XpIntoLevel,

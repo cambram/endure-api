@@ -1,5 +1,7 @@
 using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Campaigns.Dtos;
+using Endure.Application.Modules.ContentPacks;
+using ContentPackRegistry = Endure.Application.Modules.ContentPacks.ContentPacks;
 using Endure.Application.Modules.Users;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Domain.Modules.Campaigns.Repositories;
@@ -24,7 +26,7 @@ public sealed class CreateCampaignCommand : IRequest<CampaignDto>
 internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampaignCommand, CampaignDto>
 {
     private const int MaxRaceNameLength = 200;
-    private const decimal MaxRaceDistanceKm = 9999.99m;
+    private const string TrailRunningPackId = "trail-running";
 
     private readonly ICampaignRepository _campaignRepository;
     private readonly IAppUserRepository _appUserRepository;
@@ -47,19 +49,22 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
             throw new ValidationException($"The race name must be between 1 and {MaxRaceNameLength} characters.");
         }
 
-        if (request.RaceDistanceKm is not { } raceDistanceKm || raceDistanceKm <= 0 || raceDistanceKm > MaxRaceDistanceKm)
-        {
-            throw new ValidationException($"The race distance must be more than 0 and at most {MaxRaceDistanceKm} km.");
-        }
+        var contentPack = ContentPackRegistry.Get(TrailRunningPackId);
 
-        if (request.RaceElevationGainM is not { } raceElevationGainM || raceElevationGainM < 0)
+        var submittedDemands = new Dictionary<string, decimal?>
         {
-            throw new ValidationException("The race elevation gain must be 0 m or more.");
-        }
+            [CampaignRules.DistanceKmKey] = request.RaceDistanceKm,
+            [CampaignRules.ElevationGainMKey] = request.RaceElevationGainM
+        };
 
-        if (request.Class is not { } characterClass || !Enum.IsDefined(characterClass))
+        var raceDemands = RaceDemandValidator.Validate(contentPack, submittedDemands);
+
+        var classDefinition = contentPack.Classes.FirstOrDefault(c => string.Equals(c.Key, request.Class, StringComparison.OrdinalIgnoreCase));
+
+        if (classDefinition is null)
         {
-            throw new ValidationException("The class must be MountainGoat, UltraNomad or IronWarden.");
+            var classKeys = string.Join(", ", contentPack.Classes.Select(c => c.Key));
+            throw new ValidationException($"The class must be one of {classKeys}.");
         }
 
         if (request.StartDate is not { } startDate || request.EndDate is not { } endDate)
@@ -95,9 +100,9 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
         {
             AppUserId = command.AppUserId,
             RaceName = raceName,
-            RaceDistanceKm = raceDistanceKm,
-            RaceElevationGainM = raceElevationGainM,
-            Class = characterClass,
+            ContentPackId = contentPack.Id,
+            RaceDemands = raceDemands,
+            Class = classDefinition.Key,
             StartDate = startDate,
             EndDate = endDate
         };

@@ -29,7 +29,7 @@ public class XpAwardConfiguration : IEntityTypeConfiguration<XpAward>
             .AreNullsDistinct(false);
 
         builder.Property(a => a.Stat)
-            .HasConversion<string>()
+            .HasConversion<StatKeyConverter>()
             .HasMaxLength(16);
 
         builder.Property(a => a.Source)

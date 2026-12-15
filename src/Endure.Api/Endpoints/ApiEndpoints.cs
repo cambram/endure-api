@@ -28,6 +28,14 @@ internal static class ApiEndpoints
         public const string GetBoss = $"{CampaignBase}/{{id:long}}/boss";
     }
 
+    internal static class ContentPacks
+    {
+        public const string Tag = "Content packs";
+        private const string ContentPackBase = $"{ApiBase}/content-packs";
+        public const string List = ContentPackBase;
+        public const string GetSuggestedClass = $"{ContentPackBase}/{{id}}/suggested-class";
+    }
+
     internal static class Activities
     {
         public const string Tag = "Activities";

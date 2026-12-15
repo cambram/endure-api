@@ -1,5 +1,3 @@
-using Endure.Domain.Modules.Campaigns.Entities;
-
 namespace Endure.Application.Modules.Campaigns.Dtos;
 
 public sealed record CampaignDto
@@ -8,12 +6,14 @@ public sealed record CampaignDto
     public required string RaceName { get; init; }
     public required decimal RaceDistanceKm { get; init; }
     public required int RaceElevationGainM { get; init; }
-    public required CharacterClass Class { get; init; }
-    public required CharacterClass SuggestedClass { get; init; }
+    public required string Class { get; init; }
+    public required string? SuggestedClass { get; init; }
+    public required string ContentPackId { get; init; }
+    public required string ContentPackName { get; init; }
     public required decimal BossHp { get; init; }
     public required int BossHeight { get; init; }
-    public required decimal LongRunTargetKm { get; init; }
-    public required int ClimbTargetM { get; init; }
+    public required IReadOnlyList<BossDemandDto> RaceDemands { get; init; }
+    public required IReadOnlyList<CampaignTargetDto> Targets { get; init; }
     public required DateOnly StartDate { get; init; }
     public required DateOnly EndDate { get; init; }
     public required bool IsFinished { get; init; }

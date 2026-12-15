@@ -1,3 +1,4 @@
+using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Xp;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Xp.Entities;
@@ -16,6 +17,7 @@ internal static class CorruptionMeter
         ILookup<DateOnly, StravaActivity> activitiesByDay,
         IReadOnlySet<DateOnly> loggedRecoveryDays,
         XpConfig xpConfig,
+        ContentPack contentPack,
         IReadOnlyDictionary<long, bool> recoveryOverrides)
     {
         var meter = 0;
@@ -26,9 +28,9 @@ internal static class CorruptionMeter
         {
             var week = CampaignCalendar.WeekOf(weeks, day)!;
             var activitiesToday = activitiesByDay[day].ToList();
-            var isRestDay = WeekSummaries.SessionsOn(activitiesToday, xpConfig, recoveryOverrides).Count == 0;
+            var isRestDay = WeekSummaries.SessionsOn(activitiesToday, xpConfig, contentPack, recoveryOverrides).Count == 0;
             var isRecoveryDay = loggedRecoveryDays.Contains(day)
-                || activitiesToday.Any(a => ActivityClassifier.Classify(a, xpConfig, recoveryOverrides).IsRecovery);
+                || activitiesToday.Any(a => ActivityClassifier.Classify(a, xpConfig, contentPack, recoveryOverrides).IsRecovery);
             var startMeter = meter;
 
             if (day < today)
@@ -48,7 +50,7 @@ internal static class CorruptionMeter
 
             if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
             {
-                var summary = WeekSummaries.Build(week, activitiesByDay, xpConfig, recoveryOverrides);
+                var summary = WeekSummaries.Build(week, activitiesByDay, xpConfig, contentPack, recoveryOverrides);
                 var corruptionWeek = BuildWeek(summary, corruptionWeeks, weeks.Count, xpConfig);
                 corruptionWeeks.Add(corruptionWeek);
                 meter = Math.Min(xpConfig.CorruptedThreshold, meter + corruptionWeek.CorruptionGained);

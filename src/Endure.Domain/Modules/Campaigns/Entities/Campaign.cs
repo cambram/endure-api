@@ -8,9 +8,9 @@ public class Campaign : BaseEntity
 
     public Guid AppUserId { get; set; }
     public string RaceName { get; set; } = string.Empty;
-    public decimal RaceDistanceKm { get; set; }
-    public int RaceElevationGainM { get; set; }
-    public CharacterClass Class { get; set; }
+    public string ContentPackId { get; set; } = string.Empty;
+    public Dictionary<string, decimal> RaceDemands { get; set; } = new();
+    public string Class { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public DateTime? LastSyncedAtUtc { get; set; }

@@ -56,13 +56,11 @@ internal sealed class SetActivityRecoveryCommandHandler : IRequestHandler<SetAct
             recoveryOverrides[activity.Id] = isRecovery;
         }
 
-        var classification = ActivityClassifier.Classify(activity, xpConfig, recoveryOverrides);
-
         var activityRecoveryDto = new ActivityRecoveryDto
         {
             ActivityId = activity.Id,
             RecoveryOverride = command.IsRecovery,
-            IsRecovery = classification.IsRecovery
+            IsRecovery = ActivityClassifier.IsRecovery(activity, xpConfig, recoveryOverrides)
         };
 
         return activityRecoveryDto;

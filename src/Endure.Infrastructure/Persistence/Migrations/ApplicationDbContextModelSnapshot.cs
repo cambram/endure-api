@@ -144,6 +144,11 @@ namespace Endure.Infrastructure.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<string>("ContentPackId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -153,12 +158,11 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("LastSyncedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<decimal>("RaceDistanceKm")
-                        .HasPrecision(6, 2)
-                        .HasColumnType("numeric(6,2)");
-
-                    b.Property<int>("RaceElevationGainM")
-                        .HasColumnType("integer");
+                    b.Property<string>("RaceDemands")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'{}'::jsonb");
 
                     b.Property<string>("RaceName")
                         .IsRequired()
@@ -178,10 +182,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.ToTable("Campaigns", null, t =>
                         {
                             t.HasCheckConstraint("CK_Campaigns_EndDate_AfterStartDate", "\"EndDate\" > \"StartDate\"");
-
-                            t.HasCheckConstraint("CK_Campaigns_RaceDistanceKm_Positive", "\"RaceDistanceKm\" > 0");
-
-                            t.HasCheckConstraint("CK_Campaigns_RaceElevationGainM_NonNegative", "\"RaceElevationGainM\" >= 0");
                         });
                 });
 
@@ -370,9 +370,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<int>("BattleReadyBuff")
                         .HasColumnType("integer");
 
-                    b.Property<decimal>("ClassBonus")
-                        .HasColumnType("numeric");
-
                     b.Property<int>("ConStreakCap")
                         .HasColumnType("integer");
 
@@ -409,18 +406,8 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("CritHitMultiplier")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal>("EndXpPerMinute")
-                        .HasColumnType("numeric");
-
                     b.Property<decimal>("GrowthExponent")
                         .HasColumnType("numeric");
-
-                    b.Property<decimal>("MountainGoatThresholdMPerKm")
-                        .HasColumnType("numeric");
-
-                    b.Property<string>("ReadinessBrackets")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
 
                     b.PrimitiveCollection<string[]>("RecoveryKeywords")
                         .IsRequired()
@@ -447,9 +434,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<decimal>("VrtXpPerMetre")
-                        .HasColumnType("numeric");
-
                     b.Property<int>("WisRestDaysPerWeek")
                         .HasColumnType("integer");
 
@@ -475,7 +459,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                             Id = 1,
                             BaseMultiplier = 100m,
                             BattleReadyBuff = 5,
-                            ClassBonus = 0.10m,
                             ConStreakCap = 4,
                             ConXpPerWeek = 50,
                             CorruptedThreshold = 100,
@@ -488,10 +471,7 @@ namespace Endure.Infrastructure.Persistence.Migrations
                             CreatedAtUtc = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
                             CritFailMultiplier = 0.80m,
                             CritHitMultiplier = 1.20m,
-                            EndXpPerMinute = 1m,
                             GrowthExponent = 1.5m,
-                            MountainGoatThresholdMPerKm = 30m,
-                            ReadinessBrackets = "[{\"overKm\":0,\"targetShare\":1.00},{\"overKm\":21,\"targetShare\":0.75},{\"overKm\":42.2,\"targetShare\":0.60},{\"overKm\":60,\"targetShare\":0.45},{\"overKm\":100,\"targetShare\":0.35}]",
                             RecoveryKeywords = new[] { "sauna", "ice bath", "cold plunge" },
                             RecoverySessionsPerDay = 1,
                             SessionsPerQualifyingWeek = 3,
@@ -500,7 +480,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                             TaperMinRestDays = 2,
                             TaperWeeks = 2,
                             UpdatedAtUtc = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
-                            VrtXpPerMetre = 0.1m,
                             WisRestDaysPerWeek = 2,
                             WisXpPerRecoveryDay = 10,
                             WisXpPerRestDay = 25,

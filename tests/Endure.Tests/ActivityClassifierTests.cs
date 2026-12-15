@@ -1,3 +1,4 @@
+using Endure.Application.Modules.ContentPacks.Packs;
 using Endure.Application.Modules.Xp;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Xp.Entities;
@@ -15,9 +16,7 @@ public sealed class ActivityClassifierTests
         var classification = Classify("Morning Trail Run", "TrailRun");
 
         Assert.False(classification.IsRecovery);
-        Assert.True(classification.FeedsEnd);
-        Assert.True(classification.FeedsVrt);
-        Assert.False(classification.FeedsStr);
+        Assert.Equal(["End", "Vrt"], EarnedStats(classification));
         Assert.True(classification.IsSession);
     }
 
@@ -27,9 +26,7 @@ public sealed class ActivityClassifierTests
         var classification = Classify("Leg day", "WeightTraining");
 
         Assert.False(classification.IsRecovery);
-        Assert.False(classification.FeedsEnd);
-        Assert.False(classification.FeedsVrt);
-        Assert.True(classification.FeedsStr);
+        Assert.Equal(["Str"], EarnedStats(classification));
         Assert.True(classification.IsSession);
     }
 
@@ -39,9 +36,7 @@ public sealed class ActivityClassifierTests
         var classification = Classify("Evening Yoga", "Yoga");
 
         Assert.False(classification.IsRecovery);
-        Assert.False(classification.FeedsEnd);
-        Assert.False(classification.FeedsVrt);
-        Assert.False(classification.FeedsStr);
+        Assert.Empty(classification.Earnings);
         Assert.False(classification.IsSession);
     }
 
@@ -51,9 +46,7 @@ public sealed class ActivityClassifierTests
         var classification = Classify("Run to the SAUNA", "Run");
 
         Assert.True(classification.IsRecovery);
-        Assert.False(classification.FeedsEnd);
-        Assert.False(classification.FeedsVrt);
-        Assert.False(classification.FeedsStr);
+        Assert.Empty(classification.Earnings);
         Assert.False(classification.IsSession);
     }
 
@@ -63,7 +56,7 @@ public sealed class ActivityClassifierTests
         var classification = Classify("Run to the sauna", "Run", false);
 
         Assert.False(classification.IsRecovery);
-        Assert.True(classification.FeedsEnd);
+        Assert.Equal(["End", "Vrt"], EarnedStats(classification));
         Assert.True(classification.IsSession);
     }
 
@@ -74,6 +67,11 @@ public sealed class ActivityClassifierTests
 
         Assert.True(classification.IsRecovery);
         Assert.False(classification.IsSession);
+    }
+
+    private static string[] EarnedStats(ActivityClassification classification)
+    {
+        return classification.Earnings.Select(e => e.Stat.ToString()).ToArray();
     }
 
     private ActivityClassification Classify(string name, string sportType, bool? recoveryOverride = null)
@@ -91,6 +89,6 @@ public sealed class ActivityClassifierTests
             recoveryOverrides[activity.Id] = isRecovery;
         }
 
-        return ActivityClassifier.Classify(activity, _xpConfig, recoveryOverrides);
+        return ActivityClassifier.Classify(activity, _xpConfig, TrailRunningPack.Pack, recoveryOverrides);
     }
 }

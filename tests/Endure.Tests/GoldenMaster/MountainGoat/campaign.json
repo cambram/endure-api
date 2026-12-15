@@ -1,0 +1,49 @@
+{
+  "id": 1,
+  "raceName": "Golden 50K",
+  "raceDistanceKm": 50,
+  "raceElevationGainM": 3000,
+  "class": "MountainGoat",
+  "suggestedClass": "MountainGoat",
+  "contentPackId": "trail-running",
+  "contentPackName": "Trail Running",
+  "bossHp": 50,
+  "bossHeight": 3000,
+  "raceDemands": [
+    {
+      "key": "DistanceKm",
+      "label": "Distance",
+      "unit": "km",
+      "value": 50
+    },
+    {
+      "key": "ElevationGainM",
+      "label": "Elevation gain",
+      "unit": "m",
+      "value": 3000
+    }
+  ],
+  "targets": [
+    {
+      "key": "Distance",
+      "label": "Longest run",
+      "unit": "km",
+      "value": 30.00
+    },
+    {
+      "key": "Climb",
+      "label": "Biggest climb day",
+      "unit": "m",
+      "value": 1800
+    }
+  ],
+  "startDate": "2026-01-05",
+  "endDate": "2026-03-15",
+  "isFinished": false,
+  "currentWeek": 4,
+  "totalWeeks": 10,
+  "taperStartWeek": 9,
+  "daysUntilRace": 42,
+  "lastSyncedAtUtc": null,
+  "createdAtUtc": "0001-01-01T00:00:00"
+}

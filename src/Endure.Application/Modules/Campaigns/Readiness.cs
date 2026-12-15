@@ -1,3 +1,5 @@
+using Endure.Application.Modules.Campaigns.Dtos;
+using Endure.Application.Modules.ContentPacks;
 using Endure.Domain.Modules.Activities.Entities;
 
 namespace Endure.Application.Modules.Campaigns;
@@ -6,60 +8,139 @@ internal static class Readiness
 {
     private const int ConsistencyWindowWeeks = 4;
     private const int MetresPerKm = 1000;
+    private const int SecondsPerMinute = 60;
 
-    private static readonly string[] RunningSportTypes = ["Run", "TrailRun", "VirtualRun"];
-
-    internal static ReadinessScore Calculate(IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, int buff, RaceTargets raceTargets)
+    internal static ReadinessScore Calculate(IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, int buff, ContentPack contentPack, IReadOnlyList<CampaignTargetDto> targets)
     {
-        var runs = Runs(activities);
+        var parts = new List<BossReadinessPartDto>();
 
-        var longestRunKm = 0m;
-        if (runs.Count > 0)
+        foreach (var part in contentPack.ReadinessParts)
         {
-            longestRunKm = runs.Max(a => a.Distance) / MetresPerKm;
+            parts.Add(ScorePart(part, activities, completedWeekSummaries, targets));
         }
 
-        var biggestClimbM = 0m;
-        if (runs.Count > 0)
-        {
-            biggestClimbM = runs
-                .GroupBy(a => DateOnly.FromDateTime(a.StartDateLocal))
-                .Max(g => g.Sum(a => a.TotalElevationGain));
-        }
-
-        var recentWeeks = completedWeekSummaries
-            .OrderBy(s => s.Week.Number)
-            .TakeLast(ConsistencyWindowWeeks)
-            .ToList();
-
-        var consistency = 0m;
-        if (recentWeeks.Count > 0)
-        {
-            consistency = (decimal)recentWeeks.Count(s => s.Qualifies) / recentWeeks.Count;
-        }
-
-        var distance = Ratio(longestRunKm, raceTargets.LongRunKm);
-        var climb = Ratio(biggestClimbM, raceTargets.ClimbM);
-
-        var parts = (int)Math.Round(100 * (distance + climb + consistency) / 3, MidpointRounding.AwayFromZero);
+        var partsScore = (int)Math.Round(100 * parts.Sum(p => p.Value) / parts.Count, MidpointRounding.AwayFromZero);
 
         var readinessScore = new ReadinessScore
         {
-            Distance = distance,
-            Climb = climb,
-            Consistency = consistency,
+            Parts = parts,
             Buff = buff,
-            Score = Math.Min(parts + buff, 100)
+            Score = Math.Min(partsScore + buff, 100)
         };
 
         return readinessScore;
     }
 
-    internal static IReadOnlyList<StravaActivity> Runs(IReadOnlyList<StravaActivity> activities)
+    private static BossReadinessPartDto ScorePart(ReadinessPart part, IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, IReadOnlyList<CampaignTargetDto> targets)
     {
-        return activities
-            .Where(a => RunningSportTypes.Contains(a.SportType))
+        if (part.Kind == ReadinessPartKind.Consistency)
+        {
+            return ScoreConsistency(part, completedWeekSummaries);
+        }
+
+        if (part.Kind == ReadinessPartKind.BiggestWeek)
+        {
+            throw new NotSupportedException($"Readiness part {part.Key} uses BiggestWeek, which is not supported yet.");
+        }
+
+        var target = targets.Single(t => t.Key == part.Key);
+        var measure = part.Measure ?? throw new InvalidOperationException($"Readiness part {part.Key} has no measure.");
+
+        var matching = activities
+            .Where(a => part.SportTypes.Contains(a.SportType))
             .ToList();
+
+        var best = 0m;
+        BossBestDto? bestBy = null;
+
+        if (matching.Count > 0 && part.Kind == ReadinessPartKind.LongestSingle)
+        {
+            var bestActivity = matching.MaxBy(a => MeasureOf(a, measure))!;
+            best = MeasureOf(bestActivity, measure);
+            bestBy = BestBy(bestActivity, measure);
+        }
+
+        if (matching.Count > 0 && part.Kind == ReadinessPartKind.BiggestDay)
+        {
+            var bestDay = matching
+                .GroupBy(a => DateOnly.FromDateTime(a.StartDateLocal))
+                .MaxBy(g => g.Sum(a => MeasureOf(a, measure)))!;
+            var bestActivity = bestDay.MaxBy(a => MeasureOf(a, measure))!;
+            best = bestDay.Sum(a => MeasureOf(a, measure));
+            bestBy = BestBy(bestActivity, measure);
+        }
+
+        var partDto = new BossReadinessPartDto
+        {
+            Key = part.Key,
+            Label = part.Label,
+            Description = part.Description,
+            Unit = target.Unit,
+            Value = Ratio(best, target.Value),
+            Best = best,
+            Target = target.Value,
+            BestBy = bestBy
+        };
+
+        return partDto;
+    }
+
+    private static BossReadinessPartDto ScoreConsistency(ReadinessPart part, IReadOnlyList<WeekSummary> completedWeekSummaries)
+    {
+        var recentWeeks = completedWeekSummaries
+            .OrderBy(s => s.Week.Number)
+            .TakeLast(ConsistencyWindowWeeks)
+            .ToList();
+
+        var qualifying = recentWeeks.Count(s => s.Qualifies);
+        var value = 0m;
+
+        if (recentWeeks.Count > 0)
+        {
+            value = (decimal)qualifying / recentWeeks.Count;
+        }
+
+        var partDto = new BossReadinessPartDto
+        {
+            Key = part.Key,
+            Label = part.Label,
+            Description = part.Description,
+            Unit = "weeks",
+            Value = value,
+            Best = qualifying,
+            Target = recentWeeks.Count,
+            BestBy = null
+        };
+
+        return partDto;
+    }
+
+    private static BossBestDto BestBy(StravaActivity activity, Measure measure)
+    {
+        var bestBy = new BossBestDto
+        {
+            Date = DateOnly.FromDateTime(activity.StartDateLocal),
+            ActivityId = activity.Id,
+            ActivityName = activity.Name,
+            ActivityValue = MeasureOf(activity, measure)
+        };
+
+        return bestBy;
+    }
+
+    private static decimal MeasureOf(StravaActivity activity, Measure measure)
+    {
+        switch (measure)
+        {
+            case Measure.DistanceKm:
+                return activity.Distance / MetresPerKm;
+            case Measure.ElevationM:
+                return activity.TotalElevationGain;
+            case Measure.MovingMinutes:
+                return (decimal)activity.MovingTime / SecondsPerMinute;
+            default:
+                throw new NotSupportedException($"Measure {measure} is not supported.");
+        }
     }
 
     private static decimal Ratio(decimal value, decimal target)

@@ -40,9 +40,9 @@ public sealed class CampaignAccessTests
             Id = 1,
             AppUserId = OwnerId,
             RaceName = "Owner's race",
-            RaceDistanceKm = 50,
-            RaceElevationGainM = 3000,
-            Class = CharacterClass.MountainGoat,
+            ContentPackId = "trail-running",
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
+            Class = "MountainGoat",
             StartDate = Today,
             EndDate = Today.AddDays(90)
         });
@@ -162,7 +162,7 @@ public sealed class CampaignAccessTests
             "Overlapping race",
             42.2m,
             1500,
-            CharacterClass.UltraNomad,
+            "UltraNomad",
             Today.AddDays(startOffsetDays),
             Today.AddDays(endOffsetDays));
 

@@ -1,0 +1,723 @@
+[
+  {
+    "activityId": 2,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 60
+  },
+  {
+    "activityId": 2,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 33
+  },
+  {
+    "activityId": 3,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 54
+  },
+  {
+    "activityId": 3,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 7
+  },
+  {
+    "activityId": 4,
+    "stat": "Str",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 64
+  },
+  {
+    "activityId": 5,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 90
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-01-05",
+    "xp": 50
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-06",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-08",
+    "xp": 25
+  },
+  {
+    "activityId": 6,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 50
+  },
+  {
+    "activityId": 6,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 9
+  },
+  {
+    "activityId": 7,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 70
+  },
+  {
+    "activityId": 7,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 55
+  },
+  {
+    "activityId": 8,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 40
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-01-12",
+    "xp": 100
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-12",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-14",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RecoveryDay",
+    "awardDate": "2026-01-19",
+    "xp": 10
+  },
+  {
+    "activityId": 11,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 72
+  },
+  {
+    "activityId": 11,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 16
+  },
+  {
+    "activityId": 12,
+    "stat": "Str",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 90
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RecoveryDay",
+    "awardDate": "2026-01-22",
+    "xp": 10
+  },
+  {
+    "activityId": 13,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 120
+  },
+  {
+    "activityId": 13,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 121
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-01-19",
+    "xp": 150
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-19",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-22",
+    "xp": 25
+  },
+  {
+    "activityId": 14,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 45
+  },
+  {
+    "activityId": 14,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 7
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RecoveryDay",
+    "awardDate": "2026-01-29",
+    "xp": 10
+  },
+  {
+    "activityId": 17,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 50
+  },
+  {
+    "activityId": 17,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 10
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-26",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-01-27",
+    "xp": 25
+  },
+  {
+    "activityId": 18,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 90
+  },
+  {
+    "activityId": 18,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 22
+  },
+  {
+    "activityId": 19,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 144
+  },
+  {
+    "activityId": 19,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 119
+  },
+  {
+    "activityId": 20,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 144
+  },
+  {
+    "activityId": 21,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 90
+  },
+  {
+    "activityId": 21,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 17
+  },
+  {
+    "activityId": 22,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 300
+  },
+  {
+    "activityId": 22,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 99
+  },
+  {
+    "activityId": 23,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 240
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-02-02",
+    "xp": 50
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-02-06",
+    "xp": 25
+  },
+  {
+    "activityId": 24,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 30
+  },
+  {
+    "activityId": 24,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 6
+  },
+  {
+    "activityId": 25,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 60
+  },
+  {
+    "activityId": 25,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 28
+  },
+  {
+    "activityId": 26,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 54
+  },
+  {
+    "activityId": 26,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 8
+  },
+  {
+    "activityId": 27,
+    "stat": "Str",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 80
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RecoveryDay",
+    "awardDate": "2026-02-15",
+    "xp": 10
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-02-09",
+    "xp": 100
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-02-10",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-02-12",
+    "xp": 25
+  },
+  {
+    "activityId": 28,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 50
+  },
+  {
+    "activityId": 28,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 8
+  },
+  {
+    "activityId": 29,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 80
+  },
+  {
+    "activityId": 29,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 66
+  },
+  {
+    "activityId": 30,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 45
+  },
+  {
+    "activityId": 31,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 36
+  },
+  {
+    "activityId": 31,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 3
+  },
+  {
+    "activityId": 32,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 100
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-02-16",
+    "xp": 150
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-02-17",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-02-19",
+    "xp": 25
+  },
+  {
+    "activityId": 33,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 45
+  },
+  {
+    "activityId": 33,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 7
+  },
+  {
+    "activityId": 34,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 60
+  },
+  {
+    "activityId": 34,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 44
+  },
+  {
+    "activityId": 35,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 60
+  },
+  {
+    "activityId": 35,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 9
+  },
+  {
+    "activityId": 36,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 36
+  },
+  {
+    "activityId": 36,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 0
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-02-23",
+    "xp": 200
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-02-23",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-02-25",
+    "xp": 25
+  },
+  {
+    "activityId": 37,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 30
+  },
+  {
+    "activityId": 37,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 4
+  },
+  {
+    "activityId": 38,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 30
+  },
+  {
+    "activityId": 38,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 4
+  },
+  {
+    "activityId": 39,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 40
+  },
+  {
+    "activityId": 39,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 17
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-03-02",
+    "xp": 200
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-03-02",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-03-04",
+    "xp": 25
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "TaperWeek",
+    "awardDate": "2026-03-02",
+    "xp": 100
+  },
+  {
+    "activityId": 40,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 20
+  },
+  {
+    "activityId": 40,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 2
+  },
+  {
+    "activityId": 41,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 24
+  },
+  {
+    "activityId": 41,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 3
+  },
+  {
+    "activityId": 42,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 20
+  },
+  {
+    "activityId": 42,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 2
+  },
+  {
+    "activityId": 43,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 20
+  },
+  {
+    "activityId": 43,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 2
+  },
+  {
+    "activityId": 44,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 20
+  },
+  {
+    "activityId": 44,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 2
+  },
+  {
+    "activityId": 45,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 20
+  },
+  {
+    "activityId": 45,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 2
+  },
+  {
+    "activityId": null,
+    "stat": "Con",
+    "source": "ConWeek",
+    "awardDate": "2026-03-09",
+    "xp": 200
+  },
+  {
+    "activityId": null,
+    "stat": "Wis",
+    "source": "RestDay",
+    "awardDate": "2026-03-15",
+    "xp": 25
+  }
+]

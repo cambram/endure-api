@@ -1,3 +1,4 @@
+using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Xp;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Campaigns.Entities;
@@ -11,6 +12,7 @@ internal sealed record CorruptionInputs
     public required DateOnly Today { get; init; }
     public required DateOnly LastDay { get; init; }
     public required XpConfig XpConfig { get; init; }
+    public required ContentPack ContentPack { get; init; }
     public required IReadOnlyList<CampaignWeek> Weeks { get; init; }
     public required IReadOnlyList<StravaActivity> Activities { get; init; }
     public required ILookup<DateOnly, StravaActivity> ActivitiesByDay { get; init; }
@@ -19,7 +21,7 @@ internal sealed record CorruptionInputs
 
     public CorruptionWalk Walk()
     {
-        var corruptionWalk = CorruptionMeter.Walk(Weeks, Campaign.StartDate, LastDay, Today, ActivitiesByDay, LoggedRecoveryDays, XpConfig, RecoveryOverrides);
+        var corruptionWalk = CorruptionMeter.Walk(Weeks, Campaign.StartDate, LastDay, Today, ActivitiesByDay, LoggedRecoveryDays, XpConfig, ContentPack, RecoveryOverrides);
 
         return corruptionWalk;
     }

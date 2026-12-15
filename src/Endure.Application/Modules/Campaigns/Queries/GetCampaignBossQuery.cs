@@ -33,58 +33,22 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
 
         foreach (var week in inputs.Weeks.Where(w => CampaignCalendar.IsComplete(w, inputs.Today)))
         {
-            var weekSummary = WeekSummaries.Build(week, inputs.ActivitiesByDay, inputs.XpConfig, inputs.RecoveryOverrides);
+            var weekSummary = WeekSummaries.Build(week, inputs.ActivitiesByDay, inputs.XpConfig, inputs.ContentPack, inputs.RecoveryOverrides);
             completedWeekSummaries.Add(weekSummary);
         }
 
-        var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM, inputs.XpConfig);
+        var targets = CampaignRules.TrainingTargets(campaign.RaceDemands, inputs.ContentPack);
+
         var battleReadyBuff = TaperAdherence.Buff(completedWeekSummaries, inputs.Weeks.Count, inputs.XpConfig);
-        var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, battleReadyBuff, raceTargets);
+        var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, battleReadyBuff, inputs.ContentPack, targets);
 
-        var runs = Readiness.Runs(inputs.Activities);
-
-        BossLongestRunDto? longestRunDto = null;
-        BossClimbDayDto? biggestClimbDayDto = null;
-
-        if (runs.Count > 0)
-        {
-            var longestRun = runs.MaxBy(a => a.Distance)!;
-
-            longestRunDto = new BossLongestRunDto
-            {
-                ActivityId = longestRun.Id,
-                ActivityName = longestRun.Name,
-                StartDateLocal = longestRun.StartDateLocal,
-                DistanceKm = longestRun.Distance / 1000
-            };
-
-            var biggestClimbGroup = runs
-                .GroupBy(a => DateOnly.FromDateTime(a.StartDateLocal))
-                .MaxBy(g => g.Sum(a => a.TotalElevationGain))!;
-            var climbActivity = biggestClimbGroup.MaxBy(a => a.TotalElevationGain)!;
-
-            biggestClimbDayDto = new BossClimbDayDto
-            {
-                Date = biggestClimbGroup.Key,
-                ClimbM = biggestClimbGroup.Sum(a => a.TotalElevationGain),
-                ActivityId = climbActivity.Id,
-                ActivityName = climbActivity.Name,
-                ActivityClimbM = climbActivity.TotalElevationGain
-            };
-        }
+        var demands = CampaignRules.Demands(campaign.RaceDemands, inputs.ContentPack);
 
         var bossDto = new BossDto
         {
             RaceName = campaign.RaceName,
-            Hp = campaign.RaceDistanceKm,
-            Height = campaign.RaceElevationGainM,
-            LongRunTargetKm = raceTargets.LongRunKm,
-            ClimbTargetM = raceTargets.ClimbM,
-            LongestRun = longestRunDto,
-            BiggestClimbDay = biggestClimbDayDto,
-            Distance = readinessScore.Distance,
-            Climb = readinessScore.Climb,
-            Consistency = readinessScore.Consistency,
+            Demands = demands,
+            ReadinessParts = readinessScore.Parts,
             Buff = readinessScore.Buff,
             Score = readinessScore.Score
         };

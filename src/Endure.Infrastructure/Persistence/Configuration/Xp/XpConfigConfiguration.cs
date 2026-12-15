@@ -20,10 +20,6 @@ public class XpConfigConfiguration : IEntityTypeConfiguration<XpConfig>
         builder.Property(c => c.RecoveryKeywords)
             .HasColumnType("text[]");
 
-        builder.Property(c => c.ReadinessBrackets)
-            .HasConversion(new ReadinessBracketsConverter())
-            .HasColumnType("jsonb");
-
         builder.HasData(CreateDefault());
     }
 
@@ -41,11 +37,7 @@ public class XpConfigConfiguration : IEntityTypeConfiguration<XpConfig>
             Id = SingleRowId,
             BaseMultiplier = 100m,
             GrowthExponent = 1.5m,
-            EndXpPerMinute = 1m,
-            VrtXpPerMetre = 0.1m,
             StrXpPerMinute = 2m,
-            ClassBonus = 0.10m,
-            MountainGoatThresholdMPerKm = 30m,
             CritHitMultiplier = 1.20m,
             CritFailMultiplier = 0.80m,
             ConXpPerWeek = 50,
@@ -68,14 +60,6 @@ public class XpConfigConfiguration : IEntityTypeConfiguration<XpConfig>
             TaperMaxLoadRatio = 0.70m,
             TaperMinRestDays = 2,
             BattleReadyBuff = 5,
-            ReadinessBrackets =
-            [
-                new ReadinessBracket { OverKm = 0m, TargetShare = 1.00m },
-                new ReadinessBracket { OverKm = 21m, TargetShare = 0.75m },
-                new ReadinessBracket { OverKm = 42.2m, TargetShare = 0.60m },
-                new ReadinessBracket { OverKm = 60m, TargetShare = 0.45m },
-                new ReadinessBracket { OverKm = 100m, TargetShare = 0.35m }
-            ],
             CreatedAtUtc = seededAtUtc,
             UpdatedAtUtc = seededAtUtc
         };

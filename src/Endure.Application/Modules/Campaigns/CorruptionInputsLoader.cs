@@ -1,4 +1,5 @@
 using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Users;
 using Endure.Domain.Modules.Activities.Repositories;
 using Endure.Domain.Modules.Campaigns.Repositories;
@@ -78,6 +79,7 @@ internal sealed class CorruptionInputsLoader
             Today = today,
             LastDay = lastDay,
             XpConfig = xpConfig,
+            ContentPack = ContentPacks.ContentPacks.Get(campaign.ContentPackId),
             Weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate),
             Activities = activities,
             ActivitiesByDay = activitiesByDay,

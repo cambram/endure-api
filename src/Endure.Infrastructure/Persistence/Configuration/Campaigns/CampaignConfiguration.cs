@@ -24,18 +24,22 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
             .IsRequired()
             .HasMaxLength(200);
 
-        builder.Property(c => c.RaceDistanceKm)
-            .HasPrecision(6, 2);
+        builder.Property(c => c.ContentPackId)
+            .IsRequired()
+            .HasMaxLength(64);
+
+        builder.Property(c => c.RaceDemands)
+            .HasConversion(new RaceDemandsConverter())
+            .HasColumnType("jsonb")
+            .HasDefaultValueSql("'{}'::jsonb");
 
         builder.Property(c => c.Class)
-            .HasConversion<string>()
+            .IsRequired()
             .HasMaxLength(32);
     }
 
     private static void ConfigureTable(TableBuilder<Campaign> table)
     {
-        table.HasCheckConstraint("CK_Campaigns_RaceDistanceKm_Positive", "\"RaceDistanceKm\" > 0");
-        table.HasCheckConstraint("CK_Campaigns_RaceElevationGainM_NonNegative", "\"RaceElevationGainM\" >= 0");
         table.HasCheckConstraint("CK_Campaigns_EndDate_AfterStartDate", "\"EndDate\" > \"StartDate\"");
     }
 }

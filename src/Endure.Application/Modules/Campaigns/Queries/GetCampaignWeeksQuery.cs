@@ -57,7 +57,7 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 summarisedWeek = week with { EndDate = today };
             }
 
-            var weekSummary = WeekSummaries.Build(summarisedWeek, activitiesByDay, xpConfig, recoveryOverrides);
+            var weekSummary = WeekSummaries.Build(summarisedWeek, activitiesByDay, xpConfig, inputs.ContentPack, recoveryOverrides);
             var restDays = weekSummary.RestDays
                 .Where(d => d < today)
                 .ToList();
@@ -110,8 +110,8 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 RestDays = restDays,
                 Qualifies = weekSummary.Qualifies,
                 Streak = streak,
-                ConXp = weekAwards.Where(a => a.Stat == Stat.Con).Sum(a => a.Xp),
-                WisXp = weekAwards.Where(a => a.Stat == Stat.Wis).Sum(a => a.Xp),
+                ConXp = weekAwards.Where(a => a.Stat == StatKey.Con).Sum(a => a.Xp),
+                WisXp = weekAwards.Where(a => a.Stat == StatKey.Wis).Sum(a => a.Xp),
                 LoadRatio = loadRatio,
                 CorruptionGained = corruptionGained,
                 Taper = taperDto
