@@ -132,10 +132,15 @@ internal static class CampaignRules
 
             if (table is not null)
             {
-                targetShare = table.Brackets
-                    .Where(b => raceDemands[table.Demand] > b.OverValue)
-                    .MaxBy(b => b.OverValue)!
-                    .TargetShare;
+                var tableValue = DemandValue(raceDemands, table.Demand);
+                var bracket = table.Brackets
+                    .Where(b => tableValue > b.OverValue)
+                    .MaxBy(b => b.OverValue);
+
+                if (bracket is not null)
+                {
+                    targetShare = bracket.TargetShare;
+                }
             }
 
             var targetDto = new CampaignTargetDto
