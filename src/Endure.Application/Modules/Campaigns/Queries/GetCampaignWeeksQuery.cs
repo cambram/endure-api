@@ -98,6 +98,14 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 corruptionGained = corruptionWeek.CorruptionGained;
             }
 
+            var indicatorDtos = WeeklyIndicators.Build(summarisedWeek, activitiesByDay, inputs.ContentPack);
+            IReadOnlyList<WeekIndicatorDto>? indicators = null;
+
+            if (indicatorDtos.Count > 0)
+            {
+                indicators = indicatorDtos;
+            }
+
             var weekDto = new CampaignWeekDto
             {
                 Number = week.Number,
@@ -114,7 +122,8 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 WisXp = weekAwards.Where(a => a.Stat == StatKey.Wis).Sum(a => a.Xp),
                 LoadRatio = loadRatio,
                 CorruptionGained = corruptionGained,
-                Taper = taperDto
+                Taper = taperDto,
+                Indicators = indicators
             };
 
             weekDtos.Add(weekDto);

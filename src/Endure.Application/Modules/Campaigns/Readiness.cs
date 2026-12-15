@@ -10,13 +10,13 @@ internal static class Readiness
     private const int MetresPerKm = 1000;
     private const int SecondsPerMinute = 60;
 
-    internal static ReadinessScore Calculate(IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, int buff, ContentPack contentPack, IReadOnlyList<CampaignTargetDto> targets)
+    internal static ReadinessScore Calculate(IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, IReadOnlyList<CampaignWeek> weeks, int buff, ContentPack contentPack, IReadOnlyList<CampaignTargetDto> targets)
     {
         var parts = new List<BossReadinessPartDto>();
 
         foreach (var part in contentPack.ReadinessParts)
         {
-            parts.Add(ScorePart(part, activities, completedWeekSummaries, targets));
+            parts.Add(ScorePart(part, activities, completedWeekSummaries, weeks, targets));
         }
 
         var partsScore = (int)Math.Round(100 * parts.Sum(p => p.Value) / parts.Count, MidpointRounding.AwayFromZero);
@@ -31,16 +31,11 @@ internal static class Readiness
         return readinessScore;
     }
 
-    private static BossReadinessPartDto ScorePart(ReadinessPart part, IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, IReadOnlyList<CampaignTargetDto> targets)
+    private static BossReadinessPartDto ScorePart(ReadinessPart part, IReadOnlyList<StravaActivity> activities, IReadOnlyList<WeekSummary> completedWeekSummaries, IReadOnlyList<CampaignWeek> weeks, IReadOnlyList<CampaignTargetDto> targets)
     {
         if (part.Kind == ReadinessPartKind.Consistency)
         {
             return ScoreConsistency(part, completedWeekSummaries);
-        }
-
-        if (part.Kind == ReadinessPartKind.BiggestWeek)
-        {
-            throw new NotSupportedException($"Readiness part {part.Key} uses BiggestWeek, which is not supported yet.");
         }
 
         var target = targets.Single(t => t.Key == part.Key);
@@ -70,6 +65,11 @@ internal static class Readiness
             bestBy = BestBy(bestActivity, measure);
         }
 
+        if (part.Kind == ReadinessPartKind.BiggestWeek)
+        {
+            best = BiggestWeek(matching, weeks, measure);
+        }
+
         var partDto = new BossReadinessPartDto
         {
             Key = part.Key,
@@ -83,6 +83,22 @@ internal static class Readiness
         };
 
         return partDto;
+    }
+
+    private static decimal BiggestWeek(IReadOnlyList<StravaActivity> matching, IReadOnlyList<CampaignWeek> weeks, Measure measure)
+    {
+        var best = 0m;
+
+        foreach (var week in weeks)
+        {
+            var total = matching
+                .Where(a => week.StartDate <= DateOnly.FromDateTime(a.StartDateLocal) && DateOnly.FromDateTime(a.StartDateLocal) <= week.EndDate)
+                .Sum(a => MeasureOf(a, measure));
+
+            best = Math.Max(best, total);
+        }
+
+        return best;
     }
 
     private static BossReadinessPartDto ScoreConsistency(ReadinessPart part, IReadOnlyList<WeekSummary> completedWeekSummaries)

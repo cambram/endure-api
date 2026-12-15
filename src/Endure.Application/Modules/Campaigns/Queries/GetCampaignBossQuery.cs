@@ -40,7 +40,7 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
         var targets = CampaignRules.TrainingTargets(campaign.RaceDemands, inputs.ContentPack);
 
         var battleReadyBuff = TaperAdherence.Buff(completedWeekSummaries, inputs.Weeks.Count, inputs.XpConfig);
-        var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, battleReadyBuff, inputs.ContentPack, targets);
+        var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, inputs.Weeks, battleReadyBuff, inputs.ContentPack, targets);
 
         var demands = CampaignRules.Demands(campaign.RaceDemands, inputs.ContentPack);
 
