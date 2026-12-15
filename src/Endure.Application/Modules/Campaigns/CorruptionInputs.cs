@@ -16,12 +16,13 @@ internal sealed record CorruptionInputs
     public required IReadOnlyList<CampaignWeek> Weeks { get; init; }
     public required IReadOnlyList<StravaActivity> Activities { get; init; }
     public required ILookup<DateOnly, StravaActivity> ActivitiesByDay { get; init; }
+    public required ILookup<DateOnly, StravaActivity> LookbackByDay { get; init; }
     public required IReadOnlyDictionary<long, bool> RecoveryOverrides { get; init; }
     public required IReadOnlySet<DateOnly> LoggedRecoveryDays { get; init; }
 
     public CorruptionWalk Walk()
     {
-        var corruptionWalk = CorruptionMeter.Walk(Weeks, Campaign.StartDate, LastDay, Today, ActivitiesByDay, LoggedRecoveryDays, XpConfig, ContentPack, RecoveryOverrides);
+        var corruptionWalk = CorruptionMeter.Walk(Weeks, Campaign.StartDate, LastDay, Today, Campaign.EndDate, LookbackByDay, ActivitiesByDay, LoggedRecoveryDays, XpConfig, ContentPack, RecoveryOverrides);
 
         return corruptionWalk;
     }

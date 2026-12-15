@@ -33,12 +33,25 @@ internal sealed class GetCampaignCorruptionQueryHandler : IRequestHandler<GetCam
 
         foreach (var day in corruptionWalk.Days)
         {
+            LongRunSpikeDto? longRunSpikeDto = null;
+
+            if (day.LongRunSpike is not null)
+            {
+                longRunSpikeDto = new LongRunSpikeDto
+                {
+                    Measure = day.LongRunSpike.Measure.ToString(),
+                    Ratio = day.LongRunSpike.Ratio,
+                    CorruptionGained = day.LongRunSpike.CorruptionGained
+                };
+            }
+
             var dayDto = new CorruptionDayDto
             {
                 Date = day.Date,
                 Meter = day.EndMeter,
                 IsRestDay = day.IsRestDay,
-                IsRecoveryDay = day.IsRecoveryDay
+                IsRecoveryDay = day.IsRecoveryDay,
+                LongRunSpike = longRunSpikeDto
             };
 
             dayDtos.Add(dayDto);

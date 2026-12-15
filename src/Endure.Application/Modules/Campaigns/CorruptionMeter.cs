@@ -14,6 +14,8 @@ internal static class CorruptionMeter
         DateOnly startDate,
         DateOnly lastDay,
         DateOnly today,
+        DateOnly raceDate,
+        ILookup<DateOnly, StravaActivity> lookbackByDay,
         ILookup<DateOnly, StravaActivity> activitiesByDay,
         IReadOnlySet<DateOnly> loggedRecoveryDays,
         XpConfig xpConfig,
@@ -48,6 +50,13 @@ internal static class CorruptionMeter
                 meter = Math.Max(0, meter);
             }
 
+            var longRunSpike = LongRunSpikes.Find(day, raceDate, lookbackByDay, contentPack, xpConfig.CorruptionPerRatio);
+
+            if (longRunSpike is not null)
+            {
+                meter = Math.Min(xpConfig.CorruptedThreshold, meter + longRunSpike.CorruptionGained);
+            }
+
             if (day == week.EndDate && CampaignCalendar.IsComplete(week, today))
             {
                 var summary = WeekSummaries.Build(week, activitiesByDay, xpConfig, contentPack, recoveryOverrides);
@@ -62,7 +71,8 @@ internal static class CorruptionMeter
                 StartMeter = startMeter,
                 EndMeter = meter,
                 IsRestDay = isRestDay,
-                IsRecoveryDay = isRecoveryDay
+                IsRecoveryDay = isRecoveryDay,
+                LongRunSpike = longRunSpike
             };
             days.Add(corruptionDay);
         }

@@ -63,7 +63,7 @@ public sealed class CorruptionMeterTests
         var weeks = CampaignCalendar.Weeks(Start, End);
         var activitiesByDay = activities.ToLookup(a => a.Day, a => a.Activity);
 
-        var walk = CorruptionMeter.Walk(weeks, Start, End, Today, activitiesByDay, new HashSet<DateOnly>(), XpConfigConfiguration.CreateDefault(), TrailRunningPack.Pack, new Dictionary<long, bool>());
+        var walk = CorruptionMeter.Walk(weeks, Start, End, Today, End, activitiesByDay, activitiesByDay, new HashSet<DateOnly>(), XpConfigConfiguration.CreateDefault(), TrailRunningPack.Pack, new Dictionary<long, bool>());
 
         return walk;
     }
