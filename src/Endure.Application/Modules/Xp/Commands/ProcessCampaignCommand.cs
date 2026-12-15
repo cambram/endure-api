@@ -115,6 +115,13 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                 {
                     awards.Add(RestDayAward(campaign, restDay, xpConfig));
                 }
+
+                var taperResult = TaperAdherence.Judge(weekSummary, weekSummaries, weeks.Count, xpConfig);
+
+                if (taperResult is not null && taperResult.Kept)
+                {
+                    awards.Add(TaperWeekAward(campaign, week, xpConfig));
+                }
             }
         }
 
@@ -177,6 +184,21 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
             Source = XpSource.RestDay,
             AwardDate = restDay,
             Xp = xpConfig.WisXpPerRestDay
+        };
+
+        return xpAward;
+    }
+
+    private static XpAward TaperWeekAward(Campaign campaign, CampaignWeek week, XpConfig xpConfig)
+    {
+        var xpAward = new XpAward
+        {
+            CampaignId = campaign.Id,
+            ActivityId = null,
+            Stat = Stat.Wis,
+            Source = XpSource.TaperWeek,
+            AwardDate = week.StartDate,
+            Xp = xpConfig.WisXpPerTaperWeek
         };
 
         return xpAward;

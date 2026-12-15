@@ -67,6 +67,21 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 weekSummaries.Add(weekSummary);
             }
 
+            var judgedSummary = weekSummary with { RestDays = restDays };
+            var taperResult = TaperAdherence.Judge(judgedSummary, weekSummaries, weeks.Count, xpConfig);
+            TaperWeekDto? taperDto = null;
+
+            if (taperResult is not null)
+            {
+                taperDto = new TaperWeekDto
+                {
+                    MaxLoadRatio = xpConfig.TaperMaxLoadRatio,
+                    LimitSeconds = (int)taperResult.LimitSeconds,
+                    MinRestDays = xpConfig.TaperMinRestDays,
+                    Kept = taperResult.Kept
+                };
+            }
+
             var streak = WeekSummaries.Streak(weekSummaries);
 
             var weekAwards = datedAwards
@@ -98,7 +113,8 @@ internal sealed class GetCampaignWeeksQueryHandler : IRequestHandler<GetCampaign
                 ConXp = weekAwards.Where(a => a.Stat == Stat.Con).Sum(a => a.Xp),
                 WisXp = weekAwards.Where(a => a.Stat == Stat.Wis).Sum(a => a.Xp),
                 LoadRatio = loadRatio,
-                CorruptionGained = corruptionGained
+                CorruptionGained = corruptionGained,
+                Taper = taperDto
             };
 
             weekDtos.Add(weekDto);

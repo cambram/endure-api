@@ -27,6 +27,22 @@ internal sealed class CampaignRepository : ICampaignRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public Task<Campaign?> GetLatestEndedAsync(Guid appUserId, DateOnly today, CancellationToken cancellationToken)
+    {
+        return _context.Campaigns
+            .Where(c => c.AppUserId == appUserId && c.EndDate < today)
+            .OrderByDescending(c => c.EndDate)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Campaign>> ListAsync(Guid appUserId, CancellationToken cancellationToken)
+    {
+        return await _context.Campaigns
+            .Where(c => c.AppUserId == appUserId)
+            .OrderByDescending(c => c.StartDate)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<bool> HasOverlapAsync(Guid appUserId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
     {
         return _context.Campaigns.AnyAsync(

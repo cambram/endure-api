@@ -16,4 +16,5 @@ public sealed record CampaignWeekDto
     public required int WisXp { get; init; }
     public required decimal? LoadRatio { get; init; }
     public required int CorruptionGained { get; init; }
+    public required TaperWeekDto? Taper { get; init; }
 }

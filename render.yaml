@@ -1,0 +1,55 @@
+databases:
+  - name: endure-db
+    databaseName: endure
+    user: endure
+    plan: basic-256mb
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: endure-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    preDeployCommand: /app/docker-entrypoint.sh migrate
+    disk:
+      name: endure-api-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: PGHOST
+        fromDatabase:
+          name: endure-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: endure-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: endure-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: endure-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: endure-db
+          property: password
+      - key: Jwt__Key
+        generateValue: true
+      - key: DataProtection__KeysPath
+        value: /var/data/keys
+      - key: Strava__ClientId
+        sync: false
+      - key: Strava__ClientSecret
+        sync: false
+      - key: Strava__RedirectUri
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false

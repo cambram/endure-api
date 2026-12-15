@@ -280,6 +280,16 @@ public sealed class CampaignAccessTests
                 .FirstOrDefault());
         }
 
+        public Task<Campaign?> GetLatestEndedAsync(Guid appUserId, DateOnly today, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<Campaign?>(null);
+        }
+
+        public Task<IReadOnlyList<Campaign>> ListAsync(Guid appUserId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Campaign>>(new List<Campaign>());
+        }
+
         public Task<bool> HasOverlapAsync(Guid appUserId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
         {
             return Task.FromResult(Campaigns.Any(c => c.AppUserId == appUserId && c.StartDate <= endDate && c.EndDate >= startDate));
