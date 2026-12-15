@@ -2,6 +2,8 @@ using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.ContentPacks.Packs;
 using Endure.Application.Modules.Xp;
+using Endure.Application.Modules.Xp.Commands;
+using Endure.Domain.Modules.Users.Entities;
 using Endure.Domain.Modules.Activities.Entities;
 using Endure.Domain.Modules.Campaigns.Entities;
 using Endure.Infrastructure.Persistence.Configuration.Xp;
@@ -11,6 +13,8 @@ namespace Endure.Tests;
 public sealed class MountainBikingPackTests
 {
     private static readonly ContentPack Pack = MountainBikingPack.Pack;
+
+    private static readonly Guid UserId = Guid.NewGuid();
 
     private static readonly DateOnly RaceDate = new(2026, 5, 10);
 
@@ -46,7 +50,7 @@ public sealed class MountainBikingPackTests
     {
         var earning = new StatEarning { Stat = new Endure.Domain.Modules.Xp.Entities.StatKey("End"), Quantity = 400m, Rate = 1m, Cap = Pack.EndActivityCap };
 
-        Assert.True(ActivityCaps.CappedBaseXp(earning, Campaign, Pack, CampaignRules.IsRaceDay(RaceDate.AddDays(-5), Campaign)) < 400m);
+        Assert.InRange(ActivityCaps.CappedBaseXp(earning, Campaign, Pack, CampaignRules.IsRaceDay(RaceDate.AddDays(-5), Campaign)), 343.01m, 399.99m);
         Assert.Equal(400m, ActivityCaps.CappedBaseXp(earning, Campaign, Pack, CampaignRules.IsRaceDay(RaceDate.AddDays(-1), Campaign)));
     }
 
@@ -69,12 +73,43 @@ public sealed class MountainBikingPackTests
     }
 
     [Fact]
-    public void TheTrailShredderBonusIsOnGrit()
+    public async Task TheTrailShredderBonusMultipliesGritByOnePointOne()
     {
-        var gritRule = Pack.XpRules.Single(r => r.Stat == "Grt");
+        var campaignRepository = new CampaignProcessorTests.FakeCampaignRepository
+        {
+            Campaign = new Campaign
+            {
+                Id = 1,
+                AppUserId = UserId,
+                ContentPackId = "mountain-biking",
+                RaceDemands = Sani2c,
+                Class = "TrailShredder",
+                StartDate = new DateOnly(2026, 3, 1),
+                EndDate = RaceDate
+            }
+        };
+        var activities = new CampaignProcessorTests.FakeStravaActivityRepository();
+        activities.Activities.Add(new StravaActivity
+        {
+            Id = 1,
+            AppUserId = UserId,
+            Name = "Ride",
+            SportType = "MountainBikeRide",
+            MovingTime = 3600,
+            ElapsedTime = 7200,
+            TotalElevationGain = 0m,
+            StartDate = new DateTime(2026, 3, 2, 7, 0, 0, DateTimeKind.Utc)
+        });
+        var awards = new CampaignProcessorTests.FakeXpAwardRepository();
+        var gameData = new CampaignProcessorTests.FakeActivityGameDataRepository();
+        var appUsers = new CampaignProcessorTests.FakeAppUserRepository { AppUser = new AppUser { Id = UserId, Timezone = "UTC" } };
+        var loader = new CorruptionInputsLoader(campaignRepository, appUsers, activities, new CampaignProcessorTests.FakeXpConfigRepository(), gameData, new CampaignProcessorTests.FakeRecoveryLogRepository());
+        var handler = new ProcessCampaignCommandHandler(loader, gameData, awards, new CampaignProcessorTests.QueuedDiceRoller(Enumerable.Repeat(10, 10).ToArray()));
 
-        Assert.Equal("Grt", Pack.Classes.Single(c => c.Key == "TrailShredder").BonusStat);
-        Assert.Equal(["MountainBikeRide"], gritRule.SportTypes);
+        await handler.Handle(new ProcessCampaignCommand(UserId, 1), CancellationToken.None);
+
+        Assert.Equal(132, awards.Awards.Single(a => a.Stat == new Endure.Domain.Modules.Xp.Entities.StatKey("Grt")).Xp);
+        Assert.Equal(60, awards.Awards.Single(a => a.Stat == Endure.Domain.Modules.Xp.Entities.StatKey.End).Xp);
     }
 
     [Fact]

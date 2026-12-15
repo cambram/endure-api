@@ -3,7 +3,7 @@ namespace Endure.Application.Modules.ContentPacks.Packs;
 public static class MountainBikingPack
 {
     private static readonly string[] RideSportTypes = ["Ride", "MountainBikeRide", "GravelRide", "VirtualRide"];
-    private static readonly string[] RideAndRunSportTypes = ["Ride", "MountainBikeRide", "GravelRide", "VirtualRide", "Run", "TrailRun", "VirtualRun"];
+    private static readonly string[] RideAndRunSportTypes = ["Ride", "MountainBikeRide", "GravelRide", "VirtualRide", "Handcycle", "Velomobile", "Run", "TrailRun", "VirtualRun"];
 
     private static ActivityCap StageCap()
     {
