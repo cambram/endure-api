@@ -26,7 +26,7 @@ public sealed class ContentPackTests
         var vrtRule = Assert.Single(_trailRunning.XpRules);
         Assert.Equal("Vrt", vrtRule.Stat);
         Assert.Equal(Measure.ElevationM, vrtRule.Measure);
-        Assert.Equal(0.1m, vrtRule.Rate);
+        Assert.Equal(0.3m, vrtRule.Rate);
         Assert.Equal(["Run", "TrailRun", "VirtualRun"], vrtRule.SportTypes);
 
         var bonusByClass = _trailRunning.Classes.ToDictionary(c => c.Key, c => c.BonusStat);

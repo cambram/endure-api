@@ -1,5 +1,5 @@
 {
-  "characterLevel": 42,
+  "characterLevel": 52,
   "stats": [
     {
       "stat": "End",
@@ -16,40 +16,40 @@
       "name": "Strength",
       "abbreviation": "STR",
       "description": "Strength development through dedicated strength-training activities.",
-      "totalXp": 234,
-      "level": 23,
-      "xpIntoLevel": 10,
-      "xpForNextLevel": 21
+      "totalXp": 351,
+      "level": 28,
+      "xpIntoLevel": 8,
+      "xpForNextLevel": 28
     },
     {
       "stat": "Con",
       "name": "Constitution",
       "abbreviation": "CON",
       "description": "Consistency. Weeks in a row with three or more sessions.",
-      "totalXp": 1200,
-      "level": 46,
-      "xpIntoLevel": 33,
-      "xpForNextLevel": 68
+      "totalXp": 1800,
+      "level": 54,
+      "xpIntoLevel": 4,
+      "xpForNextLevel": 93
     },
     {
       "stat": "Wis",
       "name": "Wisdom",
       "abbreviation": "WIS",
       "description": "Recovery. Rest days, recovery sessions and sticking to the taper.",
-      "totalXp": 565,
-      "level": 34,
-      "xpIntoLevel": 24,
-      "xpForNextLevel": 40
+      "totalXp": 1370,
+      "level": 48,
+      "xpIntoLevel": 63,
+      "xpForNextLevel": 74
     },
     {
       "stat": "Vrt",
       "name": "Vertical",
       "abbreviation": "VRT",
       "description": "Climbing ability through elevation gain on running activities.",
-      "totalXp": 1128,
-      "level": 45,
-      "xpIntoLevel": 27,
-      "xpForNextLevel": 66
+      "totalXp": 3378,
+      "level": 67,
+      "xpIntoLevel": 107,
+      "xpForNextLevel": 139
     }
   ]
 }

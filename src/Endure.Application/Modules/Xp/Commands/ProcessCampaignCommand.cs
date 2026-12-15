@@ -130,9 +130,9 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
     private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatKey stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, ContentPack contentPack)
     {
         var classMultiplier = 1.00m;
-        var classDefinition = contentPack.Classes.First(c => c.Key == campaign.Class);
+        var classDefinition = contentPack.Classes.FirstOrDefault(c => c.Key == campaign.Class);
 
-        if (new StatKey(classDefinition.BonusStat) == stat)
+        if (classDefinition is not null && new StatKey(classDefinition.BonusStat) == stat)
         {
             classMultiplier += contentPack.ClassBonus;
         }

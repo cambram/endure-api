@@ -468,7 +468,7 @@ namespace Endure.Infrastructure.Persistence.Migrations
                             Id = 1,
                             BattleReadyBuff = 5,
                             ConStreakCap = 4,
-                            ConXpPerWeek = 50,
+                            ConXpPerWeek = 75,
                             CorruptedThreshold = 100,
                             CorruptedXpMultiplier = 0.50m,
                             CorruptionFreeLoadRatio = 1.1m,
@@ -487,15 +487,15 @@ namespace Endure.Infrastructure.Persistence.Migrations
                             RecoverySessionsPerDay = 1,
                             SessionsPerQualifyingWeek = 3,
                             SoftCapMultiplier = 20m,
-                            StrXpPerMinute = 2m,
+                            StrXpPerMinute = 3m,
                             TaperMaxLoadRatio = 0.70m,
                             TaperMinRestDays = 2,
                             TaperWeeks = 2,
                             UpdatedAtUtc = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
                             WisRestDaysPerWeek = 2,
-                            WisXpPerRecoveryDay = 10,
-                            WisXpPerRestDay = 25,
-                            WisXpPerTaperWeek = 100
+                            WisXpPerRecoveryDay = 25,
+                            WisXpPerRestDay = 60,
+                            WisXpPerTaperWeek = 250
                         });
                 });
 

@@ -61,14 +61,14 @@ public sealed class CampaignProcessorTests
         (long?, StatKey, int)[] expectedAwards =
         [
             (1, StatKey.End, 80),
-            (1, new StatKey("Vrt"), 55),
+            (1, new StatKey("Vrt"), 164),
             (2, StatKey.End, 50),
-            (2, new StatKey("Vrt"), 13),
-            (3, StatKey.Str, 48),
-            (null, StatKey.Wis, 10),
-            (null, StatKey.Con, 50),
+            (2, new StatKey("Vrt"), 38),
+            (3, StatKey.Str, 72),
             (null, StatKey.Wis, 25),
-            (null, StatKey.Wis, 25)
+            (null, StatKey.Con, 75),
+            (null, StatKey.Wis, 60),
+            (null, StatKey.Wis, 60)
         ];
 
         Assert.Equal(9, firstRun.AwardsInserted);
@@ -111,12 +111,12 @@ public sealed class CampaignProcessorTests
 
         (DateOnly?, int)[] expectedConAwards =
         [
-            (startDate, 50),
-            (startDate.AddDays(7), 100),
-            (startDate.AddDays(14), 150),
-            (startDate.AddDays(21), 200),
-            (startDate.AddDays(28), 200),
-            (startDate.AddDays(42), 50)
+            (startDate, 75),
+            (startDate.AddDays(7), 150),
+            (startDate.AddDays(14), 225),
+            (startDate.AddDays(21), 300),
+            (startDate.AddDays(28), 300),
+            (startDate.AddDays(42), 75)
         ];
 
         Assert.Equal(expectedConAwards, conAwards);
@@ -141,15 +141,15 @@ public sealed class CampaignProcessorTests
 
         (DateOnly?, int)[] expectedWisAwards =
         [
-            (new DateOnly(2026, 1, 5), 25),
-            (new DateOnly(2026, 1, 7), 25)
+            (new DateOnly(2026, 1, 5), 60),
+            (new DateOnly(2026, 1, 7), 60)
         ];
 
         Assert.Equal(expectedWisAwards, wisAwards);
     }
 
     [Fact]
-    public async Task ASaunaActivityAndALoggedIceBathOnOneDayEarnTenWisNotTwenty()
+    public async Task ASaunaActivityAndALoggedIceBathOnOneDayEarnTwentyFiveWisNotFifty()
     {
         _recoveryLogRepository.Logs.Add(new RecoveryLog { AppUserId = AppUserId, RecoveryDate = new DateOnly(2026, 1, 7), Kind = RecoveryKind.IceBath });
         _recoveryLogRepository.Logs.Add(new RecoveryLog { AppUserId = AppUserId, RecoveryDate = new DateOnly(2026, 1, 9), Kind = RecoveryKind.Sauna });
@@ -163,8 +163,8 @@ public sealed class CampaignProcessorTests
 
         (StatKey, DateOnly?, int)[] expectedRecoveryAwards =
         [
-            (StatKey.Wis, new DateOnly(2026, 1, 7), 10),
-            (StatKey.Wis, new DateOnly(2026, 1, 9), 10)
+            (StatKey.Wis, new DateOnly(2026, 1, 7), 25),
+            (StatKey.Wis, new DateOnly(2026, 1, 9), 25)
         ];
 
         Assert.Equal(expectedRecoveryAwards, recoveryAwards);
