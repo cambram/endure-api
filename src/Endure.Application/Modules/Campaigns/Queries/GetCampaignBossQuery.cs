@@ -42,20 +42,7 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
         var battleReadyBuff = TaperAdherence.Buff(completedWeekSummaries, inputs.Weeks.Count, inputs.XpConfig);
         var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, battleReadyBuff, inputs.ContentPack, targets);
 
-        var demands = new List<BossDemandDto>();
-
-        foreach (var demand in inputs.ContentPack.RaceDemands.Where(d => campaign.RaceDemands.ContainsKey(d.Key)))
-        {
-            var demandDto = new BossDemandDto
-            {
-                Key = demand.Key,
-                Label = demand.Label,
-                Unit = demand.Unit,
-                Value = campaign.RaceDemands[demand.Key]
-            };
-
-            demands.Add(demandDto);
-        }
+        var demands = CampaignRules.Demands(campaign.RaceDemands, inputs.ContentPack);
 
         var bossDto = new BossDto
         {

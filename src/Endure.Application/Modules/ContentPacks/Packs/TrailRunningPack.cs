@@ -92,6 +92,7 @@ public static class TrailRunningPack
             new ReadinessPart
             {
                 Key = "Distance",
+                Description = "Your longest single run against the distance target.",
                 Label = "Longest run",
                 Kind = ReadinessPartKind.LongestSingle,
                 SportTypes = RunningSportTypes,
@@ -102,6 +103,7 @@ public static class TrailRunningPack
             new ReadinessPart
             {
                 Key = "Climb",
+                Description = "Your biggest day of running climb against the climb target.",
                 Label = "Biggest climb day",
                 Kind = ReadinessPartKind.BiggestDay,
                 SportTypes = RunningSportTypes,
@@ -112,6 +114,7 @@ public static class TrailRunningPack
             new ReadinessPart
             {
                 Key = "Consistency",
+                Description = "Qualifying weeks among the last 4 completed weeks.",
                 Label = "Consistency",
                 Kind = ReadinessPartKind.Consistency,
                 SportTypes = [],

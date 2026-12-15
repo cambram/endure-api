@@ -9,6 +9,20 @@
   "contentPackName": "Trail Running",
   "bossHp": 50,
   "bossHeight": 3000,
+  "raceDemands": [
+    {
+      "key": "DistanceKm",
+      "label": "Distance",
+      "unit": "km",
+      "value": 50
+    },
+    {
+      "key": "ElevationGainM",
+      "label": "Elevation gain",
+      "unit": "m",
+      "value": 3000
+    }
+  ],
   "targets": [
     {
       "key": "Distance",

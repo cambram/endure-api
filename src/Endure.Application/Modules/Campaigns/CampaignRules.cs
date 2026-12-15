@@ -19,6 +19,26 @@ internal static class CampaignRules
         return (int)campaign.RaceDemands[ElevationGainMKey];
     }
 
+    internal static IReadOnlyList<BossDemandDto> Demands(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
+    {
+        var demands = new List<BossDemandDto>();
+
+        foreach (var demand in contentPack.RaceDemands.Where(d => raceDemands.ContainsKey(d.Key)))
+        {
+            var demandDto = new BossDemandDto
+            {
+                Key = demand.Key,
+                Label = demand.Label,
+                Unit = demand.Unit,
+                Value = raceDemands[demand.Key]
+            };
+
+            demands.Add(demandDto);
+        }
+
+        return demands;
+    }
+
     internal static string? SuggestClass(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
     {
         var rule = contentPack.ClassSuggestion;

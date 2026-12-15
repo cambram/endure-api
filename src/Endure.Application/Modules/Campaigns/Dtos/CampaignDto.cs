@@ -12,6 +12,7 @@ public sealed record CampaignDto
     public required string ContentPackName { get; init; }
     public required decimal BossHp { get; init; }
     public required int BossHeight { get; init; }
+    public required IReadOnlyList<BossDemandDto> RaceDemands { get; init; }
     public required IReadOnlyList<CampaignTargetDto> Targets { get; init; }
     public required DateOnly StartDate { get; init; }
     public required DateOnly EndDate { get; init; }

@@ -18,6 +18,7 @@
     {
       "key": "Distance",
       "label": "Longest run",
+      "description": "Your longest single run against the distance target.",
       "unit": "km",
       "value": 1,
       "best": 32,
@@ -32,6 +33,7 @@
     {
       "key": "Climb",
       "label": "Biggest climb day",
+      "description": "Your biggest day of running climb against the climb target.",
       "unit": "m",
       "value": 0.6111111111111111111111111111,
       "best": 1100,
@@ -46,6 +48,7 @@
     {
       "key": "Consistency",
       "label": "Consistency",
+      "description": "Qualifying weeks among the last 4 completed weeks.",
       "unit": "weeks",
       "value": 1,
       "best": 4,

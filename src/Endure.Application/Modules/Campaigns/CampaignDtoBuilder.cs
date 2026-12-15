@@ -27,6 +27,7 @@ internal static class CampaignDtoBuilder
             ContentPackName = contentPack.Name,
             BossHp = distanceKm,
             BossHeight = elevationGainM,
+            RaceDemands = CampaignRules.Demands(campaign.RaceDemands, contentPack),
             Targets = targets,
             StartDate = campaign.StartDate,
             EndDate = campaign.EndDate,

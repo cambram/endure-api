@@ -86,7 +86,7 @@ public sealed class ReadinessTests
     {
         var pack = TrailRunningPack.Pack with
         {
-            ReadinessParts = [new ReadinessPart { Key = "Week", Label = "Biggest week", Kind = ReadinessPartKind.BiggestWeek, SportTypes = [], TargetMultiplier = 1m }]
+            ReadinessParts = [new ReadinessPart { Key = "Week", Label = "Biggest week", Description = "Biggest week.", Kind = ReadinessPartKind.BiggestWeek, SportTypes = [], TargetMultiplier = 1m }]
         };
 
         Assert.Throws<NotSupportedException>(CalculateWithBiggestWeek);

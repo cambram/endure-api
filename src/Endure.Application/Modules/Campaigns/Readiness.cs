@@ -74,6 +74,7 @@ internal static class Readiness
         {
             Key = part.Key,
             Label = part.Label,
+            Description = part.Description,
             Unit = target.Unit,
             Value = Ratio(best, target.Value),
             Best = best,
@@ -103,6 +104,7 @@ internal static class Readiness
         {
             Key = part.Key,
             Label = part.Label,
+            Description = part.Description,
             Unit = "weeks",
             Value = value,
             Best = qualifying,
