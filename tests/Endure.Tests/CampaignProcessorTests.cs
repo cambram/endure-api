@@ -418,6 +418,9 @@ public sealed class CampaignProcessorTests
 
         public Task UpsertAsync(IReadOnlyCollection<StravaActivity> activities, CancellationToken cancellationToken)
         {
+            Activities.RemoveAll(a => activities.Any(u => u.Id == a.Id));
+            Activities.AddRange(activities);
+
             return Task.CompletedTask;
         }
     }
