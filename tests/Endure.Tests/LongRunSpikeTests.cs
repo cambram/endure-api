@@ -80,6 +80,30 @@ public sealed class LongRunSpikeTests
         Assert.Null(days.Single(d => d.Date == Start.AddDays(31)).LongRunSpike);
     }
 
+    [Fact]
+    public void ARunExactlyThirtyDaysEarlierIsHistory()
+    {
+        var days = Walk(Measure.DistanceKm, Run(Start, 20m, 120), Run(Start.AddDays(30), 29m, 150));
+
+        Assert.Equal(30, days.Single(d => d.Date == Start.AddDays(30)).LongRunSpike!.CorruptionGained);
+    }
+
+    [Fact]
+    public void ExactlyA115PercentRunAddsNothing()
+    {
+        var days = Walk(Measure.DistanceKm, Run(Start, 20m, 120), Run(Start.AddDays(10), 23m, 130));
+
+        Assert.All(days, d => Assert.Null(d.LongRunSpike));
+    }
+
+    [Fact]
+    public void TheMeterCapsAtTheThreshold()
+    {
+        var days = Walk(Measure.DistanceKm, Run(Start, 20m, 120), Run(Start.AddDays(10), 60m, 400));
+
+        Assert.Equal(XpConfigConfiguration.CreateDefault().CorruptedThreshold, days.Single(d => d.Date == Start.AddDays(10)).EndMeter);
+    }
+
     private static List<CorruptionDay> Walk(Measure measure, params (DateOnly Day, StravaActivity Activity)[] runs)
     {
         return Walk(measure, [], runs);

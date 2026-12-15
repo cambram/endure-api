@@ -52,7 +52,7 @@ internal static class LongRunSpikes
             return null;
         }
 
-        // ASSUMPTION(M9-4): a day adds one spike, from its longest run against the longest run of the 30 previous days; recovery runs count like any run. Review: confirm one spike per day and whether recovery-tagged runs should be left out.
+        // ASSUMPTION(M9-4): a day adds one spike, from its longest run against the longest run of the 30 previous days; recovery runs count like any run; today's runs are walked too, so a run synced this morning raises today's displayed meter at once (XP unaffected, the processor reads StartMeter). Review: confirm one spike per day, whether recovery-tagged runs should be left out, and whether to walk today or skip it.
         var ratio = todays.Max() / previousLongest;
         var gained = (int)Math.Round((ratio - (1m + rule.MaxGrowth)) * corruptionPerRatio, MidpointRounding.AwayFromZero);
 
