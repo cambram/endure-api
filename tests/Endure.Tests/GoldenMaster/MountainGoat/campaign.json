@@ -3,6 +3,7 @@
   "raceName": "Golden 50K",
   "raceDistanceKm": 50,
   "raceElevationGainM": 3000,
+  "predictionTokens": 1,
   "class": "MountainGoat",
   "suggestedClass": "MountainGoat",
   "contentPackId": "trail-running",

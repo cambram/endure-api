@@ -21,6 +21,7 @@ internal static class CampaignDtoBuilder
             RaceName = campaign.RaceName,
             RaceDistanceKm = distanceKm,
             RaceElevationGainM = elevationGainM,
+            PredictionTokens = campaign.PredictionTokens,
             Class = campaign.Class,
             SuggestedClass = CampaignRules.SuggestClass(campaign.RaceDemands, contentPack),
             ContentPackId = contentPack.Id,

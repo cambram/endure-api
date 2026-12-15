@@ -6,6 +6,7 @@ public sealed record CampaignDto
     public required string RaceName { get; init; }
     public required decimal RaceDistanceKm { get; init; }
     public required int RaceElevationGainM { get; init; }
+    public required int PredictionTokens { get; init; }
     public required string Class { get; init; }
     public required string? SuggestedClass { get; init; }
     public required string ContentPackId { get; init; }

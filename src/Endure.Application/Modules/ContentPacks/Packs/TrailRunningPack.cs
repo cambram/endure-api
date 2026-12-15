@@ -91,6 +91,17 @@ public static class TrailRunningPack
                 Decimals = 0,
                 IsRequired = true,
                 IsPrediction = false
+            },
+            new RaceDemandDefinition
+            {
+                Key = "PredictedRaceTimeMin",
+                Label = "Predicted race time",
+                Unit = "min",
+                Min = 1m,
+                Max = 100000m,
+                Decimals = 0,
+                IsRequired = true,
+                IsPrediction = true
             }
         ],
         TargetBrackets =

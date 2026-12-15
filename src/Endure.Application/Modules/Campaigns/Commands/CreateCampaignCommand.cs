@@ -26,7 +26,8 @@ public sealed class CreateCampaignCommand : IRequest<CampaignDto>
 internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampaignCommand, CampaignDto>
 {
     private const int MaxRaceNameLength = 200;
-    private const string TrailRunningPackId = "trail-running";
+    private const int FirstEventPredictionTokens = 2;
+    private const int DefaultPredictionTokens = 1;
 
     private readonly ICampaignRepository _campaignRepository;
     private readonly IAppUserRepository _appUserRepository;
@@ -49,13 +50,9 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
             throw new ValidationException($"The race name must be between 1 and {MaxRaceNameLength} characters.");
         }
 
-        var contentPack = ContentPackRegistry.Get(TrailRunningPackId);
+        var contentPack = ContentPackRegistry.Get(request.ContentPackId ?? string.Empty);
 
-        var submittedDemands = new Dictionary<string, decimal?>
-        {
-            [CampaignRules.DistanceKmKey] = request.RaceDistanceKm,
-            [CampaignRules.ElevationGainMKey] = request.RaceElevationGainM
-        };
+        var submittedDemands = request.RaceDemands ?? new Dictionary<string, decimal?>();
 
         var raceDemands = RaceDemandValidator.Validate(contentPack, submittedDemands);
 
@@ -96,12 +93,20 @@ internal sealed class CreateCampaignCommandHandler : IRequestHandler<CreateCampa
             throw new ConflictException("This campaign overlaps another of your campaigns.");
         }
 
+        var predictionTokens = DefaultPredictionTokens;
+
+        if (request.FirstEventOfItsKind)
+        {
+            predictionTokens = FirstEventPredictionTokens;
+        }
+
         var campaign = new Campaign
         {
             AppUserId = command.AppUserId,
             RaceName = raceName,
             ContentPackId = contentPack.Id,
             RaceDemands = raceDemands,
+            PredictionTokens = predictionTokens,
             Class = classDefinition.Key,
             StartDate = startDate,
             EndDate = endDate
