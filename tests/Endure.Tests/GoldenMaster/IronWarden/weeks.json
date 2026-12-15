@@ -200,17 +200,15 @@
     "startDate": "2026-03-09",
     "endDate": "2026-03-15",
     "isComplete": true,
-    "sessions": 6,
+    "sessions": 7,
     "sessionsToQualify": 3,
-    "trainingLoadSeconds": 7200,
-    "restDays": [
-      "2026-03-15"
-    ],
+    "trainingLoadSeconds": 27000,
+    "restDays": [],
     "qualifies": true,
     "streak": 6,
     "conXp": 200,
-    "wisXp": 25,
-    "loadRatio": 0.5962732919254658385093167702,
+    "wisXp": 0,
+    "loadRatio": 2.2360248447204968944099378882,
     "corruptionGained": 0,
     "taper": {
       "maxLoadRatio": 0.70,

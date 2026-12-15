@@ -83,7 +83,8 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
                 foreach (var earning in classification.Earnings)
                 {
-                    awards.Add(ActivityAward(campaign, activity, earning, diceMultiplier, corruptionMultiplier, contentPack));
+                    var baseXp = ActivityCaps.CappedBaseXp(earning, campaign, contentPack, day == campaign.EndDate);
+                    awards.Add(ActivityAward(campaign, activity, earning.Stat, baseXp, diceMultiplier, corruptionMultiplier, contentPack));
                 }
             }
 
@@ -126,23 +127,23 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return processCampaignDto;
     }
 
-    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatEarning earning, decimal diceMultiplier, decimal corruptionMultiplier, ContentPack contentPack)
+    private static XpAward ActivityAward(Campaign campaign, StravaActivity activity, StatKey stat, decimal baseXp, decimal diceMultiplier, decimal corruptionMultiplier, ContentPack contentPack)
     {
         var classMultiplier = 1.00m;
         var classDefinition = contentPack.Classes.First(c => c.Key == campaign.Class);
 
-        if (new StatKey(classDefinition.BonusStat) == earning.Stat)
+        if (new StatKey(classDefinition.BonusStat) == stat)
         {
             classMultiplier += contentPack.ClassBonus;
         }
 
-        var xp = Math.Round(earning.BaseXp * classMultiplier * corruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
+        var xp = Math.Round(baseXp * classMultiplier * corruptionMultiplier * diceMultiplier, MidpointRounding.AwayFromZero);
 
         var xpAward = new XpAward
         {
             CampaignId = campaign.Id,
             ActivityId = activity.Id,
-            Stat = earning.Stat,
+            Stat = stat,
             Source = XpSource.Activity,
             AwardDate = null,
             Xp = (int)xp

@@ -291,7 +291,7 @@
     "stat": "End",
     "source": "Activity",
     "awardDate": null,
-    "xp": 300
+    "xp": 292
   },
   {
     "activityId": 22,
@@ -707,17 +707,24 @@
     "xp": 2
   },
   {
+    "activityId": 47,
+    "stat": "End",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 396
+  },
+  {
+    "activityId": 47,
+    "stat": "Vrt",
+    "source": "Activity",
+    "awardDate": null,
+    "xp": 360
+  },
+  {
     "activityId": null,
     "stat": "Con",
     "source": "ConWeek",
     "awardDate": "2026-03-09",
     "xp": 200
-  },
-  {
-    "activityId": null,
-    "stat": "Wis",
-    "source": "RestDay",
-    "awardDate": "2026-03-15",
-    "xp": 25
   }
 ]

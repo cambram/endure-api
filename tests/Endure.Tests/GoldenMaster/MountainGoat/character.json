@@ -1,15 +1,15 @@
 {
-  "characterLevel": 41,
+  "characterLevel": 42,
   "stats": [
     {
       "stat": "End",
       "name": "Endurance",
       "abbreviation": "END",
       "description": "Aerobic training volume and time spent training.",
-      "totalXp": 2539,
-      "level": 61,
-      "xpIntoLevel": 25,
-      "xpForNextLevel": 117
+      "totalXp": 2927,
+      "level": 64,
+      "xpIntoLevel": 52,
+      "xpForNextLevel": 128
     },
     {
       "stat": "Str",
@@ -36,20 +36,20 @@
       "name": "Wisdom",
       "abbreviation": "WIS",
       "description": "Recovery. Rest days, recovery sessions and sticking to the taper.",
-      "totalXp": 590,
-      "level": 35,
-      "xpIntoLevel": 9,
-      "xpForNextLevel": 41
+      "totalXp": 565,
+      "level": 34,
+      "xpIntoLevel": 24,
+      "xpForNextLevel": 40
     },
     {
       "stat": "Vrt",
       "name": "Vertical",
       "abbreviation": "VRT",
       "description": "Climbing ability through elevation gain on running activities.",
-      "totalXp": 732,
-      "level": 38,
-      "xpIntoLevel": 20,
-      "xpForNextLevel": 49
+      "totalXp": 1128,
+      "level": 45,
+      "xpIntoLevel": 27,
+      "xpForNextLevel": 66
     }
   ]
 }

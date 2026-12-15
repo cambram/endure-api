@@ -182,6 +182,8 @@ public sealed class GoldenMasterTests
         activities.Add(Activity(44, "Shakeout", "Run", 20, 3, 20, "2026-03-13"));
         activities.Add(Activity(45, "Shakeout", "Run", 20, 3, 20, "2026-03-14"));
 
+        activities.Add(Activity(47, "Race day", "TrailRun", 330, 50, 3000, "2026-03-15"));
+
         activities.Add(Activity(46, "After the race", "Run", 60, 10, 300, "2026-03-16"));
 
         _activityGameDataRepository.RecoveryOverrides[15] = true;

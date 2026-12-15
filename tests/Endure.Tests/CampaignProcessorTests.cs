@@ -36,6 +36,7 @@ public sealed class CampaignProcessorTests
             Id = CampaignId,
             AppUserId = AppUserId,
             ContentPackId = "trail-running",
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
             Class = "UltraNomad",
             StartDate = new DateOnly(2026, 1, 5),
             EndDate = new DateOnly(2026, 1, 11)
@@ -193,6 +194,32 @@ public sealed class CampaignProcessorTests
 
         Assert.Equal(44, enduranceXp[7]);
         Assert.Equal(22, enduranceXp[6]);
+    }
+
+    [Fact]
+    public async Task ARaceDayRunOf550MinutesEarns550EnduranceAndATrainingDayRunIsCapped()
+    {
+        _campaignRepository.Campaign!.Class = "IronWarden";
+        _campaignRepository.Campaign.EndDate = new DateOnly(2026, 1, 11);
+        _stravaActivityRepository.Activities.Clear();
+        _stravaActivityRepository.Activities.AddRange(
+        [
+            Activity(1, "Long training run", "Run", 33000, 0m, new DateTime(2026, 1, 8, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(2, "The race", "Run", 33000, 0m, new DateTime(2026, 1, 11, 7, 0, 0, DateTimeKind.Utc))
+        ]);
+
+        await Handler(new QueuedDiceRoller(10, 10)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var enduranceXp = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.Activity && a.Stat == StatKey.End)
+            .ToDictionary(a => a.ActivityId!.Value, a => a.Xp);
+
+        Assert.Equal(329, enduranceXp[1]);
+        Assert.Equal(550, enduranceXp[2]);
+
+        var secondRun = await Handler(new QueuedDiceRoller()).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        Assert.Equal(0, secondRun.AwardsInserted);
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)

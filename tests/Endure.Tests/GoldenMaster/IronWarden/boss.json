@@ -21,13 +21,13 @@
       "description": "Your longest single run against the distance target.",
       "unit": "km",
       "value": 1,
-      "best": 32,
+      "best": 50,
       "target": 30.00,
       "bestBy": {
-        "date": "2026-02-07",
-        "activityId": 22,
-        "activityName": "Peak long run",
-        "activityValue": 32
+        "date": "2026-03-15",
+        "activityId": 47,
+        "activityName": "Race day",
+        "activityValue": 50
       }
     },
     {
@@ -35,14 +35,14 @@
       "label": "Biggest climb day",
       "description": "Your biggest day of running climb against the climb target.",
       "unit": "m",
-      "value": 0.6111111111111111111111111111,
-      "best": 1100,
+      "value": 1,
+      "best": 3000,
       "target": 1800,
       "bestBy": {
-        "date": "2026-01-24",
-        "activityId": 13,
-        "activityName": "Long trail run",
-        "activityValue": 1100
+        "date": "2026-03-15",
+        "activityId": 47,
+        "activityName": "Race day",
+        "activityValue": 3000
       }
     },
     {
@@ -57,5 +57,5 @@
     }
   ],
   "buff": 5,
-  "score": 92
+  "score": 100
 }

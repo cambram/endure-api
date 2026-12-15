@@ -10,6 +10,26 @@ public static class TrailRunningPack
         Name = "Trail Running",
         Description = "Train for a trail race. Climbing earns Vertical.",
         EndXpPerMinute = 1m,
+        EndActivityCap = new ActivityCap
+        {
+            Source = "EstimatedRaceMinutes",
+            Factor = 0.55m,
+            Floor = 90m,
+            Ceiling = 360m,
+            TailShare = 0.25m
+        },
+        DerivedMeasures =
+        [
+            new DerivedRaceMeasure
+            {
+                Key = "EstimatedRaceMinutes",
+                Terms =
+                [
+                    new DerivedRaceTerm { Demand = "DistanceKm", PerUnit = 6m },
+                    new DerivedRaceTerm { Demand = "ElevationGainM", PerUnit = 0.06m }
+                ]
+            }
+        ],
         PackStats =
         [
             new StatDefinition
@@ -29,7 +49,9 @@ public static class TrailRunningPack
                 SportTypes = RunningSportTypes,
                 Stat = "Vrt",
                 Measure = Measure.ElevationM,
-                Rate = 0.1m
+                Rate = 0.1m,
+                // ASSUMPTION(M8-4): the VRT cap has a 1 m floor so a flat race (climb target 0) still has a valid cap. Review: confirm the floor, or give flat races no VRT cap.
+                ActivityCap = new ActivityCap { Source = "Climb", Floor = 1m, TailShare = 0.25m }
             }
         ],
         Classes =
