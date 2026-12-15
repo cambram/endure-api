@@ -8,7 +8,9 @@ internal static class CampaignDtoBuilder
 {
     internal static CampaignDto Build(Campaign campaign, DateOnly today, XpConfig xpConfig)
     {
-        var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM, xpConfig);
+        var distanceKm = CampaignRules.DistanceKm(campaign);
+        var elevationGainM = CampaignRules.ElevationGainM(campaign);
+        var raceTargets = CampaignRules.TrainingTargets(distanceKm, elevationGainM, xpConfig);
 
         var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);
 
@@ -16,12 +18,12 @@ internal static class CampaignDtoBuilder
         {
             Id = campaign.Id,
             RaceName = campaign.RaceName,
-            RaceDistanceKm = campaign.RaceDistanceKm,
-            RaceElevationGainM = campaign.RaceElevationGainM,
+            RaceDistanceKm = distanceKm,
+            RaceElevationGainM = elevationGainM,
             Class = campaign.Class,
-            SuggestedClass = CampaignRules.SuggestClass(campaign.RaceDistanceKm, campaign.RaceElevationGainM, xpConfig),
-            BossHp = campaign.RaceDistanceKm,
-            BossHeight = campaign.RaceElevationGainM,
+            SuggestedClass = CampaignRules.SuggestClass(distanceKm, elevationGainM, xpConfig),
+            BossHp = distanceKm,
+            BossHeight = elevationGainM,
             LongRunTargetKm = raceTargets.LongRunKm,
             ClimbTargetM = raceTargets.ClimbM,
             StartDate = campaign.StartDate,

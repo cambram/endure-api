@@ -28,12 +28,12 @@ public sealed class CampaignRulesTests
     }
 
     [Theory]
-    [InlineData("50", 1500, CharacterClass.MountainGoat)]
-    [InlineData("50", 1499, CharacterClass.UltraNomad)]
-    [InlineData("100", 6000, CharacterClass.MountainGoat)]
-    [InlineData("120", 3000, CharacterClass.UltraNomad)]
-    [InlineData("10", 0, CharacterClass.UltraNomad)]
-    public void SuggestClassPicksMountainGoatFromThirtyMetresPerKm(string distanceKm, int elevationGainM, CharacterClass expectedClass)
+    [InlineData("50", 1500, "MountainGoat")]
+    [InlineData("50", 1499, "UltraNomad")]
+    [InlineData("100", 6000, "MountainGoat")]
+    [InlineData("120", 3000, "UltraNomad")]
+    [InlineData("10", 0, "UltraNomad")]
+    public void SuggestClassPicksMountainGoatFromThirtyMetresPerKm(string distanceKm, int elevationGainM, string expectedClass)
     {
         var suggestedClass = CampaignRules.SuggestClass(ParseKm(distanceKm), elevationGainM, _xpConfig);
 

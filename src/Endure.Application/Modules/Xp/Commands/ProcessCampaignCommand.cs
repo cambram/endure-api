@@ -221,13 +221,13 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         return xpAward;
     }
 
-    private static StatKey BonusStat(CharacterClass characterClass)
+    private static StatKey BonusStat(string characterClass)
     {
         switch (characterClass)
         {
-            case CharacterClass.MountainGoat:
+            case "MountainGoat":
                 return Vrt;
-            case CharacterClass.IronWarden:
+            case "IronWarden":
                 return StatKey.Str;
             default:
                 return StatKey.End;

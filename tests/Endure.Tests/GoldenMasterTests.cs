@@ -37,10 +37,10 @@ public sealed class GoldenMasterTests
     private readonly CampaignProcessorTests.FakeXpConfigRepository _xpConfigRepository = new();
 
     [Theory]
-    [InlineData(CharacterClass.UltraNomad)]
-    [InlineData(CharacterClass.MountainGoat)]
-    [InlineData(CharacterClass.IronWarden)]
-    public async Task TrailRunningCampaignKeepsEveryNumber(CharacterClass characterClass)
+    [InlineData("UltraNomad")]
+    [InlineData("MountainGoat")]
+    [InlineData("IronWarden")]
+    public async Task TrailRunningCampaignKeepsEveryNumber(string characterClass)
     {
         Seed(characterClass);
 
@@ -105,7 +105,7 @@ public sealed class GoldenMasterTests
         return Path.Combine(Path.GetDirectoryName(testFilePath)!, "GoldenMaster");
     }
 
-    private void Seed(CharacterClass characterClass)
+    private void Seed(string characterClass)
     {
         _appUserRepository.AppUser = new AppUser { Id = AppUserId, Timezone = "UTC" };
 
@@ -114,8 +114,8 @@ public sealed class GoldenMasterTests
             Id = CampaignId,
             AppUserId = AppUserId,
             RaceName = "Golden 50K",
-            RaceDistanceKm = 50m,
-            RaceElevationGainM = 3000,
+            ContentPackId = "trail-running",
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
             Class = characterClass,
             StartDate = StartDate,
             EndDate = EndDate

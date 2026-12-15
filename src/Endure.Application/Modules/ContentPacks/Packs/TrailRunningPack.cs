@@ -65,7 +65,7 @@ public static class TrailRunningPack
                 Label = "Elevation gain",
                 Unit = "m",
                 Min = 0m,
-                Max = 100000m,
+                Max = 2147483647m,
                 IsRequired = true,
                 IsPrediction = false
             }

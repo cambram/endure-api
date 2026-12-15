@@ -5,14 +5,27 @@ namespace Endure.Application.Modules.Campaigns;
 
 internal static class CampaignRules
 {
-    internal static CharacterClass SuggestClass(decimal distanceKm, int elevationGainM, XpConfig xpConfig)
+    internal const string DistanceKmKey = "DistanceKm";
+    internal const string ElevationGainMKey = "ElevationGainM";
+
+    internal static decimal DistanceKm(Campaign campaign)
+    {
+        return campaign.RaceDemands[DistanceKmKey];
+    }
+
+    internal static int ElevationGainM(Campaign campaign)
+    {
+        return (int)campaign.RaceDemands[ElevationGainMKey];
+    }
+
+    internal static string SuggestClass(decimal distanceKm, int elevationGainM, XpConfig xpConfig)
     {
         if (elevationGainM >= xpConfig.MountainGoatThresholdMPerKm * distanceKm)
         {
-            return CharacterClass.MountainGoat;
+            return "MountainGoat";
         }
 
-        return CharacterClass.UltraNomad;
+        return "UltraNomad";
     }
 
     internal static RaceTargets TrainingTargets(decimal distanceKm, int elevationGainM, XpConfig xpConfig)

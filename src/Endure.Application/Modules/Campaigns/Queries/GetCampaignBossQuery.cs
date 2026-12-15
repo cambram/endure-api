@@ -37,7 +37,9 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
             completedWeekSummaries.Add(weekSummary);
         }
 
-        var raceTargets = CampaignRules.TrainingTargets(campaign.RaceDistanceKm, campaign.RaceElevationGainM, inputs.XpConfig);
+        var distanceKm = CampaignRules.DistanceKm(campaign);
+        var elevationGainM = CampaignRules.ElevationGainM(campaign);
+        var raceTargets = CampaignRules.TrainingTargets(distanceKm, elevationGainM, inputs.XpConfig);
         var battleReadyBuff = TaperAdherence.Buff(completedWeekSummaries, inputs.Weeks.Count, inputs.XpConfig);
         var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, battleReadyBuff, raceTargets);
 
@@ -76,8 +78,8 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
         var bossDto = new BossDto
         {
             RaceName = campaign.RaceName,
-            Hp = campaign.RaceDistanceKm,
-            Height = campaign.RaceElevationGainM,
+            Hp = distanceKm,
+            Height = elevationGainM,
             LongRunTargetKm = raceTargets.LongRunKm,
             ClimbTargetM = raceTargets.ClimbM,
             LongestRun = longestRunDto,
