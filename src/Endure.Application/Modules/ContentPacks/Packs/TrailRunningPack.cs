@@ -17,7 +17,7 @@ public static class TrailRunningPack
                 Key = "Vrt",
                 Abbreviation = "VRT",
                 Name = "Vertical",
-                Description = "Earned from the elevation you climb while running."
+                Description = "Climbing ability through elevation gain on running activities."
             }
         ],
         LevelWeights = new Dictionary<string, decimal>(),
