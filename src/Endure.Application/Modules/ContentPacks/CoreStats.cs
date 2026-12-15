@@ -2,7 +2,6 @@ namespace Endure.Application.Modules.ContentPacks;
 
 public static class CoreStats
 {
-    // ASSUMPTION(M8-4): the STR cap (60 minutes, 25% tail) is a core constant, not an XP_CONFIG column, so no schema change. Review: SPEC.md section 12 lists it as configurable; say if it should move to XP_CONFIG.
     public static ActivityCap StrActivityCap { get; } = new ActivityCap { Fixed = 60m, TailShare = 0.25m };
 
     public static IReadOnlyList<StatDefinition> All { get; } =
