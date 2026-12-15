@@ -351,6 +351,19 @@ public sealed class CampaignAccessTests
             return Task.CompletedTask;
         }
 
+        public Task<bool> TrySpendPredictionTokenAsync(Campaign campaign, string demandKey, decimal value, CancellationToken cancellationToken)
+        {
+            if (campaign.PredictionTokens <= 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            campaign.PredictionTokens--;
+            campaign.RaceDemands[demandKey] = value;
+
+            return Task.FromResult(true);
+        }
+
         public Task SaveChangesAsync(CancellationToken cancellationToken)
         {
             return Task.CompletedTask;

@@ -1,4 +1,6 @@
 using Endure.Application.Common.Contracts;
+using Endure.Application.Common.Exceptions;
+using Endure.Application.Modules.Campaigns.Commands;
 using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.Xp.Commands;
 using Endure.Domain.Modules.Activities.Entities;
@@ -221,6 +223,77 @@ public sealed class CampaignProcessorTests
         var secondRun = await Handler(new QueuedDiceRoller()).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
 
         Assert.Equal(0, secondRun.AwardsInserted);
+    }
+
+    private ChangeRaceDemandCommandHandler ChangeHandler()
+    {
+        return new ChangeRaceDemandCommandHandler(_campaignRepository, _appUserRepository, new FakeXpConfigRepository());
+    }
+
+    private Task<Endure.Application.Modules.Campaigns.Dtos.CampaignDto> ChangePrediction(decimal value)
+    {
+        return ChangeHandler().Handle(new ChangeRaceDemandCommand(AppUserId, CampaignId, "PredictedRaceTimeMin", value), CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task TwoTokensAllowTwoPredictionChangesAndTheThirdIsAConflict()
+    {
+        _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
+        _campaignRepository.Campaign.PredictionTokens = 2;
+
+        var first = await ChangePrediction(500m);
+        var second = await ChangePrediction(520m);
+
+        Assert.Equal(1, first.PredictionTokens);
+        Assert.Equal(0, second.PredictionTokens);
+        Assert.Equal(520m, _campaignRepository.Campaign.RaceDemands["PredictedRaceTimeMin"]);
+
+        async Task ThirdChange()
+        {
+            await ChangePrediction(540m);
+        }
+
+        await Assert.ThrowsAsync<ConflictException>(ThirdChange);
+        Assert.Equal(520m, _campaignRepository.Campaign.RaceDemands["PredictedRaceTimeMin"]);
+    }
+
+    [Fact]
+    public async Task ChangingTheDistanceOrAnOutOfRangePredictionIsRejectedAndSpendsNothing()
+    {
+        _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
+        _campaignRepository.Campaign.PredictionTokens = 2;
+
+        async Task ChangeDistance()
+        {
+            await ChangeHandler().Handle(new ChangeRaceDemandCommand(AppUserId, CampaignId, "DistanceKm", 60m), CancellationToken.None);
+        }
+
+        async Task ChangeToZero()
+        {
+            await ChangePrediction(0m);
+        }
+
+        await Assert.ThrowsAsync<ValidationException>(ChangeDistance);
+        await Assert.ThrowsAsync<ValidationException>(ChangeToZero);
+        Assert.Equal(2, _campaignRepository.Campaign.PredictionTokens);
+        Assert.Equal(50m, _campaignRepository.Campaign.RaceDemands["DistanceKm"]);
+    }
+
+    [Fact]
+    public async Task AnAwardWrittenBeforeAPredictionChangeIsNotRecalculated()
+    {
+        _campaignRepository.Campaign!.RaceDemands["PredictedRaceTimeMin"] = 480m;
+        _campaignRepository.Campaign.PredictionTokens = 1;
+
+        await Handler(new QueuedDiceRoller(20, 7, 1)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+        var awardsBefore = AwardSummary();
+
+        await ChangePrediction(300m);
+
+        var rerun = await Handler(new QueuedDiceRoller()).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        Assert.Equal(0, rerun.AwardsInserted);
+        Assert.Equal(awardsBefore, AwardSummary());
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)
@@ -462,6 +535,19 @@ public sealed class CampaignProcessorTests
         public Task AddAsync(Campaign campaign, CancellationToken cancellationToken)
         {
             return Task.CompletedTask;
+        }
+
+        public Task<bool> TrySpendPredictionTokenAsync(Campaign campaign, string demandKey, decimal value, CancellationToken cancellationToken)
+        {
+            if (campaign.PredictionTokens <= 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            campaign.PredictionTokens--;
+            campaign.RaceDemands[demandKey] = value;
+
+            return Task.FromResult(true);
         }
 
         public Task SaveChangesAsync(CancellationToken cancellationToken)
