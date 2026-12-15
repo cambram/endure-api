@@ -22,7 +22,7 @@ internal sealed record CorruptionInputs
 
     public CorruptionWalk Walk()
     {
-        var corruptionWalk = CorruptionMeter.Walk(Weeks, Campaign.StartDate, LastDay, Today, Campaign.EndDate, LookbackByDay, ActivitiesByDay, LoggedRecoveryDays, XpConfig, ContentPack, RecoveryOverrides);
+        var corruptionWalk = CorruptionMeter.Walk(Weeks, Campaign.StartDate, LastDay, Today, CampaignRules.FirstRaceDay(Campaign), LookbackByDay, ActivitiesByDay, LoggedRecoveryDays, XpConfig, ContentPack, RecoveryOverrides);
 
         return corruptionWalk;
     }

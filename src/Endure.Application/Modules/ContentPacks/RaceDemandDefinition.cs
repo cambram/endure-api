@@ -11,4 +11,8 @@ public sealed record RaceDemandDefinition
     public required bool IsRequired { get; init; }
     public decimal? Default { get; init; }
     public required bool IsPrediction { get; init; }
+    public string? RequiredWhenKey { get; init; }
+    public decimal RequiredWhenAbove { get; init; }
+    public string? DefaultFromKey { get; init; }
+    public string? AtMostKey { get; init; }
 }

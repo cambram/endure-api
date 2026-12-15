@@ -6,9 +6,9 @@ namespace Endure.Application.Modules.Campaigns;
 
 internal static class LongRunSpikes
 {
-    internal static LongRunSpike? Find(DateOnly day, DateOnly raceDate, ILookup<DateOnly, StravaActivity> lookbackByDay, ContentPack contentPack, decimal corruptionPerRatio)
+    internal static LongRunSpike? Find(DateOnly day, DateOnly firstRaceDay, ILookup<DateOnly, StravaActivity> lookbackByDay, ContentPack contentPack, decimal corruptionPerRatio)
     {
-        if (day == raceDate)
+        if (day >= firstRaceDay)
         {
             return null;
         }

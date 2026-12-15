@@ -84,7 +84,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
 
                 foreach (var earning in classification.Earnings)
                 {
-                    var baseXp = ActivityCaps.CappedBaseXp(earning, campaign, contentPack, day == campaign.EndDate);
+                    var baseXp = ActivityCaps.CappedBaseXp(earning, campaign, contentPack, CampaignRules.IsRaceDay(day, campaign));
                     awards.Add(ActivityAward(campaign, activity, earning.Stat, baseXp, diceMultiplier, corruptionMultiplier, contentPack, null, null));
                 }
 

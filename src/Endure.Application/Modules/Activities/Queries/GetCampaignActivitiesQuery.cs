@@ -1,5 +1,6 @@
 using Endure.Application.Common.Exceptions;
 using Endure.Application.Modules.Activities.Dtos;
+using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.Users;
 using Endure.Application.Modules.Xp;
@@ -104,7 +105,7 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
             }
 
             var awardDtos = new List<ActivityXpDto>();
-            var isRaceDay = DateOnly.FromDateTime(activity.StartDateLocal) == campaign.EndDate;
+            var isRaceDay = CampaignRules.IsRaceDay(DateOnly.FromDateTime(activity.StartDateLocal), campaign);
 
             foreach (var award in awardsByActivity[activity.Id])
             {
