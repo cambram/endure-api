@@ -14,7 +14,7 @@ internal static class CorruptionMeter
         DateOnly startDate,
         DateOnly lastDay,
         DateOnly today,
-        DateOnly raceDate,
+        DateOnly firstRaceDay,
         ILookup<DateOnly, StravaActivity> lookbackByDay,
         ILookup<DateOnly, StravaActivity> activitiesByDay,
         IReadOnlySet<DateOnly> loggedRecoveryDays,
@@ -50,7 +50,7 @@ internal static class CorruptionMeter
                 meter = Math.Max(0, meter);
             }
 
-            var longRunSpike = LongRunSpikes.Find(day, raceDate, lookbackByDay, contentPack, xpConfig.CorruptionPerRatio);
+            var longRunSpike = LongRunSpikes.Find(day, firstRaceDay, lookbackByDay, contentPack, xpConfig.CorruptionPerRatio);
 
             if (longRunSpike is not null)
             {

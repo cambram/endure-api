@@ -9,6 +9,25 @@ internal static class CampaignRules
     internal const string DistanceKmKey = "DistanceKm";
     internal const string ElevationGainMKey = "ElevationGainM";
 
+    internal const string StagesKey = "Stages";
+
+    internal static DateOnly FirstRaceDay(Campaign campaign)
+    {
+        var stages = 1;
+
+        if (campaign.RaceDemands.TryGetValue(StagesKey, out var stagesValue))
+        {
+            stages = (int)stagesValue;
+        }
+
+        return campaign.EndDate.AddDays(1 - stages);
+    }
+
+    internal static bool IsRaceDay(DateOnly day, Campaign campaign)
+    {
+        return day >= FirstRaceDay(campaign) && day <= campaign.EndDate;
+    }
+
     internal static decimal DistanceKm(Campaign campaign)
     {
         return campaign.RaceDemands[DistanceKmKey];
