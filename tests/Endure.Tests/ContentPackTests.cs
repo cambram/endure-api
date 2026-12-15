@@ -1,7 +1,5 @@
 using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.ContentPacks.Packs;
-using Endure.Domain.Modules.Xp.Entities;
-using Endure.Infrastructure.Persistence.Configuration.Xp;
 using Registry = Endure.Application.Modules.ContentPacks.ContentPacks;
 
 namespace Endure.Tests;
@@ -10,7 +8,6 @@ public sealed class ContentPackTests
 {
     private static readonly string[] CoreStatKeys = ["End", "Str", "Con", "Wis"];
 
-    private readonly XpConfig _xpConfig = XpConfigConfiguration.CreateDefault();
     private readonly ContentPack _trailRunning = TrailRunningPack.Pack;
 
     [Fact]
@@ -41,22 +38,9 @@ public sealed class ContentPackTests
         var suggestion = _trailRunning.ClassSuggestion!;
         Assert.Equal("ElevationGainM", suggestion.Numerator);
         Assert.Equal("DistanceKm", suggestion.Denominator);
-        Assert.Equal(_xpConfig.MountainGoatThresholdMPerKm, suggestion.Threshold);
+        Assert.Equal(30m, suggestion.Threshold);
         Assert.Equal("MountainGoat", suggestion.ClassAtOrAbove);
         Assert.Equal("UltraNomad", suggestion.ClassBelow);
-    }
-
-    [Fact]
-    public void TrailRunningBracketsMatchTheSeededConfig()
-    {
-        var table = Assert.Single(_trailRunning.TargetBrackets);
-        Assert.Equal(_xpConfig.ReadinessBrackets.Count, table.Brackets.Count);
-
-        for (var i = 0; i < table.Brackets.Count; i++)
-        {
-            Assert.Equal(_xpConfig.ReadinessBrackets[i].OverKm, table.Brackets[i].OverValue);
-            Assert.Equal(_xpConfig.ReadinessBrackets[i].TargetShare, table.Brackets[i].TargetShare);
-        }
     }
 
     [Fact]

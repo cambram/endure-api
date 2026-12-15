@@ -1,14 +1,13 @@
 using System.Globalization;
 using Endure.Application.Modules.Campaigns;
-using Endure.Domain.Modules.Campaigns.Entities;
-using Endure.Domain.Modules.Xp.Entities;
-using Endure.Infrastructure.Persistence.Configuration.Xp;
+using Endure.Application.Modules.ContentPacks;
+using Endure.Application.Modules.ContentPacks.Packs;
 
 namespace Endure.Tests;
 
 public sealed class CampaignRulesTests
 {
-    private readonly XpConfig _xpConfig = XpConfigConfiguration.CreateDefault();
+    private readonly ContentPack _trailRunning = TrailRunningPack.Pack;
 
     [Theory]
     [InlineData("21", 1000, "21", 1000)]
@@ -21,10 +20,11 @@ public sealed class CampaignRulesTests
     [InlineData("100.01", 6000, "35", 2100)]
     public void TrainingTargetsUseTheBracketOfTheRaceDistance(string distanceKm, int elevationGainM, string expectedLongRunKm, int expectedClimbM)
     {
-        var raceTargets = CampaignRules.TrainingTargets(ParseKm(distanceKm), elevationGainM, _xpConfig);
+        var targets = CampaignRules.TrainingTargets(Demands(distanceKm, elevationGainM), _trailRunning);
 
-        Assert.Equal(ParseKm(expectedLongRunKm), raceTargets.LongRunKm);
-        Assert.Equal(expectedClimbM, raceTargets.ClimbM);
+        Assert.Equal(["Distance", "Climb"], targets.Select(t => t.Key));
+        Assert.Equal(ParseKm(expectedLongRunKm), targets[0].Value);
+        Assert.Equal(expectedClimbM, targets[1].Value);
     }
 
     [Theory]
@@ -35,9 +35,22 @@ public sealed class CampaignRulesTests
     [InlineData("10", 0, "UltraNomad")]
     public void SuggestClassPicksMountainGoatFromThirtyMetresPerKm(string distanceKm, int elevationGainM, string expectedClass)
     {
-        var suggestedClass = CampaignRules.SuggestClass(ParseKm(distanceKm), elevationGainM, _xpConfig);
+        var suggestedClass = CampaignRules.SuggestClass(Demands(distanceKm, elevationGainM), _trailRunning);
 
         Assert.Equal(expectedClass, suggestedClass);
+    }
+
+    [Fact]
+    public void APackWithoutASuggestionReturnsNone()
+    {
+        var noSuggestion = _trailRunning with { ClassSuggestion = null };
+
+        Assert.Null(CampaignRules.SuggestClass(Demands("50", 3000), noSuggestion));
+    }
+
+    private static Dictionary<string, decimal> Demands(string distanceKm, int elevationGainM)
+    {
+        return new Dictionary<string, decimal> { ["DistanceKm"] = ParseKm(distanceKm), ["ElevationGainM"] = elevationGainM };
     }
 
     private static decimal ParseKm(string value)

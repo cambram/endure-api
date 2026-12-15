@@ -1,5 +1,6 @@
+using Endure.Application.Modules.Campaigns.Dtos;
+using Endure.Application.Modules.ContentPacks;
 using Endure.Domain.Modules.Campaigns.Entities;
-using Endure.Domain.Modules.Xp.Entities;
 
 namespace Endure.Application.Modules.Campaigns;
 
@@ -18,29 +19,60 @@ internal static class CampaignRules
         return (int)campaign.RaceDemands[ElevationGainMKey];
     }
 
-    internal static string SuggestClass(decimal distanceKm, int elevationGainM, XpConfig xpConfig)
+    internal static string? SuggestClass(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
     {
-        if (elevationGainM >= xpConfig.MountainGoatThresholdMPerKm * distanceKm)
+        var rule = contentPack.ClassSuggestion;
+
+        if (rule is null)
         {
-            return "MountainGoat";
+            return null;
         }
 
-        return "UltraNomad";
+        var denominator = 1m;
+
+        if (rule.Denominator is not null)
+        {
+            denominator = raceDemands[rule.Denominator];
+        }
+
+        if (raceDemands[rule.Numerator] >= rule.Threshold * denominator)
+        {
+            return rule.ClassAtOrAbove;
+        }
+
+        return rule.ClassBelow;
     }
 
-    internal static RaceTargets TrainingTargets(decimal distanceKm, int elevationGainM, XpConfig xpConfig)
+    internal static IReadOnlyList<CampaignTargetDto> TrainingTargets(IReadOnlyDictionary<string, decimal> raceDemands, ContentPack contentPack)
     {
-        var targetShare = xpConfig.ReadinessBrackets
-            .Where(b => distanceKm > b.OverKm)
-            .MaxBy(b => b.OverKm)!
-            .TargetShare;
+        var targets = new List<CampaignTargetDto>();
 
-        var raceTargets = new RaceTargets
+        foreach (var part in contentPack.ReadinessParts.Where(p => p.TargetSource is not null))
         {
-            LongRunKm = Math.Round(distanceKm * targetShare, 2, MidpointRounding.AwayFromZero),
-            ClimbM = (int)Math.Round(elevationGainM * targetShare, MidpointRounding.AwayFromZero)
-        };
+            var demand = contentPack.RaceDemands.Single(d => d.Key == part.TargetSource);
+            var table = contentPack.TargetBrackets.FirstOrDefault(t => t.AppliesTo.Contains(demand.Key));
 
-        return raceTargets;
+            var targetShare = 1m;
+
+            if (table is not null)
+            {
+                targetShare = table.Brackets
+                    .Where(b => raceDemands[table.Demand] > b.OverValue)
+                    .MaxBy(b => b.OverValue)!
+                    .TargetShare;
+            }
+
+            var targetDto = new CampaignTargetDto
+            {
+                Key = part.Key,
+                Label = part.Label,
+                Unit = demand.Unit,
+                Value = Math.Round(raceDemands[demand.Key] * targetShare * part.TargetMultiplier, demand.Decimals, MidpointRounding.AwayFromZero)
+            };
+
+            targets.Add(targetDto);
+        }
+
+        return targets;
     }
 }

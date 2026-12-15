@@ -71,6 +71,8 @@ public sealed class GoldenMasterTests
         var bossHandler = new GetCampaignBossQueryHandler(corruptionInputsLoader);
         var boss = await bossHandler.Handle(new GetCampaignBossQuery(AppUserId, CampaignId), CancellationToken.None);
 
+        var campaignDto = CampaignDtoBuilder.Build(_campaignRepository.Campaign!, new DateOnly(2026, 2, 1), await _xpConfigRepository.GetAsync(CancellationToken.None));
+
         var folder = Path.Combine(GoldenMasterFolder(), characterClass.ToString());
 
         Check(folder, "xp-awards.json", awards);
@@ -78,6 +80,7 @@ public sealed class GoldenMasterTests
         Check(folder, "weeks.json", weeks);
         Check(folder, "corruption.json", corruption);
         Check(folder, "boss.json", boss);
+        Check(folder, "campaign.json", campaignDto);
     }
 
     private static void Check(string folder, string fileName, object value)

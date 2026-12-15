@@ -409,13 +409,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("GrowthExponent")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal>("MountainGoatThresholdMPerKm")
-                        .HasColumnType("numeric");
-
-                    b.Property<string>("ReadinessBrackets")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
                     b.PrimitiveCollection<string[]>("RecoveryKeywords")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -479,8 +472,6 @@ namespace Endure.Infrastructure.Persistence.Migrations
                             CritFailMultiplier = 0.80m,
                             CritHitMultiplier = 1.20m,
                             GrowthExponent = 1.5m,
-                            MountainGoatThresholdMPerKm = 30m,
-                            ReadinessBrackets = "[{\"overKm\":0,\"targetShare\":1.00},{\"overKm\":21,\"targetShare\":0.75},{\"overKm\":42.2,\"targetShare\":0.60},{\"overKm\":60,\"targetShare\":0.45},{\"overKm\":100,\"targetShare\":0.35}]",
                             RecoveryKeywords = new[] { "sauna", "ice bath", "cold plunge" },
                             RecoverySessionsPerDay = 1,
                             SessionsPerQualifyingWeek = 3,

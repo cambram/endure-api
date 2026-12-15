@@ -39,7 +39,14 @@ internal sealed class GetCampaignBossQueryHandler : IRequestHandler<GetCampaignB
 
         var distanceKm = CampaignRules.DistanceKm(campaign);
         var elevationGainM = CampaignRules.ElevationGainM(campaign);
-        var raceTargets = CampaignRules.TrainingTargets(distanceKm, elevationGainM, inputs.XpConfig);
+        var targets = CampaignRules.TrainingTargets(campaign.RaceDemands, inputs.ContentPack);
+
+        var raceTargets = new RaceTargets
+        {
+            LongRunKm = targets.Single(t => t.Key == "Distance").Value,
+            ClimbM = (int)targets.Single(t => t.Key == "Climb").Value
+        };
+
         var battleReadyBuff = TaperAdherence.Buff(completedWeekSummaries, inputs.Weeks.Count, inputs.XpConfig);
         var readinessScore = Readiness.Calculate(inputs.Activities, completedWeekSummaries, battleReadyBuff, raceTargets);
 

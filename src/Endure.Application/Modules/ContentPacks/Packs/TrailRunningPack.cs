@@ -66,6 +66,7 @@ public static class TrailRunningPack
                 Unit = "m",
                 Min = 0m,
                 Max = 2147483647m,
+                Decimals = 0,
                 IsRequired = true,
                 IsPrediction = false
             }

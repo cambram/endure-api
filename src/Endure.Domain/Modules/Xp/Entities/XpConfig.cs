@@ -11,8 +11,6 @@ public class XpConfig : BaseEntity
 
     public decimal StrXpPerMinute { get; set; }
 
-    public decimal MountainGoatThresholdMPerKm { get; set; }
-
     public decimal CritHitMultiplier { get; set; }
     public decimal CritFailMultiplier { get; set; }
 
@@ -40,6 +38,4 @@ public class XpConfig : BaseEntity
     public decimal TaperMaxLoadRatio { get; set; }
     public int TaperMinRestDays { get; set; }
     public int BattleReadyBuff { get; set; }
-
-    public List<ReadinessBracket> ReadinessBrackets { get; set; } = [];
 }
