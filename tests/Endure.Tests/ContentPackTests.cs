@@ -4,6 +4,7 @@ using Registry = Endure.Application.Modules.ContentPacks.ContentPacks;
 
 namespace Endure.Tests;
 
+[Collection("SharedTrailRunningPack")]
 public sealed class ContentPackTests
 {
     private static readonly string[] CoreStatKeys = ["End", "Str", "Con", "Wis"];
@@ -26,7 +27,7 @@ public sealed class ContentPackTests
         var vrtRule = Assert.Single(_trailRunning.XpRules);
         Assert.Equal("Vrt", vrtRule.Stat);
         Assert.Equal(Measure.ElevationM, vrtRule.Measure);
-        Assert.Equal(0.1m, vrtRule.Rate);
+        Assert.Equal(0.3m, vrtRule.Rate);
         Assert.Equal(["Run", "TrailRun", "VirtualRun"], vrtRule.SportTypes);
 
         var bonusByClass = _trailRunning.Classes.ToDictionary(c => c.Key, c => c.BonusStat);

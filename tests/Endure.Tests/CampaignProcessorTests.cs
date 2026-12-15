@@ -15,6 +15,7 @@ using Endure.Infrastructure.Persistence.Configuration.Xp;
 
 namespace Endure.Tests;
 
+[Collection("SharedTrailRunningPack")]
 public sealed class CampaignProcessorTests
 {
     private const long CampaignId = 1;
@@ -36,6 +37,7 @@ public sealed class CampaignProcessorTests
             Id = CampaignId,
             AppUserId = AppUserId,
             ContentPackId = "trail-running",
+            RaceDemands = new Dictionary<string, decimal> { ["DistanceKm"] = 50m, ["ElevationGainM"] = 3000m },
             Class = "UltraNomad",
             StartDate = new DateOnly(2026, 1, 5),
             EndDate = new DateOnly(2026, 1, 11)
@@ -60,14 +62,14 @@ public sealed class CampaignProcessorTests
         (long?, StatKey, int)[] expectedAwards =
         [
             (1, StatKey.End, 80),
-            (1, new StatKey("Vrt"), 55),
+            (1, new StatKey("Vrt"), 164),
             (2, StatKey.End, 50),
-            (2, new StatKey("Vrt"), 13),
-            (3, StatKey.Str, 48),
-            (null, StatKey.Wis, 10),
-            (null, StatKey.Con, 50),
+            (2, new StatKey("Vrt"), 38),
+            (3, StatKey.Str, 72),
             (null, StatKey.Wis, 25),
-            (null, StatKey.Wis, 25)
+            (null, StatKey.Con, 75),
+            (null, StatKey.Wis, 60),
+            (null, StatKey.Wis, 60)
         ];
 
         Assert.Equal(9, firstRun.AwardsInserted);
@@ -110,12 +112,12 @@ public sealed class CampaignProcessorTests
 
         (DateOnly?, int)[] expectedConAwards =
         [
-            (startDate, 50),
-            (startDate.AddDays(7), 100),
-            (startDate.AddDays(14), 150),
-            (startDate.AddDays(21), 200),
-            (startDate.AddDays(28), 200),
-            (startDate.AddDays(42), 50)
+            (startDate, 75),
+            (startDate.AddDays(7), 150),
+            (startDate.AddDays(14), 225),
+            (startDate.AddDays(21), 300),
+            (startDate.AddDays(28), 300),
+            (startDate.AddDays(42), 75)
         ];
 
         Assert.Equal(expectedConAwards, conAwards);
@@ -140,15 +142,15 @@ public sealed class CampaignProcessorTests
 
         (DateOnly?, int)[] expectedWisAwards =
         [
-            (new DateOnly(2026, 1, 5), 25),
-            (new DateOnly(2026, 1, 7), 25)
+            (new DateOnly(2026, 1, 5), 60),
+            (new DateOnly(2026, 1, 7), 60)
         ];
 
         Assert.Equal(expectedWisAwards, wisAwards);
     }
 
     [Fact]
-    public async Task ASaunaActivityAndALoggedIceBathOnOneDayEarnTenWisNotTwenty()
+    public async Task ASaunaActivityAndALoggedIceBathOnOneDayEarnTwentyFiveWisNotFifty()
     {
         _recoveryLogRepository.Logs.Add(new RecoveryLog { AppUserId = AppUserId, RecoveryDate = new DateOnly(2026, 1, 7), Kind = RecoveryKind.IceBath });
         _recoveryLogRepository.Logs.Add(new RecoveryLog { AppUserId = AppUserId, RecoveryDate = new DateOnly(2026, 1, 9), Kind = RecoveryKind.Sauna });
@@ -162,8 +164,8 @@ public sealed class CampaignProcessorTests
 
         (StatKey, DateOnly?, int)[] expectedRecoveryAwards =
         [
-            (StatKey.Wis, new DateOnly(2026, 1, 7), 10),
-            (StatKey.Wis, new DateOnly(2026, 1, 9), 10)
+            (StatKey.Wis, new DateOnly(2026, 1, 7), 25),
+            (StatKey.Wis, new DateOnly(2026, 1, 9), 25)
         ];
 
         Assert.Equal(expectedRecoveryAwards, recoveryAwards);
@@ -193,6 +195,32 @@ public sealed class CampaignProcessorTests
 
         Assert.Equal(44, enduranceXp[7]);
         Assert.Equal(22, enduranceXp[6]);
+    }
+
+    [Fact]
+    public async Task ARaceDayRunOf550MinutesEarns550EnduranceAndATrainingDayRunIsCapped()
+    {
+        _campaignRepository.Campaign!.Class = "IronWarden";
+        _campaignRepository.Campaign.EndDate = new DateOnly(2026, 1, 11);
+        _stravaActivityRepository.Activities.Clear();
+        _stravaActivityRepository.Activities.AddRange(
+        [
+            Activity(1, "Long training run", "Run", 33000, 0m, new DateTime(2026, 1, 8, 7, 0, 0, DateTimeKind.Utc)),
+            Activity(2, "The race", "Run", 33000, 0m, new DateTime(2026, 1, 11, 7, 0, 0, DateTimeKind.Utc))
+        ]);
+
+        await Handler(new QueuedDiceRoller(10, 10)).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        var enduranceXp = _xpAwardRepository.Awards
+            .Where(a => a.Source == XpSource.Activity && a.Stat == StatKey.End)
+            .ToDictionary(a => a.ActivityId!.Value, a => a.Xp);
+
+        Assert.Equal(329, enduranceXp[1]);
+        Assert.Equal(550, enduranceXp[2]);
+
+        var secondRun = await Handler(new QueuedDiceRoller()).Handle(new ProcessCampaignCommand(AppUserId, CampaignId), CancellationToken.None);
+
+        Assert.Equal(0, secondRun.AwardsInserted);
     }
 
     private ProcessCampaignCommandHandler Handler(IDiceRoller diceRoller)

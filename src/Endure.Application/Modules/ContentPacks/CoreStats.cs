@@ -2,6 +2,8 @@ namespace Endure.Application.Modules.ContentPacks;
 
 public static class CoreStats
 {
+    public static ActivityCap StrActivityCap { get; } = new ActivityCap { Fixed = 60m, TailShare = 0.25m };
+
     public static IReadOnlyList<StatDefinition> All { get; } =
     [
         new StatDefinition

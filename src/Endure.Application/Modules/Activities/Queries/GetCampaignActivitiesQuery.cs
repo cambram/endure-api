@@ -103,13 +103,24 @@ internal sealed class GetCampaignActivitiesQueryHandler : IRequestHandler<GetCam
             }
 
             var awardDtos = new List<ActivityXpDto>();
+            var isRaceDay = DateOnly.FromDateTime(activity.StartDateLocal) == campaign.EndDate;
 
             foreach (var award in awardsByActivity[activity.Id])
             {
+                // ASSUMPTION(M8-6): the uncapped XP is recomputed from the pack caps at read time, so an award written before M8 shows as capped when today's cap would cut it. Review: confirm that is acceptable, or store the uncapped XP on the award.
+                int? uncappedXp = null;
+                var earning = classification.Earnings.FirstOrDefault(e => e.Stat == award.Stat);
+
+                if (earning is not null)
+                {
+                    uncappedXp = ActivityCaps.UncappedXp(award.Xp, earning, campaign, contentPack, isRaceDay);
+                }
+
                 var awardDto = new ActivityXpDto
                 {
                     Stat = award.Stat,
-                    Xp = award.Xp
+                    Xp = award.Xp,
+                    UncappedXp = uncappedXp
                 };
 
                 awardDtos.Add(awardDto);

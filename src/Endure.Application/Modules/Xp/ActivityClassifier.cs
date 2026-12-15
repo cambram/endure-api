@@ -38,19 +38,19 @@ internal static class ActivityClassifier
 
             if (EnduranceSportTypes.Contains(activity.SportType))
             {
-                earnings.Add(new StatEarning { Stat = StatKey.End, BaseXp = movingMinutes * contentPack.EndXpPerMinute });
+                earnings.Add(new StatEarning { Stat = StatKey.End, Quantity = movingMinutes, Rate = contentPack.EndXpPerMinute, Cap = contentPack.EndActivityCap });
             }
 
             if (StrengthSportTypes.Contains(activity.SportType))
             {
-                earnings.Add(new StatEarning { Stat = StatKey.Str, BaseXp = movingMinutes * xpConfig.StrXpPerMinute });
+                earnings.Add(new StatEarning { Stat = StatKey.Str, Quantity = movingMinutes, Rate = xpConfig.StrXpPerMinute, Cap = CoreStats.StrActivityCap });
             }
 
             foreach (var xpRule in contentPack.XpRules)
             {
                 if (xpRule.Kind == XpRuleKind.PerActivity && xpRule.SportTypes.Contains(activity.SportType))
                 {
-                    earnings.Add(new StatEarning { Stat = new StatKey(xpRule.Stat), BaseXp = Measured(activity, xpRule.Measure) * xpRule.Rate });
+                    earnings.Add(new StatEarning { Stat = new StatKey(xpRule.Stat), Quantity = Measured(activity, xpRule.Measure), Rate = xpRule.Rate, Cap = xpRule.ActivityCap });
                 }
             }
         }

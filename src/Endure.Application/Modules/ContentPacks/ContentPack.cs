@@ -7,6 +7,7 @@ public sealed record ContentPack
     public required string Description { get; init; }
     public required decimal EndXpPerMinute { get; init; }
     public ActivityCap? EndActivityCap { get; init; }
+    public IReadOnlyList<DerivedRaceMeasure> DerivedMeasures { get; init; } = [];
     public required IReadOnlyList<StatDefinition> PackStats { get; init; }
     public required IReadOnlyDictionary<string, decimal> LevelWeights { get; init; }
     public required IReadOnlyList<XpRule> XpRules { get; init; }

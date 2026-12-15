@@ -46,6 +46,7 @@ internal sealed class GetCharacterQueryHandler : IRequestHandler<GetCharacterQue
         var awards = await _xpAwardRepository.ListByCampaignAsync(campaign.Id, cancellationToken);
 
         var statDtos = new List<CharacterStatDto>();
+        var statLevels = new Dictionary<string, int>();
 
         var contentPack = ContentPacks.ContentPacks.Get(campaign.ContentPackId);
 
@@ -68,10 +69,12 @@ internal sealed class GetCharacterQueryHandler : IRequestHandler<GetCharacterQue
             };
 
             statDtos.Add(statDto);
+            statLevels[statDefinition.Key] = levelProgress.Level;
         }
 
         var characterDto = new CharacterDto
         {
+            CharacterLevel = CharacterLevel.For(statLevels, contentPack.LevelWeights),
             Stats = statDtos
         };
 
