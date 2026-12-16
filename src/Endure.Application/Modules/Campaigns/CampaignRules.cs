@@ -6,7 +6,6 @@ namespace Endure.Application.Modules.Campaigns;
 
 internal static class CampaignRules
 {
-    internal const string DistanceKmKey = "DistanceKm";
     internal const string ElevationGainMKey = "ElevationGainM";
 
     internal const string StagesKey = "Stages";
