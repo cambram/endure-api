@@ -1,10 +1,3 @@
-databases:
-  - name: endure-db
-    databaseName: endure
-    user: endure
-    plan: basic-256mb
-    postgresMajorVersion: "17"
-
 services:
   - type: web
     name: endure-api
@@ -21,26 +14,8 @@ services:
         value: "8080"
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
-      - key: PGHOST
-        fromDatabase:
-          name: endure-db
-          property: host
-      - key: PGPORT
-        fromDatabase:
-          name: endure-db
-          property: port
-      - key: PGDATABASE
-        fromDatabase:
-          name: endure-db
-          property: database
-      - key: PGUSER
-        fromDatabase:
-          name: endure-db
-          property: user
-      - key: PGPASSWORD
-        fromDatabase:
-          name: endure-db
-          property: password
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
       - key: Jwt__Key
         generateValue: true
       - key: DataProtection__KeysPath
