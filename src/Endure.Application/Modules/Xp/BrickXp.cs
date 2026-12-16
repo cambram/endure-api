@@ -8,14 +8,6 @@ internal static class BrickXp
 {
     private static readonly TimeSpan MaxGap = TimeSpan.FromMinutes(20);
 
-    private static readonly HashSet<string> RideSportTypes =
-    [
-        "Ride",
-        "MountainBikeRide",
-        "GravelRide",
-        "VirtualRide"
-    ];
-
     internal static ILookup<long, StatEarning> Compute(IReadOnlyList<StravaActivity> activities, ContentPack contentPack, XpConfig xpConfig, IReadOnlyDictionary<long, bool> recoveryOverrides)
     {
         var earnings = new List<(long ActivityId, StatEarning Earning)>();
@@ -28,7 +20,7 @@ internal static class BrickXp
             }
 
             var rides = activities
-                .Where(a => RideSportTypes.Contains(a.SportType) && !ActivityClassifier.IsRecovery(a, xpConfig, recoveryOverrides))
+                .Where(a => SportTypes.Rides.Contains(a.SportType) && !ActivityClassifier.IsRecovery(a, xpConfig, recoveryOverrides))
                 .ToList();
 
             var runs = activities

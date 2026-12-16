@@ -50,7 +50,7 @@ internal static class ActivityCaps
             value = Math.Max(value, alternative);
         }
 
-        value = Math.Round(value, MidpointRounding.AwayFromZero);
+        value = Math.Round(value, capRule.Decimals, MidpointRounding.AwayFromZero);
 
         if (capRule.Floor is { } floor && value < floor)
         {

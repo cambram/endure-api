@@ -28,9 +28,9 @@ internal static class CampaignRules
         return day >= FirstRaceDay(campaign) && day <= campaign.EndDate;
     }
 
-    internal static decimal DistanceKm(Campaign campaign)
+    internal static decimal DistanceKm(Campaign campaign, ContentPack contentPack)
     {
-        return campaign.RaceDemands[DistanceKmKey];
+        return contentPack.DistanceDemandKeys.Sum(k => campaign.RaceDemands[k]);
     }
 
     internal static int ElevationGainM(Campaign campaign)

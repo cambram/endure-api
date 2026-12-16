@@ -8,9 +8,9 @@ internal static class CampaignDtoBuilder
 {
     internal static CampaignDto Build(Campaign campaign, DateOnly today, XpConfig xpConfig)
     {
-        var distanceKm = CampaignRules.DistanceKm(campaign);
-        var elevationGainM = CampaignRules.ElevationGainM(campaign);
         var contentPack = ContentPacks.ContentPacks.Get(campaign.ContentPackId);
+        var distanceKm = CampaignRules.DistanceKm(campaign, contentPack);
+        var elevationGainM = CampaignRules.ElevationGainM(campaign);
         var targets = CampaignRules.TrainingTargets(campaign.RaceDemands, contentPack);
 
         var weeks = CampaignCalendar.Weeks(campaign.StartDate, campaign.EndDate);

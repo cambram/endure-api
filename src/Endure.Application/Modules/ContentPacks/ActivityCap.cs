@@ -9,5 +9,6 @@ public sealed record ActivityCap
     public decimal? AlternativeFactor { get; init; }
     public decimal? Floor { get; init; }
     public decimal? Ceiling { get; init; }
+    public int Decimals { get; init; }
     public required decimal TailShare { get; init; }
 }
