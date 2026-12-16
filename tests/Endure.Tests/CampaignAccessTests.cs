@@ -164,7 +164,7 @@ public sealed class CampaignAccessTests
     }
 
     [Theory]
-    [InlineData("triathlon", 480, "UltraNomad", "The content pack does not exist.")]
+    [InlineData("nonexistent", 480, "UltraNomad", "The content pack does not exist.")]
     [InlineData("trail-running", null, "UltraNomad", "predicted race time is required")]
     [InlineData("trail-running", 0, "UltraNomad", "predicted race time must be between")]
     [InlineData("trail-running", 480, "Swift Blade", "MountainGoat, UltraNomad, IronWarden")]

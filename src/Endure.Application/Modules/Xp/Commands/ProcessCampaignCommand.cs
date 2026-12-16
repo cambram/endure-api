@@ -58,6 +58,7 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
         var corruptionWalk = inputs.Walk();
         var awards = new List<XpAward>();
         var efficiencyEarnings = EfficiencyXp.Compute(inputs.Activities, contentPack, xpConfig, recoveryOverrides);
+        var brickEarnings = BrickXp.Compute(inputs.Activities, contentPack, xpConfig, recoveryOverrides);
 
         for (var day = campaign.StartDate; day <= lastDay; day = day.AddDays(1))
         {
@@ -86,6 +87,12 @@ internal sealed class ProcessCampaignCommandHandler : IRequestHandler<ProcessCam
                 {
                     var baseXp = ActivityCaps.CappedBaseXp(earning, campaign, contentPack, CampaignRules.IsRaceDay(day, campaign));
                     awards.Add(ActivityAward(campaign, activity, earning.Stat, baseXp, diceMultiplier, corruptionMultiplier, contentPack, null, null));
+                }
+
+                foreach (var brickEarning in brickEarnings[activity.Id])
+                {
+                    var brickBaseXp = ActivityCaps.CappedBaseXp(brickEarning, campaign, contentPack, CampaignRules.IsRaceDay(day, campaign));
+                    awards.Add(ActivityAward(campaign, activity, brickEarning.Stat, brickBaseXp, diceMultiplier, corruptionMultiplier, contentPack, null, null));
                 }
 
                 foreach (var efficiencyEarning in efficiencyEarnings[activity.Id])

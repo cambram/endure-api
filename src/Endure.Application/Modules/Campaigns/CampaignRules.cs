@@ -6,7 +6,6 @@ namespace Endure.Application.Modules.Campaigns;
 
 internal static class CampaignRules
 {
-    internal const string DistanceKmKey = "DistanceKm";
     internal const string ElevationGainMKey = "ElevationGainM";
 
     internal const string StagesKey = "Stages";
@@ -28,9 +27,9 @@ internal static class CampaignRules
         return day >= FirstRaceDay(campaign) && day <= campaign.EndDate;
     }
 
-    internal static decimal DistanceKm(Campaign campaign)
+    internal static decimal DistanceKm(Campaign campaign, ContentPack contentPack)
     {
-        return campaign.RaceDemands[DistanceKmKey];
+        return contentPack.DistanceDemandKeys.Sum(k => campaign.RaceDemands[k]);
     }
 
     internal static int ElevationGainM(Campaign campaign)
@@ -132,10 +131,15 @@ internal static class CampaignRules
 
             if (table is not null)
             {
-                targetShare = table.Brackets
-                    .Where(b => raceDemands[table.Demand] > b.OverValue)
-                    .MaxBy(b => b.OverValue)!
-                    .TargetShare;
+                var tableValue = DemandValue(raceDemands, table.Demand);
+                var bracket = table.Brackets
+                    .Where(b => tableValue > b.OverValue)
+                    .MaxBy(b => b.OverValue);
+
+                if (bracket is not null)
+                {
+                    targetShare = bracket.TargetShare;
+                }
             }
 
             var targetDto = new CampaignTargetDto

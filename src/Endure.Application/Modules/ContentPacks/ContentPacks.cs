@@ -5,7 +5,7 @@ namespace Endure.Application.Modules.ContentPacks;
 
 public static class ContentPacks
 {
-    public static IReadOnlyList<ContentPack> All { get; } = [TrailRunningPack.Pack, RoadRunningPack.Pack, MountainBikingPack.Pack];
+    public static IReadOnlyList<ContentPack> All { get; } = [TrailRunningPack.Pack, RoadRunningPack.Pack, MountainBikingPack.Pack, TriathlonPack.Pack];
 
     public static ContentPack Get(string id)
     {

@@ -65,6 +65,7 @@ internal static class WeeklyIndicators
 
         var indicatorDto = new WeekIndicatorDto
         {
+            Label = indicator.Label,
             Kind = indicator.Kind.ToString(),
             Measure = indicator.Measure.ToString(),
             Sessions = sessions,

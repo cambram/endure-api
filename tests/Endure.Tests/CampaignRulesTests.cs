@@ -2,6 +2,7 @@ using System.Globalization;
 using Endure.Application.Modules.Campaigns;
 using Endure.Application.Modules.ContentPacks;
 using Endure.Application.Modules.ContentPacks.Packs;
+using Endure.Domain.Modules.Campaigns.Entities;
 
 namespace Endure.Tests;
 
@@ -59,6 +60,14 @@ public sealed class CampaignRulesTests
         var noSuggestion = _trailRunning with { ClassSuggestion = null };
 
         Assert.Null(CampaignRules.SuggestClass(Demands("50", 3000), noSuggestion));
+    }
+
+    [Fact]
+    public void ATriathlonRaceDistanceIsTheSumOfItsLegs()
+    {
+        var campaign = new Campaign { RaceDemands = new Dictionary<string, decimal> { ["SwimKm"] = 3.8m, ["BikeKm"] = 180m, ["RunKm"] = 42.2m } };
+
+        Assert.Equal(226m, CampaignRules.DistanceKm(campaign, TriathlonPack.Pack));
     }
 
     private static Dictionary<string, decimal> Demands(string distanceKm, int elevationGainM)
